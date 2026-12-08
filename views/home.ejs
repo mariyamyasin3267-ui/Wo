@@ -61,9 +61,6 @@
           <h1 class="text-4xl sm:text-[44px] font-extrabold tracking-tight tabular-nums leading-none">
             ৳<%= Number((user.balance) || 0).toFixed(2) %>
           </h1>
-          <p class="text-[11px] text-rose-100/80 font-medium pt-0.5">
-            প্রতিটি অনুমোদিত কাজের আয় সরাসরি এখানে যুক্ত হয়
-          </p>
         </div>
 
         <!-- Static Growth Target & Taka Chart SVG -->
@@ -84,9 +81,6 @@
       <div class="relative z-10 pt-3 border-t border-white/15 flex flex-wrap items-center gap-2.5">
         <a href="/payout" class="bg-white text-rose-950 px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 shadow-sm whitespace-nowrap">
           <i class="fa-solid fa-wallet text-rose-600"></i> টাকা উত্তোলন
-        </a>
-        <a href="/work" class="bg-white/15 border border-white/25 text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-solid fa-bolt text-amber-300"></i> কাজ শুরু করুন
         </a>
         <a href="/history" class="ml-auto bg-rose-950/40 border border-white/15 text-rose-100 px-3.5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
           <i class="fa-solid fa-clock-rotate-left"></i> হিস্টোরি
@@ -252,25 +246,22 @@
     </div>
   </section>
 
-  <!-- SHORT NOTICE BANNER WITH PAYMENT BADGES & IMGBB ICONS -->
-  <section class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-50/90 via-white to-red-50/80 border border-rose-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-rose-800 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">
-        <i class="fa-solid fa-bullhorn"></i>
+  <!-- OFFICIAL NOTICE CTA BUTTON LINKING TO /notice -->
+  <section>
+    <a href="/notice" class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-600 via-rose-700 to-rose-900 text-white flex items-center justify-between gap-4 hover:opacity-95 transition-opacity shadow-lg">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-white/20 text-yellow-300 flex items-center justify-center text-base shrink-0 shadow-inner">
+          <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <div class="min-w-0 space-y-0.5">
+          <div class="text-[10px] font-extrabold text-yellow-300 uppercase tracking-wider">অফিশিয়াল আপডেট ও নোটিশ বোর্ড</div>
+          <div class="text-xs sm:text-sm font-extrabold truncate">গুরুত্বপূর্ণ আপডেট ও পেমেন্ট রুলস জানতে এখানে ক্লিক করুন</div>
+        </div>
       </div>
-      <div class="min-w-0">
-        <p class="text-xs sm:text-sm font-extrabold text-rose-950 leading-snug">
-          আপনি ১০০% ফ্রি তে কাজ করে টাকা তুলতে পারবেন, কোনো ডিপোজিট করতে হবে না
-        </p>
-      </div>
-    </div>
-
-    <!-- Payment Badges with ImgBB Links -->
-    <div class="flex items-center gap-2 shrink-0">
-      <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="bKash Payout" />
-      <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Nagad Payout" />
-      <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Rocket Payout" />
-    </div>
+      <span class="bg-white text-rose-950 px-4 py-2 rounded-xl text-xs font-bold shrink-0 shadow-sm whitespace-nowrap">
+        নোটিশ দেখুন →
+      </span>
+    </a>
   </section>
 
   <!-- 3. REDESIGNED EDITORIAL DISCOVERY CTA CARDS (NO TRANSITIONS) -->
