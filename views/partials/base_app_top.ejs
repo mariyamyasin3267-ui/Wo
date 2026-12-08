@@ -30,6 +30,7 @@
         radial-gradient(at 92% 4%, rgba(254, 226, 226, 0.44) 0px, transparent 42%);
       color: #3b0718;
       overflow-x: hidden;
+      max-width: 100vw;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .soft-card, .flat-card, .ew-surface, .glass-card {
@@ -198,4 +199,4 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6 <%= active_nav == 'home' ? 'ew-no-motion' : 'ew-animate-in' %>">
+  <main class="w-full max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 min-w-0 overflow-x-hidden <%= active_nav == 'home' ? 'ew-no-motion' : 'ew-animate-in' %>">
