@@ -1,130 +1,201 @@
   </main>
 
   <!-- Slide-over Drawer Backdrop -->
-  <div id="iw-drawer-backdrop" onclick="toggleMenuDrawer(true)" class="hidden fixed inset-0 z-40 bg-rose-950/35 backdrop-blur-xs"></div>
+  <div id="iw-drawer-backdrop" onclick="toggleMenuDrawer(true)" class="hidden fixed inset-0 z-40 bg-rose-950/40 backdrop-blur-xs"></div>
 
-  <!-- Slide-over Sidebar Menu -->
-  <aside id="iw-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-72 bg-white shadow-2xl border-l border-rose-100 transform translate-x-full transition-transform duration-300 flex flex-col justify-between overflow-y-auto">
+  <!-- Redesigned Slide-over Toggle Navigation Drawer -->
+  <aside id="iw-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-80 max-w-[88vw] bg-gradient-to-b from-white via-rose-50/40 to-white shadow-2xl border-l border-rose-200/80 transform translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between overflow-y-auto">
     <div>
-      <div class="px-5 py-4 border-b border-rose-100 flex items-center justify-between bg-rose-50/60">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
-          </span>
-          <span class="font-extrabold text-rose-950">EverWork</span>
+      <!-- Rich Gradient User Profile Header -->
+      <div class="p-4 sm:p-5 bg-gradient-to-br from-rose-600 via-rose-700 to-rose-900 text-white relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="flex items-center justify-between gap-2 relative z-10">
+          <div class="flex items-center gap-3 min-w-0">
+            <a href="/profile" class="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-yellow-300 to-rose-200 shrink-0">
+              <span class="w-full h-full rounded-full bg-white p-[1px] flex items-center justify-center overflow-hidden">
+                <% if (user && user.avatar_url) { %>
+                <img src="<%= user.avatar_url %>" alt="<%= user.name %>" class="w-full h-full rounded-full object-cover" />
+                <% } else { %>
+                <span class="w-full h-full rounded-full bg-rose-700 text-white flex items-center justify-center font-extrabold text-sm">
+                  <%= user && user.name ? String(user.name)[0].toUpperCase() : 'U' %>
+                </span>
+                <% } %>
+              </span>
+            </a>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm truncate"><%= user ? user.name : 'EverWork' %></div>
+              <div class="text-[11px] text-rose-100/90 truncate"><%= user ? user.email : '' %></div>
+            </div>
+          </div>
+
+          <button onclick="toggleMenuDrawer(true)" aria-label="Close menu" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
         </div>
-        <button onclick="toggleMenuDrawer(true)" aria-label="Close menu" class="w-9 h-9 rounded-lg bg-white border border-rose-200 text-rose-900 flex items-center justify-center hover:bg-rose-50">
-          <i class="fa-solid fa-xmark text-sm"></i>
-        </button>
       </div>
 
-      <nav class="p-3.5 space-y-1 text-sm font-semibold text-rose-900">
-        <button id="pwa-install-btn" onclick="installInfinityPWA()" class="hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-600 text-white font-bold shadow-xs mb-2">
-          <span><i class="fa-solid fa-download w-5"></i> অ্যাপ ইন্সটল করুন</span>
-          <span class="text-xs opacity-90">1MB</span>
+      <nav class="p-3.5 space-y-4 text-xs sm:text-sm font-bold text-rose-950">
+        <button id="pwa-install-btn" onclick="installInfinityPWA()" class="hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 text-white font-bold shadow-sm">
+          <span><i class="fa-solid fa-download mr-2"></i>অ্যাপ ইনস্টল করুন</span>
+          <span class="text-[11px] opacity-90">Free</span>
         </button>
 
-        <a href="/task" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-list-check w-5 text-rose-600"></i> মাইক্রো টাস্ক</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/work/ai-image" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-wand-magic-sparkles w-5 text-purple-600"></i> ChatGPT ইমেজ</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/work/typing" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-keyboard w-5 text-sky-600"></i> টাইপিং টাস্ক</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/work/runner-game" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-person-running w-5 text-amber-600"></i> কয়েন স্প্রিন্ট গেম</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-
-        <div class="my-2 border-t border-rose-100"></div>
-
-        <a href="/refer" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-users w-5 text-rose-600"></i> রেফার ও আয়</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/event" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-100/70 text-amber-950 transition-colors">
-          <span><i class="fa-solid fa-fire w-5 text-amber-600"></i> ৳৮,০০০ ইভেন্ট</span><span class="text-[10px] font-extrabold text-rose-600">চলমান</span>
-        </a>
-        <a href="/leaderboard" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-trophy w-5 text-amber-500"></i> লিডারবোর্ড</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/history" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-clock-rotate-left w-5 text-rose-600"></i> আয়ের হিস্টোরি</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/notice" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-bullhorn w-5 text-rose-600"></i> অফিশিয়াল নোটিশ</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/review" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-star w-5 text-amber-500"></i> রিভিউ ও প্রুফ</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/about" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-circle-info w-5 text-rose-600"></i> আমাদের সম্পর্কে</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-        <a href="/contact" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 transition-colors">
-          <span><i class="fa-solid fa-envelope-open-text w-5 text-sky-700"></i> যোগাযোগ ও প্রমোশন</span><i class="fa-solid fa-chevron-right text-[10px] text-rose-400"></i>
-        </a>
-
-        <% if (user && user.is_admin) { %>
-        <a href="/admin" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50 text-amber-950 border border-amber-200 mt-1">
-          <span><i class="fa-solid fa-gear w-5"></i> অ্যাডমিন প্যানেল</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
-        </a>
-        <% } %>
-
-        <div class="pt-3 mt-2 border-t border-rose-100 space-y-1">
-          <a href="<%= channel_url %>" target="_blank" rel="noopener" class="flex items-center gap-2 px-3.5 py-2 rounded-xl hover:bg-rose-50 text-rose-700">
-            <i class="fa-brands fa-telegram w-5"></i> অফিশিয়াল চ্যানেল
+        <!-- Category 1: Work -->
+        <div class="space-y-1.5">
+          <div class="px-2 text-[10px] font-extrabold uppercase tracking-wider text-rose-500">কাজের মাধ্যম</div>
+          <a href="/task" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white border border-rose-100/80 hover:border-rose-300 hover:translate-x-0.5 transition-all group">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:bg-rose-600 group-hover:text-white transition-colors"><i class="fa-solid fa-list-check text-xs"></i></span>
+              <span>মাইক্রো টাস্ক</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300 group-hover:text-rose-600"></i>
           </a>
-          <a href="<%= support_url %>" target="_blank" rel="noopener" class="flex items-center gap-2 px-3.5 py-2 rounded-xl hover:bg-rose-50 text-rose-700">
-            <i class="fa-solid fa-headset w-5"></i> লাইভ সাপোর্ট
+          <a href="/work/ai-image" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white border border-rose-100/80 hover:border-purple-300 hover:translate-x-0.5 transition-all group">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors"><i class="fa-solid fa-wand-magic-sparkles text-xs"></i></span>
+              <span>ChatGPT ইমেজ</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300 group-hover:text-purple-600"></i>
+          </a>
+          <a href="/work/typing" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white border border-rose-100/80 hover:border-sky-300 hover:translate-x-0.5 transition-all group">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition-colors"><i class="fa-solid fa-keyboard text-xs"></i></span>
+              <span>টাইপিং টাস্ক</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300 group-hover:text-sky-600"></i>
+          </a>
+          <a href="/work/runner-game" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white border border-rose-100/80 hover:border-amber-300 hover:translate-x-0.5 transition-all group">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-colors"><i class="fa-solid fa-person-running text-xs"></i></span>
+              <span>কয়েন স্প্রিন্ট গেম</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300 group-hover:text-amber-600"></i>
           </a>
         </div>
+
+        <!-- Category 2: Account & Rewards -->
+        <div class="space-y-1.5">
+          <div class="px-2 text-[10px] font-extrabold uppercase tracking-wider text-rose-500">অ্যাকাউন্ট ও ইভেন্ট</div>
+          <a href="/refer" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white border border-rose-100/80 hover:border-rose-300 hover:translate-x-0.5 transition-all group">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-users text-xs"></i></span>
+              <span>রেফার ও আয়</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300"></i>
+          </a>
+          <a href="/event" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-gradient-to-r from-amber-50 to-white border border-amber-200 hover:border-amber-400 hover:translate-x-0.5 transition-all">
+            <span class="flex items-center gap-2.5 text-amber-950">
+              <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center"><i class="fa-solid fa-fire text-xs"></i></span>
+              <span>৳৮,০০০ ইভেন্ট</span>
+            </span>
+            <span class="text-[10px] font-extrabold text-rose-600">লাইভ</span>
+          </a>
+          <a href="/leaderboard" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white border border-rose-100/80 hover:border-rose-300 hover:translate-x-0.5 transition-all">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-trophy text-xs"></i></span>
+              <span>লিডারবোর্ড</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300"></i>
+          </a>
+          <a href="/history" class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white border border-rose-100/80 hover:border-rose-300 hover:translate-x-0.5 transition-all">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left text-xs"></i></span>
+              <span>আয়ের হিস্টোরি</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300"></i>
+          </a>
+        </div>
+
+        <!-- Category 3: Info & Community -->
+        <div class="space-y-1.5">
+          <div class="px-2 text-[10px] font-extrabold uppercase tracking-wider text-rose-500">তথ্য ও সহায়তা</div>
+          <a href="/notice" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-rose-50/80 transition-colors">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-bullhorn w-4 text-rose-600"></i><span>অফিশিয়াল নোটিশ</span></span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300"></i>
+          </a>
+          <a href="/review" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-rose-50/80 transition-colors">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-star w-4 text-amber-500"></i><span>রিভিউ ও প্রুফ</span></span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300"></i>
+          </a>
+          <a href="/about" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-rose-50/80 transition-colors">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-info w-4 text-rose-600"></i><span>আমাদের সম্পর্কে</span></span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300"></i>
+          </a>
+          <a href="/contact" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-rose-50/80 transition-colors">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-envelope-open-text w-4 text-sky-600"></i><span>যোগাযোগ ও প্রমোশন</span></span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300"></i>
+          </a>
+          <a href="<%= channel_url %>" target="_blank" rel="noopener" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-sky-50 text-sky-800 transition-colors">
+            <span class="flex items-center gap-2.5"><i class="fa-brands fa-telegram w-4 text-sky-600"></i><span>অফিশিয়াল চ্যানেল</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-400"></i>
+          </a>
+        </div>
+
+        <% if (user && user.is_admin) { %>
+        <a href="/admin" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 text-amber-950 border border-amber-200 hover:border-amber-400 transition-all">
+          <span><i class="fa-solid fa-gear mr-2 text-amber-600"></i>অ্যাডমিন প্যানেল</span>
+          <i class="fa-solid fa-chevron-right text-[10px] text-amber-600"></i>
+        </a>
+        <% } %>
       </nav>
     </div>
 
-    <div class="p-4 border-t border-rose-100 bg-rose-50/40 space-y-2.5">
+    <div class="p-4 border-t border-rose-100 bg-rose-50/50 space-y-2.5">
       <div class="flex items-center justify-between text-xs text-rose-800 font-semibold px-1">
-        <span class="truncate"><%= user ? user.name : '' %></span>
-        <a href="/menu" class="text-rose-600 hover:underline shrink-0">সব পেজ</a>
+        <a href="/menu" class="text-rose-700 hover:underline"><i class="fa-solid fa-grip mr-1"></i>সকল পেজ দেখুন</a>
+        <a href="/payout" class="text-rose-700 hover:underline">উইথড্র →</a>
       </div>
-      <a href="/logout" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm transition-colors">
+      <a href="/logout" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-800 hover:opacity-95 text-white font-bold text-sm transition-opacity shadow-sm">
         <i class="fa-solid fa-right-from-bracket"></i> লগআউট করুন
       </a>
     </div>
   </aside>
 
-  <%- include('support_widget', { widgetBottom: 'bottom-20' }) %>
+  <%- include('support_widget', { widgetBottom: 'bottom-24' }) %>
 
-  <!-- Sleek Fixed Bottom Navigation Bar (Flat 5-tab bar with crisp indicator) -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-rose-200/70">
-    <div class="max-w-5xl mx-auto px-2 h-16 grid grid-cols-5 items-center text-[11px] font-semibold">
-      <a href="/i" class="flex flex-col items-center justify-center gap-1 min-h-[44px] <%= active_nav == 'home' ? 'text-rose-600 font-bold' : 'text-slate-500 hover:text-rose-900' %>">
-        <i class="fa-solid fa-house text-base"></i>
-        <span>হোম</span>
-      </a>
-
-      <a href="/payout" class="flex flex-col items-center justify-center gap-1 min-h-[44px] <%= active_nav == 'payout' ? 'text-rose-600 font-bold' : 'text-slate-500 hover:text-rose-900' %>">
-        <i class="fa-solid fa-wallet text-base"></i>
-        <span>উইথড্র</span>
-      </a>
-
-      <a href="/work" class="flex flex-col items-center justify-center gap-1 min-h-[44px]">
-        <span class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white flex items-center gap-1.5 shadow-sm shadow-rose-600/25">
-          <i class="fa-solid fa-briefcase text-xs"></i>
-          <span class="font-bold">কাজ</span>
+  <!-- Redesigned Animated Floating Bottom Navigation Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none px-2 sm:px-4 pb-2 sm:pb-3">
+    <nav class="pointer-events-auto max-w-2xl mx-auto rounded-3xl bg-white/95 backdrop-blur-lg border border-rose-200/80 shadow-[0_-4px_28px_-10px_rgba(190,18,60,0.28)] px-2 h-[68px] grid grid-cols-5 items-center text-[11px] font-semibold">
+      <a href="/i" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'home' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
+        <span class="ew-bnav-icon w-9 h-7 rounded-xl flex items-center justify-center transition-colors <%= active_nav == 'home' ? 'bg-gradient-to-br from-rose-100 to-rose-50 text-rose-600 shadow-xs' : '' %>">
+          <i class="fa-solid fa-house text-[15px]"></i>
         </span>
+        <span>হোম</span>
+        <% if (active_nav == 'home') { %><span class="w-4 h-1 rounded-full bg-gradient-to-r from-rose-500 to-rose-700"></span><% } %>
       </a>
 
-      <a href="/profile" class="flex flex-col items-center justify-center gap-1 min-h-[44px] <%= active_nav == 'profile' ? 'text-rose-600 font-bold' : 'text-slate-500 hover:text-rose-900' %>">
-        <i class="fa-solid fa-user text-base"></i>
+      <a href="/payout" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'payout' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
+        <span class="ew-bnav-icon w-9 h-7 rounded-xl flex items-center justify-center transition-colors <%= active_nav == 'payout' ? 'bg-gradient-to-br from-rose-100 to-rose-50 text-rose-600 shadow-xs' : '' %>">
+          <i class="fa-solid fa-wallet text-[15px]"></i>
+        </span>
+        <span>উইথড্র</span>
+        <% if (active_nav == 'payout') { %><span class="w-4 h-1 rounded-full bg-gradient-to-r from-rose-500 to-rose-700"></span><% } %>
+      </a>
+
+      <a href="/work" class="relative flex flex-col items-center justify-center -mt-5 group active:scale-90 transition-transform duration-200">
+        <span class="ew-bnav-work-btn w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-gradient-to-br from-rose-500 via-rose-600 to-rose-800 text-white flex flex-col items-center justify-center group-hover:-translate-y-0.5 transition-transform">
+          <i class="fa-solid fa-briefcase text-base"></i>
+        </span>
+        <span class="mt-1 text-[10px] font-extrabold <%= active_nav == 'work' ? 'text-rose-600' : 'text-rose-950' %>">কাজ</span>
+      </a>
+
+      <a href="/profile" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'profile' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
+        <span class="ew-bnav-icon w-9 h-7 rounded-xl flex items-center justify-center transition-colors <%= active_nav == 'profile' ? 'bg-gradient-to-br from-rose-100 to-rose-50 text-rose-600 shadow-xs' : '' %>">
+          <i class="fa-solid fa-user text-[15px]"></i>
+        </span>
         <span>প্রোফাইল</span>
+        <% if (active_nav == 'profile') { %><span class="w-4 h-1 rounded-full bg-gradient-to-r from-rose-500 to-rose-700"></span><% } %>
       </a>
 
-      <a href="/menu" class="flex flex-col items-center justify-center gap-1 min-h-[44px] <%= active_nav == 'menu' ? 'text-rose-600 font-bold' : 'text-slate-500 hover:text-rose-900' %>">
-        <i class="fa-solid fa-grip text-base"></i>
+      <a href="/menu" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'menu' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
+        <span class="ew-bnav-icon w-9 h-7 rounded-xl flex items-center justify-center transition-colors <%= active_nav == 'menu' ? 'bg-gradient-to-br from-rose-100 to-rose-50 text-rose-600 shadow-xs' : '' %>">
+          <i class="fa-solid fa-grip text-[15px]"></i>
+        </span>
         <span>মেনু</span>
+        <% if (active_nav == 'menu') { %><span class="w-4 h-1 rounded-full bg-gradient-to-r from-rose-500 to-rose-700"></span><% } %>
       </a>
-    </div>
-  </nav>
+    </nav>
+  </div>
 
   <script src="/static/js/app.js"></script>
 </body>

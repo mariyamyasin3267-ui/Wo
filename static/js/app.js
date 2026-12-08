@@ -186,7 +186,7 @@ function initEverWorkAnimations() {
   );
 
   targets.forEach((el, idx) => {
-    if (el.closest("#welcome-notice-popup") || el.closest("#iw-opening-screen") || el.classList.contains("hidden")) {
+    if (el.closest(".ew-no-motion") || el.closest("#welcome-notice-popup") || el.closest("#iw-opening-screen") || el.classList.contains("hidden")) {
       return;
     }
     const rect = el.getBoundingClientRect();
@@ -235,15 +235,18 @@ document.addEventListener("keydown", (e) => {
 function toggleMenuDrawer(forceClose = false) {
   const drawer = document.getElementById("iw-drawer");
   const backdrop = document.getElementById("iw-drawer-backdrop");
+  const toggleBtn = document.getElementById("ew-drawer-toggle");
   if (!drawer || !backdrop) return;
 
   const isOpen = !drawer.classList.contains("translate-x-full");
   if (forceClose || isOpen) {
     drawer.classList.add("translate-x-full");
     backdrop.classList.add("hidden");
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
   } else {
     drawer.classList.remove("translate-x-full");
     backdrop.classList.remove("hidden");
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
   }
 }
 

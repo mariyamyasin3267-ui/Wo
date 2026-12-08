@@ -93,8 +93,39 @@
       opacity: 1;
       transform: translateY(0);
     }
+    /* Header Drawer Toggle Button */
+    .ew-drawer-toggle .bar {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, width 0.2s ease;
+      transform-origin: center;
+    }
+    .ew-drawer-toggle[aria-expanded="true"] .bar-1 { transform: translateY(5px) rotate(45deg); }
+    .ew-drawer-toggle[aria-expanded="true"] .bar-2 { opacity: 0; transform: scaleX(0); }
+    .ew-drawer-toggle[aria-expanded="true"] .bar-3 { transform: translateY(-5px) rotate(-45deg); width: 16px; }
+
+    /* Animated Bottom Nav */
+    @keyframes bnavPop {
+      0% { transform: scale(0.86) translateY(3px); }
+      60% { transform: scale(1.08) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .ew-bnav-active .ew-bnav-icon {
+      animation: bnavPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .ew-bnav-work-btn {
+      box-shadow: 0 10px 22px -6px rgba(225, 29, 72, 0.52), 0 0 0 4px rgba(255, 241, 242, 0.95);
+    }
+
+    /* Dashboard zero-transition / zero-animation scope */
+    .ew-no-motion,
+    .ew-no-motion *,
+    .ew-no-motion *::before,
+    .ew-no-motion *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .ew-animate-in, .ew-tg-float, .ew-support-ring::before, .ew-tg-ring::before, .ew-tg-ring::after { animation: none !important; }
+      .ew-animate-in, .ew-tg-float, .ew-support-ring::before, .ew-tg-ring::before, .ew-tg-ring::after, .ew-bnav-active .ew-bnav-icon { animation: none !important; }
       .ew-reveal-ready { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
   </style>
@@ -115,12 +146,12 @@
     <% } %>
   </div>
 
-  <!-- Crisp Editorial App Top Bar (3-zone layout, desktop-scaled container) -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-rose-200/70">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-3 sm:gap-4">
+  <!-- Crisp Editorial App Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-rose-200/75 shadow-[0_4px_20px_-14px_rgba(190,18,60,0.25)]">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-3 sm:gap-4">
       <!-- Brand Zone -->
-      <a href="/i" class="flex items-center gap-2 shrink-0 group">
-        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+      <a href="/i" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13" />
             <path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none" />
@@ -131,34 +162,40 @@
 
       <!-- Center Desktop Nav Links -->
       <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-rose-900/80">
-        <a href="/i" class="hover:text-rose-600 transition-colors whitespace-nowrap">ড্যাশবোর্ড</a>
-        <a href="/work" class="hover:text-rose-600 transition-colors whitespace-nowrap">সকল কাজ</a>
-        <a href="/payout" class="hover:text-rose-600 transition-colors whitespace-nowrap">উইথড্র</a>
-        <a href="/refer" class="hover:text-rose-600 transition-colors whitespace-nowrap">রেফার</a>
-        <a href="/history" class="hover:text-rose-600 transition-colors whitespace-nowrap">হিস্টোরি</a>
+        <a href="/i" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'home' ? 'text-rose-600 font-bold' : '' %>">ড্যাশবোর্ড</a>
+        <a href="/work" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'work' ? 'text-rose-600 font-bold' : '' %>">সকল কাজ</a>
+        <a href="/payout" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'payout' ? 'text-rose-600 font-bold' : '' %>">উইথড্র</a>
+        <a href="/refer" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'refer' ? 'text-rose-600 font-bold' : '' %>">রেফার</a>
+        <a href="/history" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'history' ? 'text-rose-600 font-bold' : '' %>">হিস্টোরি</a>
       </nav>
 
-      <!-- Right Action Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="/payout" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-rose-50 to-red-50 hover:from-rose-100 hover:to-red-100 border border-rose-200 text-rose-950 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold tabular-nums transition-colors whitespace-nowrap">
-          <i class="fa-solid fa-wallet text-rose-600"></i>
-          <span>৳<%= Number(user ? user.balance : 0).toFixed(2) %></span>
+      <!-- Right Action Controls (Beautiful Profile Avatar + Animated Toggle Menu) -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="/profile" title="<%= user ? user.name : 'Profile' %>" class="relative group flex items-center gap-2 rounded-full pl-1 pr-1 sm:pr-3 py-1 bg-gradient-to-r from-rose-50/90 to-white border border-rose-200/80 hover:border-rose-400 shadow-xs transition-all">
+          <span class="relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 shadow-sm shrink-0">
+            <span class="w-full h-full rounded-full bg-white p-[1.5px] flex items-center justify-center overflow-hidden">
+              <% if (user && user.avatar_url) { %>
+              <img src="<%= user.avatar_url %>" alt="<%= user.name %>" class="w-full h-full rounded-full object-cover" />
+              <% } else { %>
+              <span class="w-full h-full rounded-full bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center font-extrabold text-xs">
+                <%= user && user.name ? String(user.name)[0].toUpperCase() : 'U' %>
+              </span>
+              <% } %>
+            </span>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          </span>
+          <span class="hidden sm:inline-block text-xs font-bold text-rose-950 max-w-[96px] truncate"><%= user ? user.name.split(' ')[0] : 'প্রোফাইল' %></span>
         </a>
 
-        <a href="/profile" title="Profile" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-800 transition-colors overflow-hidden">
-          <% if (user && user.avatar_url) { %>
-          <img src="<%= user.avatar_url %>" alt="<%= user.name %>" class="w-full h-full object-cover" />
-          <% } else { %>
-          <i class="fa-solid fa-user text-sm"></i>
-          <% } %>
-        </a>
-
-        <button onclick="toggleMenuDrawer()" aria-label="Menu" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 hover:opacity-95 text-white flex items-center justify-center transition-all active:scale-95">
-          <i class="fa-solid fa-bars text-sm"></i>
+        <button id="ew-drawer-toggle" type="button" onclick="toggleMenuDrawer()" aria-expanded="false" aria-label="Menu"
+                class="ew-drawer-toggle w-10 h-10 rounded-2xl border border-rose-200/90 bg-gradient-to-br from-white to-rose-50 hover:border-rose-400 text-rose-900 flex flex-col items-center justify-center gap-[3.5px] shadow-xs transition-all active:scale-95">
+          <span class="bar bar-1 block w-4 h-[2px] rounded-full bg-rose-700"></span>
+          <span class="bar bar-2 block w-3 h-[2px] rounded-full bg-rose-500"></span>
+          <span class="bar bar-3 block w-4 h-[2px] rounded-full bg-rose-700"></span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6 ew-animate-in">
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6 <%= active_nav == 'home' ? 'ew-no-motion' : 'ew-animate-in' %>">

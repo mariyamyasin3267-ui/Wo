@@ -60,14 +60,6 @@ app.use(async (_req: Request, res: Response, next) => {
   next();
 });
 
-const LEVEL_TIERS = [
-  { key: "beginner", name: "Beginner", min: 0, next: 100, icon: "fa-seedling" },
-  { key: "starter", name: "Starter", min: 100, next: 500, icon: "fa-rocket" },
-  { key: "legend", name: "Legend", min: 500, next: 1500, icon: "fa-crown" },
-  { key: "pro", name: "Pro Earner", min: 1500, next: 5000, icon: "fa-gem" },
-  { key: "hero", name: "EverWork Hero", min: 5000, next: null, icon: "fa-fire" },
-];
-
 const PRO_PACKAGES: Record<string, any> = {
   starter: { key: "starter", name: "Starter Pro", price: 170.0, days: 7, daily_claim: 20.0, min_withdraw: 300.0 },
   mid: { key: "mid", name: "Mid Pro", price: 300.0, days: 7, daily_claim: 35.0, min_withdraw: 50.0 },
@@ -189,21 +181,6 @@ async function syncRunnerDailyLimit(user: Record<string, any>): Promise<{
     max_plays: DAILY_GAME_LIMIT_RUNS,
     active_claimed: Boolean(user.game_active_claimed),
   };
-}
-
-function getEarningLevel(totalEarned: number) {
-  let current = LEVEL_TIERS[0];
-  for (const tier of LEVEL_TIERS) {
-    if (totalEarned >= tier.min) current = tier;
-  }
-  let prog = 100;
-  let need = 0;
-  if (current.next) {
-    const span = current.next - current.min;
-    prog = Math.max(0, Math.min(100, Math.round(((totalEarned - current.min) / span) * 100)));
-    need = Math.max(0, current.next - totalEarned);
-  }
-  return { ...current, progress: prog, need_more: need };
 }
 
 function getActiveProInfo(user: Record<string, any>) {
@@ -481,7 +458,6 @@ app.get("/leaderboard", async (req: Request, res: Response) => {
         name: u.name || "User",
         avatar_url: u.avatar_url,
         amount: earned,
-        level: getEarningLevel(earned),
         is_me: isMe,
       });
     }
@@ -547,7 +523,6 @@ app.get("/i", async (req: Request, res: Response) => {
     recent_logs: recentLogs,
     referral_count: referrals.length,
     global_notice: globalNotice,
-    level: getEarningLevel(Number(user.total_earned || 0)),
   });
 });
 
@@ -1146,8 +1121,6 @@ app.get("/profile", async (req: Request, res: Response) => {
   res.render("profile", {
     ...baseCtx(req, res, user, "profile"),
     referrals,
-    level: getEarningLevel(totalEarned),
-    all_levels: LEVEL_TIERS,
     total_earned: totalEarned,
   });
 });
@@ -1185,7 +1158,6 @@ app.get("/menu", async (req: Request, res: Response) => {
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
   res.render("menu", {
     ...baseCtx(req, res, user, "menu"),
-    level: getEarningLevel(Number(user.total_earned || 0)),
   });
 });
 
@@ -1503,7 +1475,6 @@ app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
   const historyItems: any[] = [];
   let payouts: any[] = [];
   let referrals: any[] = [];
-  let levelInfo: any = null;
   let activeRefCount = 0;
 
   if (emailClean) {
@@ -1533,7 +1504,6 @@ app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
       for (const l of workLogs) historyItems.push({ type: l.work_type || "Work", title: l.details || l.work_type || "Activity", status: String(l.status || "completed").toUpperCase(), amount: Number(l.reward || 0), created_at: l.created_at || "" });
 
       historyItems.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-      levelInfo = getEarningLevel(Number(targetUser.total_earned || 0));
       activeRefCount = referrals.filter((r: any) => Number(r.total_earned || 0) > REFERRAL_NEW_USER_BONUS).length;
     }
   }
@@ -1543,7 +1513,6 @@ app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
     ...baseCtx(req, res, user, "admin"),
     search_email: String(req.query.email || "").trim(),
     target_user: targetUser,
-    level: levelInfo,
     history_items: historyItems,
     payouts,
     referrals,
