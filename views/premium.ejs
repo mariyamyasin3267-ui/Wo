@@ -1,0 +1,227 @@
+<%- include("partials/base_app_top", { pageTitle: "প্রিমিয়াম টাস্ক (৭৫+ কাজ) - EverWork" }) %>
+<div class="max-w-2xl mx-auto space-y-5">
+  <!-- Hero Card -->
+  <div class="rounded-[2rem] bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 text-white p-5 sm:p-6 shadow-xl relative overflow-hidden">
+    <div class="absolute -right-6 -bottom-6 text-yellow-300/10 text-8xl pointer-events-none">
+      <i class="fa-solid fa-crown"></i>
+    </div>
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 bg-yellow-300 text-rose-950 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase">
+          <i class="fa-solid fa-crown"></i> ৭৫+ প্রিমিয়াম টাস্ক • ১৫৳+ প্রতি কাজ
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold">সহজ প্রিমিয়াম কাজসমূহ</h1>
+        <p class="text-xs text-rose-100">১০টি ক্যাটাগরিতে ৭৫টি সহজ মোবাইল কাজ (প্রতি কাজ ১৫৳ - ৫০৳)</p>
+      </div>
+      <% if (active_pro) { %>
+      <span class="bg-rose-500/25 border border-rose-400 text-rose-100 px-4 py-2 rounded-full text-xs font-extrabold">
+        <i class="fa-solid fa-unlock mr-1 text-yellow-300"></i> <%= active_pro.name %> Active
+      </span>
+      <% } else { %>
+      <a href="/pro" class="bg-yellow-300 hover:bg-yellow-200 text-rose-950 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-lg transition">
+        <i class="fa-solid fa-lock-open mr-1"></i> Pro আনলক করুন
+      </a>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Honest Green Info Note -->
+  <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-900 flex items-start gap-2.5">
+    <i class="fa-solid fa-circle-info text-rose-600 mt-0.5 text-sm shrink-0"></i>
+    <span>ফ্রি ইউজাররাও সাধারণ টাস্ক করে <b>১০০% ফ্রিতে</b> আয় ও উইথড্র করতে পারবেন। প্রিমিয়াম টাস্কগুলো শুধুমাত্র <b>Pro মেম্বারদের</b> জন্য বাড়তি সুবিধা।</span>
+  </div>
+
+  <!-- Interactive 10-Category Filter Bar -->
+  <div id="prem-cat-bar" class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-extrabold">
+    <!-- Rendered dynamically by JS -->
+  </div>
+
+  <!-- Tasks List Container (75+ Tasks Rendered Responsively) -->
+  <div id="prem-task-list" class="space-y-3"></div>
+</div>
+
+<script>
+const IS_PRO_ACTIVE = <%= (active_pro ? 'true' : 'false') %>;
+
+const CATEGORIES = [
+  { key: "all", label: "সবগুলো (75)" },
+  { key: "Facebook", label: "Facebook" },
+  { key: "YouTube", label: "YouTube" },
+  { key: "TikTok", label: "TikTok" },
+  { key: "Instagram", label: "Instagram" },
+  { key: "Play Store", label: "Play Store" },
+  { key: "Google Map", label: "Google Map" },
+  { key: "Telegram", label: "Telegram" },
+  { key: "Web Visit", label: "Web Visit" },
+  { key: "E-Commerce", label: "E-Commerce" },
+  { key: "Typing & Data", label: "Typing & Data" }
+];
+
+const CAT_STYLE = {
+  "Facebook":      { icon: "fa-brands fa-facebook",       bg: "bg-blue-100 text-blue-600" },
+  "YouTube":       { icon: "fa-brands fa-youtube",        bg: "bg-red-100 text-red-600" },
+  "TikTok":        { icon: "fa-brands fa-tiktok",         bg: "bg-rose-100 text-rose-600" },
+  "Instagram":     { icon: "fa-brands fa-instagram",      bg: "bg-pink-100 text-pink-600" },
+  "Play Store":    { icon: "fa-brands fa-google-play",    bg: "bg-rose-100 text-rose-600" },
+  "Google Map":    { icon: "fa-solid fa-map-location-dot",bg: "bg-amber-100 text-amber-600" },
+  "Telegram":      { icon: "fa-brands fa-telegram",       bg: "bg-sky-100 text-sky-600" },
+  "Web Visit":     { icon: "fa-solid fa-globe",           bg: "bg-red-100 text-rose-600" },
+  "E-Commerce":    { icon: "fa-solid fa-bag-shopping",    bg: "bg-orange-100 text-orange-600" },
+  "Typing & Data": { icon: "fa-solid fa-keyboard",        bg: "bg-indigo-100 text-indigo-700" }
+};
+
+// 75 Realistic, Easy Bangladeshi Tasks (15৳ - 50৳ per task)
+const PREMIUM_TASKS = [
+  // Facebook (8)
+  { title: "অনলাইন শপ Facebook পেইজ ফলো ও ৫টি পোস্টে লাইক", cat: "Facebook", rate: 16, time: "২ মিঃ" },
+  { title: "Facebook গ্রুপে জয়েন হয়ে ৩টি বন্ধু ইনভাইট করা", cat: "Facebook", rate: 18, time: "৩ মিঃ" },
+  { title: "টেক রিভিউ Facebook পেইজে রিকমেন্ডেশন রিভিউ দেওয়া", cat: "Facebook", rate: 22, time: "৩ মিঃ" },
+  { title: "Facebook রিলস ভিডিও সম্পূর্ণ দেখে লাইক ও শেয়ার", cat: "Facebook", rate: 15, time: "২ মিঃ" },
+  { title: "ফ্যাশন পেইজের লাইভ ভিডিওতে কমেন্ট ও শেয়ার করা", cat: "Facebook", rate: 20, time: "৩ মিঃ" },
+  { title: "Facebook পেইজ ফলো করে প্রোফাইলে পোস্ট শেয়ার", cat: "Facebook", rate: 25, time: "৪ মিঃ" },
+  { title: "নিউজ পোর্টাল Facebook পেইজের ১০টি পোস্টে রিঅ্যাক্ট", cat: "Facebook", rate: 17, time: "৩ মিঃ" },
+  { title: "Facebook কমিউনিটি পেইজে ৫ স্টার রেটিং দেওয়া", cat: "Facebook", rate: 20, time: "২ মিঃ" },
+
+  // YouTube (8)
+  { title: "টেক YouTube চ্যানেল সাবস্ক্রাইব ও ৩ মিনিট ভিডিও ওয়াচ", cat: "YouTube", rate: 18, time: "৪ মিঃ" },
+  { title: "কুকিং চ্যানেলের নতুন ভিডিও সম্পূর্ণ দেখে কমেন্ট করা", cat: "YouTube", rate: 22, time: "৫ মিঃ" },
+  { title: "YouTube Shorts ৫টি ভিডিও লাইক ও সাবস্ক্রাইব", cat: "YouTube", rate: 15, time: "৩ মিঃ" },
+  { title: "ইসলামিক ওয়াজ চ্যানেল সাবস্ক্রাইব ও বেল আইকন অন", cat: "YouTube", rate: 16, time: "২ মিঃ" },
+  { title: "এডুকেশনাল ভিডিও ৬ মিনিট দেখে নোট কমেন্ট করা", cat: "YouTube", rate: 28, time: "৬ মিঃ" },
+  { title: "ট্রাভেল ভ্লগ ভিডিও লাইক, শেয়ার ও সাবস্ক্রাইব", cat: "YouTube", rate: 20, time: "৪ মিঃ" },
+  { title: "গেমিং চ্যানেল লাইভ স্ট্রিম ২ মিনিট দেখে কমেন্ট", cat: "YouTube", rate: 19, time: "৩ মিঃ" },
+  { title: "রিভিউ চ্যানেলের ফুল প্লেলিস্ট ৩টি ভিডিও ওয়াচ", cat: "YouTube", rate: 32, time: "৮ মিঃ" },
+
+  // TikTok (8)
+  { title: "TikTok ক্রিয়েটর অ্যাকাউন্ট ফলো ও ৫টি ভিডিও লাইক", cat: "TikTok", rate: 15, time: "২ মিঃ" },
+  { title: "নতুন গানের সাউন্ডে ভিডিও দেখে কমেন্ট ও সেভ করা", cat: "TikTok", rate: 18, time: "৩ মিঃ" },
+  { title: "TikTok লাইভে জয়েন হয়ে ২ মিনিট দেখা ও ট্যাপ করা", cat: "TikTok", rate: 20, time: "৩ মিঃ" },
+  { title: "শপ TikTok পেইজের প্রোডাক্ট ভিডিও রি-পোস্ট করা", cat: "TikTok", rate: 25, time: "৩ মিঃ" },
+  { title: "TikTok কমেডি চ্যানেল ফলো ও ১০টি ভিডিওতে লাইক", cat: "TikTok", rate: 19, time: "৪ মিঃ" },
+  { title: "ফুড রিভিউ TikTok ভিডিও কপি লিংক ও শেয়ার করা", cat: "TikTok", rate: 16, time: "২ মিঃ" },
+  { title: "TikTok আইডি ফলো করে প্রোমো ভিডিও সম্পূর্ণ দেখা", cat: "TikTok", rate: 17, time: "২ মিঃ" },
+  { title: "৩টি ব্র্যান্ডের TikTok ভিডিওতে পজিটিভ কমেন্ট", cat: "TikTok", rate: 21, time: "৩ মিঃ" },
+
+  // Instagram (7)
+  { title: "Instagram ফ্যাশন পেইজ ফলো ও ৬টি ছবিতে লাইক", cat: "Instagram", rate: 16, time: "২ মিঃ" },
+  { title: "Instagram Reels ভিডিও দেখে স্টোরিতে শেয়ার করা", cat: "Instagram", rate: 24, time: "৩ মিঃ" },
+  { title: "অফিশিয়াল ব্র্যান্ড Instagram-এ ৩টি পোস্ট সেভ করা", cat: "Instagram", rate: 15, time: "২ মিঃ" },
+  { title: "Instagram পেইজ ফলো ও সর্বশেষ পোস্টে কমেন্ট", cat: "Instagram", rate: 18, time: "২ মিঃ" },
+  { title: "বিউটি প্রোডাক্ট Instagram অ্যাকাউন্ট ফলো ও রিভিউ", cat: "Instagram", rate: 22, time: "৩ মিঃ" },
+  { title: "Instagram-এ ২ জন বন্ধুকে মেনশন করে কমেন্ট করা", cat: "Instagram", rate: 20, time: "৩ মিঃ" },
+  { title: "হেলথ টিপস Instagram রিলস লাইক ও ফলো", cat: "Instagram", rate: 16, time: "২ মিঃ" },
+
+  // Play Store (8)
+  { title: "বাংলাদেশি নিউজ অ্যাপ ইনস্টল ও ৫ স্টার রিভিউ", cat: "Play Store", rate: 30, time: "৪ মিঃ" },
+  { title: "ইসলামিক নামাজ ও কুরআন অ্যাপ ডাউনলোড ও রিভিউ", cat: "Play Store", rate: 35, time: "৪ মিঃ" },
+  { title: "ছোট টুলস/ক্যালকুলেটর অ্যাপ ইনস্টল ও ২ মিঃ ওপেন", cat: "Play Store", rate: 25, time: "৩ মিঃ" },
+  { title: "পাজল গেম অ্যাপ ইনস্টল করে লেভেল ১ কমপ্লিট", cat: "Play Store", rate: 45, time: "৬ মিঃ" },
+  { title: "অনলাইন শপিং অ্যাপ ডাউনলোড ও সুন্দর কমেন্ট", cat: "Play Store", rate: 32, time: "৪ মিঃ" },
+  { title: "ফটো এডিটর অ্যাপ ইনস্টল করে ৫★ রেটিং দেওয়া", cat: "Play Store", rate: 28, time: "৪ মিঃ" },
+  { title: "লার্নিং/ইংরেজি শেখার অ্যাপ ডাউনলোড ও সাইনআপ", cat: "Play Store", rate: 40, time: "৫ মিঃ" },
+  { title: "VPN বা স্পিড টেস্ট অ্যাপ ডাউনলোড ও রিভিউ", cat: "Play Store", rate: 30, time: "৪ মিঃ" },
+
+  // Google Map (7)
+  { title: "ঢাকার রেস্টুরেন্ট লোকেশনে ৫★ রিভিউ ও কমেন্ট", cat: "Google Map", rate: 22, time: "৩ মিঃ" },
+  { title: "অনলাইন ট্রাভেল এজেন্সি Google Map রিভিউ দেওয়া", cat: "Google Map", rate: 25, time: "৩ মিঃ" },
+  { title: "ফার্মেসি/ক্লিনিক লোকেশনে পজিটিভ রিভিউ লেখা", cat: "Google Map", rate: 20, time: "২ মিঃ" },
+  { title: "মোবাইল শোরুম লোকেশনে ৫ স্টার ও ছবি আপলোড", cat: "Google Map", rate: 35, time: "৪ মিঃ" },
+  { title: "কোচিং সেন্টার Google Map-এ রিভিউ পোস্ট করা", cat: "Google Map", rate: 24, time: "৩ মিঃ" },
+  { title: "সফটওয়্যার অফিস লোকেশনে সুন্দর ফিডব্যাক লেখা", cat: "Google Map", rate: 25, time: "৩ মিঃ" },
+  { title: "ফার্নিচার শোরুমে Google Map ৫★ রেটিং দেওয়া", cat: "Google Map", rate: 20, time: "২ মিঃ" },
+
+  // Telegram (7)
+  { title: "পার্টনার Telegram চ্যানেলে জয়েন ও পোস্টে রিঅ্যাক্ট", cat: "Telegram", rate: 15, time: "১ মিঃ" },
+  { title: "Telegram গ্রুপে জয়েন করে ৩ জন বন্ধু অ্যাড করা", cat: "Telegram", rate: 28, time: "৪ মিঃ" },
+  { title: "ক্রিপ্টো/টেক Telegram বট স্টার্ট ও ভেরিফাই", cat: "Telegram", rate: 22, time: "৩ মিঃ" },
+  { title: "অফার আপডেট চ্যানেল জয়েন ও ৫টি পোস্ট ফরওয়ার্ড", cat: "Telegram", rate: 20, time: "৩ মিঃ" },
+  { title: "জব সার্কুলার Telegram চ্যানেলে জয়েন ও শেয়ার", cat: "Telegram", rate: 18, time: "২ মিঃ" },
+  { title: "Telegram মিনি অ্যাপ গেম ওপেন করে ১ মিনিট খেলা", cat: "Telegram", rate: 25, time: "৩ মিঃ" },
+  { title: "২টি অফিশিয়াল পার্টনার চ্যানেল জয়েন ও স্ক্রিনশট", cat: "Telegram", rate: 16, time: "২ মিঃ" },
+
+  // Web Visit (7)
+  { title: "টেক ব্লগ ওয়েবসাইটে ২ মিনিট আর্টিকেল পড়া", cat: "Web Visit", rate: 15, time: "২ মিঃ" },
+  { title: "জব নিউজ পোর্টালে ৩টি পেইজ ভিজিট ও স্ক্রল করা", cat: "Web Visit", rate: 18, time: "৩ মিঃ" },
+  { title: "ইংরেজি নিউজ সাইট ভিজিট করে শেষের কোড কপি", cat: "Web Visit", rate: 22, time: "৩ মিঃ" },
+  { title: "রেসিপি ওয়েবসাইটে ১টি পোস্ট পড়ে কমেন্ট করা", cat: "Web Visit", rate: 20, time: "৩ মিঃ" },
+  { title: "অ্যাডুকেশন সাইটে কুইজ আর্টিকেল ভিজিট করা", cat: "Web Visit", rate: 16, time: "২ মিঃ" },
+  { title: "সফটওয়্যার রিভিউ সাইটে ভিজিট ও রেটিং দেওয়া", cat: "Web Visit", rate: 24, time: "৪ মিঃ" },
+  { title: "হেলথ টিপস ওয়েবসাইটে ৩ মিনিট সময় কাটানো", cat: "Web Visit", rate: 19, time: "৩ মিঃ" },
+
+  // E-Commerce (7)
+  { title: "Daraz-এ শপ ফলো করে ৫টি পণ্য Wishlist করা", cat: "E-Commerce", rate: 20, time: "৩ মিঃ" },
+  { title: "ই-কমার্স ওয়েবসাইটে অ্যাকাউন্ট খুলে প্রোডাক্ট দেখা", cat: "E-Commerce", rate: 28, time: "৪ মিঃ" },
+  { title: "Daraz-এর পণ্যে প্রশ্ন করা ও স্টোর ফলো করা", cat: "E-Commerce", rate: 18, time: "২ মিঃ" },
+  { title: "অনলাইন বুক শপের ৩টি বই Cart-এ অ্যাড করে স্ক্রিনশট", cat: "E-Commerce", rate: 16, time: "২ মিঃ" },
+  { title: "গ্যাজেট শপের ওয়েবসাইটে প্রোডাক্ট রিভিউ লেখা", cat: "E-Commerce", rate: 25, time: "৩ মিঃ" },
+  { title: "ফ্যাশন স্টোরের অফার পেইজ ভিজিট ও শেয়ার", cat: "E-Commerce", rate: 17, time: "২ মিঃ" },
+  { title: "গ্রোসারি অ্যাপে রেজিস্ট্রেশন ও ডেলিভারি চেক", cat: "E-Commerce", rate: 35, time: "৫ মিঃ" },
+
+  // Typing & Data (8)
+  { title: "ইংরেজি প্যারাগ্রাফ ছবি দেখে হুবহু টাইপ করা", cat: "Typing & Data", rate: 25, time: "৪ মিঃ" },
+  { title: "১০টি প্রোডাক্টের নাম ও দাম ফর্মে এন্ট্রি করা", cat: "Typing & Data", rate: 30, time: "৫ মিঃ" },
+  { title: "বাংলা হাতের লেখা ছবি দেখে পরিষ্কার টাইপ করা", cat: "Typing & Data", rate: 35, time: "৬ মিঃ" },
+  { title: "ক্যাপচা ও ছোট নম্বর শিট মিলিয়ে সাবমিট করা", cat: "Typing & Data", rate: 18, time: "৩ মিঃ" },
+  { title: "দোকানের বিলের ছবি দেখে আইটেম লিস্ট লেখা", cat: "Typing & Data", rate: 28, time: "৫ মিঃ" },
+  { title: "ভিজিটিং কার্ডের ছবি থেকে নাম, ফোন ও ঠিকানা লেখা", cat: "Typing & Data", rate: 22, time: "৩ মিঃ" },
+  { title: "১৫টি শহরের নাম ও পোস্টকোড মিলিয়ে এন্ট্রি", cat: "Typing & Data", rate: 40, time: "৬ মিঃ" },
+  { title: "প্রোডাক্ট ডেসক্রিপশন বাংলা থেকে ইংরেজি সাজানো", cat: "Typing & Data", rate: 50, time: "৮ মিঃ" }
+];
+
+let activeCat = "all";
+
+function renderCategoryBar() {
+  const bar = document.getElementById("prem-cat-bar");
+  bar.innerHTML = CATEGORIES.map((c) => {
+    const isAct = activeCat === c.key;
+    const count = c.key === "all" ? PREMIUM_TASKS.length : PREMIUM_TASKS.filter((t) => t.cat === c.key).length;
+    return `<button type="button" onclick="setCategory('${c.key}')"
+      class="px-3.5 py-2 rounded-full shrink-0 transition ${isAct ? 'bg-rose-600 text-yellow-300 shadow' : 'bg-white border border-rose-200 text-rose-950 hover:bg-rose-50'}">
+      ${c.key === 'all' ? `সবগুলো (${count})` : `${c.label} (${count})`}
+    </button>`;
+  }).join("");
+}
+
+function renderTaskList() {
+  const listEl = document.getElementById("prem-task-list");
+  const filtered = activeCat === "all" ? PREMIUM_TASKS : PREMIUM_TASKS.filter((t) => t.cat === activeCat);
+
+  listEl.innerHTML = filtered.map((t, idx) => {
+    const st = CAT_STYLE[t.cat] || { icon: "fa-solid fa-star", bg: "bg-rose-100 text-rose-600" };
+    const actionBtn = IS_PRO_ACTIVE
+      ? `<a href="/task" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-full text-xs font-extrabold shadow shrink-0">শুরু করুন →</a>`
+      : `<a href="/pro" class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 px-4 py-2 rounded-full text-xs font-extrabold transition shrink-0"><i class="fa-solid fa-lock text-amber-600"></i> প্রো দিয়ে খুলুন</a>`;
+
+    return `
+      <div class="soft-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 hover:border-rose-300 transition">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-12 h-12 rounded-2xl ${st.bg} flex items-center justify-center text-xl shrink-0">
+            <i class="${st.icon}"></i>
+          </div>
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-900">#${idx + 1} • ${t.cat}</span>
+              <span class="text-[10px] text-rose-600 font-bold"><i class="fa-regular fa-clock mr-0.5"></i>${t.time}</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-rose-950 leading-snug">${t.title}</h3>
+          </div>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-rose-100 shrink-0">
+          <div class="text-lg font-extrabold text-rose-600">৳${t.rate}</div>
+          ${actionBtn}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function setCategory(cat) {
+  activeCat = cat;
+  renderCategoryBar();
+  renderTaskList();
+}
+
+renderCategoryBar();
+renderTaskList();
+</script>
+<%- include("partials/base_app_bottom") %>

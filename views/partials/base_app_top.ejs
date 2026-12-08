@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : 'EverWork' %></title>
+
+  <!-- PWA & App Logos -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#fff1f2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="EverWork" />
+  <link rel="icon" type="image/svg+xml" href="/pwa-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon/192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/pwa-icon/512.png" />
+  <link rel="apple-touch-icon" href="/pwa-icon/192.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: 'Outfit', 'Hind Siliguri', sans-serif;
+      background-color: #fff7f7;
+      background-image:
+        radial-gradient(at 8% 0%, rgba(254, 205, 211, 0.42) 0px, transparent 48%),
+        radial-gradient(at 92% 4%, rgba(254, 226, 226, 0.44) 0px, transparent 42%);
+      color: #3b0718;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .soft-card, .flat-card, .ew-surface, .glass-card {
+      background: linear-gradient(145deg, #ffffff 0%, #fff9fa 58%, #fff0f3 100%);
+      border: 1px solid rgba(225, 29, 72, 0.14);
+      box-shadow: 0 8px 24px -12px rgba(136, 19, 55, 0.10);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .ew-tile, .work-tile, .map-tile, .adm-tile {
+      background: linear-gradient(145deg, #ffffff 0%, #fff8fa 60%, #ffeef2 100%);
+      border: 1px solid rgba(225, 29, 72, 0.14);
+      box-shadow: 0 6px 18px -10px rgba(136, 19, 55, 0.09);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .ew-tile:hover, .work-tile:hover, .map-tile:hover, .adm-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(225, 29, 72, 0.35);
+      box-shadow: 0 12px 26px -12px rgba(190, 18, 60, 0.18);
+    }
+    @keyframes ewFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ewPulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.24); opacity: 0; }
+      100% { transform: scale(1.24); opacity: 0; }
+    }
+    @keyframes ewFloatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .ew-animate-in {
+      animation: ewFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .ew-support-ring::before, .ew-tg-ring::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid rgba(14, 165, 233, 0.55);
+      animation: ewPulseRing 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    .ew-tg-ring::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid rgba(37, 99, 235, 0.35);
+      animation: ewPulseRing 2.1s cubic-bezier(0.16, 1, 0.3, 1) 0.9s infinite;
+      pointer-events: none;
+    }
+    .ew-tg-float { animation: ewFloatGentle 3.2s ease-in-out infinite; }
+    .ew-reveal-ready {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ew-reveal-ready.ew-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ew-animate-in, .ew-tg-float, .ew-support-ring::before, .ew-tg-ring::before, .ew-tg-ring::after { animation: none !important; }
+      .ew-reveal-ready { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 antialiased">
+  <%- include('splash') %>
+
+  <!-- Top-Left Animated Flash Messages -->
+  <div class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none">
+    <% for (const flash of (flashes || [])) { %>
+    <div class="iw-flash-toast pointer-events-auto opacity-0 -translate-x-8 transition-all duration-300 ease-out rounded-xl px-4 py-3 shadow-lg border flex items-center gap-3 text-sm font-medium
+      <% if (flash.category == 'error') { %>bg-red-50 border-red-300 text-red-900
+      <% } else if (flash.category == 'info') { %>bg-rose-50 border-rose-200 text-rose-900
+      <% } else { %>bg-white border-rose-300 text-rose-950<% } %>">
+      <i class="fa-solid <% if (flash.category == 'error') { %>fa-circle-exclamation text-red-600<% } else if (flash.category == 'info') { %>fa-circle-info text-rose-600<% } else { %>fa-circle-check text-green-600<% } %> shrink-0"></i>
+      <span><%= flash.message %></span>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Crisp Editorial App Top Bar (3-zone layout, desktop-scaled container) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-rose-200/70">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-3 sm:gap-4">
+      <!-- Brand Zone -->
+      <a href="/i" class="flex items-center gap-2 shrink-0 group">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13" />
+            <path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none" />
+          </svg>
+        </span>
+        <span class="font-extrabold text-base sm:text-lg tracking-tight text-rose-950 whitespace-nowrap">EverWork</span>
+      </a>
+
+      <!-- Center Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-rose-900/80">
+        <a href="/i" class="hover:text-rose-600 transition-colors whitespace-nowrap">ড্যাশবোর্ড</a>
+        <a href="/work" class="hover:text-rose-600 transition-colors whitespace-nowrap">সকল কাজ</a>
+        <a href="/payout" class="hover:text-rose-600 transition-colors whitespace-nowrap">উইথড্র</a>
+        <a href="/refer" class="hover:text-rose-600 transition-colors whitespace-nowrap">রেফার</a>
+        <a href="/history" class="hover:text-rose-600 transition-colors whitespace-nowrap">হিস্টোরি</a>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="/payout" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-rose-50 to-red-50 hover:from-rose-100 hover:to-red-100 border border-rose-200 text-rose-950 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold tabular-nums transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-wallet text-rose-600"></i>
+          <span>৳<%= Number(user ? user.balance : 0).toFixed(2) %></span>
+        </a>
+
+        <a href="/profile" title="Profile" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-800 transition-colors overflow-hidden">
+          <% if (user && user.avatar_url) { %>
+          <img src="<%= user.avatar_url %>" alt="<%= user.name %>" class="w-full h-full object-cover" />
+          <% } else { %>
+          <i class="fa-solid fa-user text-sm"></i>
+          <% } %>
+        </a>
+
+        <button onclick="toggleMenuDrawer()" aria-label="Menu" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 hover:opacity-95 text-white flex items-center justify-center transition-all active:scale-95">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6 ew-animate-in">

@@ -1,0 +1,49 @@
+<%- include("partials/base_app_top", { pageTitle: "Survey Admin - EverWork" }) %>
+<div class="space-y-5">
+  <div class="soft-card rounded-[2rem] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 text-rose-700 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-square-poll-vertical"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold text-rose-950">Survey Submissions (Pending)</h1>
+        <p class="text-xs text-rose-600">অ্যাপ্রুভ করলে ইউজারের ব্যালেন্সে টাকা যোগ হবে (<%= submissions.length %> টি Pending)</p>
+      </div>
+    </div>
+    <a href="/admin" class="bg-rose-600 text-white px-4 py-2 rounded-full text-xs font-bold">← অ্যাডমিন</a>
+  </div>
+
+  <div class="space-y-3 text-xs">
+    <% const __list_1 = (submissions) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const s of __list_1) { __loopIdx_1++; %>
+    <div class="soft-card rounded-3xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="font-extrabold text-sm text-rose-950"><%= s.survey_title %> • <span class="text-rose-600">৳<%= Number((s.reward) || 0).toFixed(2) %></span></div>
+          <div class="text-rose-600 font-semibold"><%= s.user_name %> (#<%= s.user_id %>) • <%= s.user_email %> • <%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></div>
+        </div>
+        <span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full text-[10px] font-bold">PENDING</span>
+      </div>
+
+      <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3.5 grid sm:grid-cols-2 gap-2">
+        <% const __entries_2 = Object.entries((s.answers || {})); if (__entries_2.length > 0) { for (const [k, v] of __entries_2) { %>
+        <div><span class="font-extrabold text-rose-950"><%= k %>:</span> <span class="text-rose-800"><%= v %></span></div>
+        <% } } %>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <form action="/admin/s/<%= s.id %>/approve" method="POST">
+          <button class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-bold shadow-xs">Approve (৳<%= Number((s.reward) || 0).toFixed(0) %>)</button>
+        </form>
+        <form action="/admin/s/<%= s.id %>/reject" method="POST">
+          <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl font-bold shadow-xs">Reject</button>
+        </form>
+      </div>
+    </div>
+    <% } } else { %>
+    <div class="soft-card rounded-3xl p-8 text-center text-sm font-bold text-rose-600">
+      কোনো Pending সার্ভে সাবমিশন নেই।
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include("partials/base_app_bottom") %>

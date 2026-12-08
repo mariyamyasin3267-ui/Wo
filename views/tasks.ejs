@@ -1,0 +1,34 @@
+<%- include("partials/base_app_top", { pageTitle: "মাইক্রো টাস্ক - EverWork" }) %>
+<div class="space-y-4">
+  <div class="soft-card rounded-3xl p-5 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-extrabold">মাইক্রো টাস্ক সমূহ</h1>
+      <p class="text-xs text-rose-600">টাস্ক সম্পন্ন করে স্ক্রিনশট আপলোড করুন</p>
+    </div>
+  
+  </div>
+
+  <div class="space-y-3">
+    <% const __list_1 = (tasks) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const t of __list_1) { __loopIdx_1++; %>
+    <div class="soft-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <span class="inline-block bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><%= t.category %></span>
+        <h3 class="font-extrabold text-base"><%= t.title %></h3>
+        <p class="text-xs text-rose-800/80 line-clamp-2"><%= t.description %></p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="text-right">
+          <div class="text-lg font-extrabold text-rose-600">৳<%= Number((t.rate) || 0).toFixed(2) %></div>
+          <% if (t.id in submitted_ids) { %>
+          <span class="text-[11px] font-bold text-amber-700">স্ট্যাটাস: <%= submitted_ids[t.id] %></span>
+          <% } %>
+        </div>
+        <a href="/task/<%= t.id %>" class="bg-rose-600 text-white px-4 py-2.5 rounded-full text-xs font-bold">বিস্তারিত →</a>
+      </div>
+    </div>
+    <% } } else { %>
+    <div class="soft-card rounded-3xl p-8 text-center text-sm text-rose-600">এই মুহূর্তে কোনো টাস্ক নেই।</div>
+    <% } %>
+  </div>
+</div>
+<%- include("partials/base_app_bottom") %>

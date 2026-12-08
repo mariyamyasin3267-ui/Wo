@@ -1,0 +1,799 @@
+<%- include("partials/base_app_top", { pageTitle: "কয়েন স্প্রিন্ট গেম - EverWork" }) %>
+<style>
+  .runner-canvas-shell {
+    touch-action: manipulation;
+    user-select: none;
+    background: linear-gradient(180deg, #fff5f6 0%, #ffeef1 65%, #ffe0e6 100%);
+    border: 1px solid rgba(225, 29, 72, 0.18);
+  }
+  @keyframes playDotPop {
+    0% { transform: scale(0.8); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  .play-dot-active { animation: playDotPop 0.3s ease; }
+</style>
+
+<div class="max-w-2xl mx-auto space-y-4">
+  <!-- Header Card with Daily 7 Plays Tracker -->
+  <section class="soft-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-800 text-white flex items-center justify-center shadow-md shrink-0">
+        <i class="fa-solid fa-person-running text-lg text-yellow-300"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-extrabold text-base sm:text-lg text-rose-950 leading-tight truncate">কয়েন স্প্রিন্ট রানার (Coin Sprint)</h1>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-rose-700 mt-0.5">
+          <span>আজকের খেলা বাকি:</span>
+          <span id="plays-remaining-badge" class="font-mono font-extrabold text-rose-950 bg-rose-100 px-2 py-0.5 rounded-lg tabular-nums">
+            <%= plays_remaining %> / <%= max_plays %> বার
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="sound-btn" type="button" onclick="toggleRunnerSound()" aria-label="Toggle Sound"
+              class="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 flex items-center justify-center transition">
+        <i id="sound-icon" class="fa-solid fa-volume-high text-sm"></i>
+      </button>
+      <a href="/work" class="bg-white border border-rose-200 hover:bg-rose-50 text-rose-950 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors">
+        ← কাজের তালিকা
+      </a>
+    </div>
+  </section>
+
+  <!-- 7 Daily Play Slots Indicator + HUD -->
+  <section class="grid grid-cols-3 gap-2.5 sm:gap-3 tabular-nums">
+    <div class="soft-card rounded-2xl p-3 text-center">
+      <div class="text-[10px] font-bold text-rose-600"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>স্কোর</div>
+      <div id="runner-score" class="text-xl sm:text-2xl font-extrabold text-rose-950 mt-0.5">0</div>
+    </div>
+    <div class="soft-card rounded-2xl p-3 text-center">
+      <div class="text-[10px] font-bold text-rose-600"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>বেস্ট</div>
+      <div id="runner-best" class="text-xl sm:text-2xl font-extrabold text-rose-950 mt-0.5">0</div>
+    </div>
+    <div class="rounded-2xl p-3 text-center bg-gradient-to-br from-rose-600 to-rose-800 text-white shadow-md">
+      <div class="text-[10px] font-bold text-rose-100"><i class="fa-solid fa-coins text-yellow-300 mr-1"></i>রিওয়ার্ড</div>
+      <div id="runner-reward" class="text-xl sm:text-2xl font-extrabold text-yellow-300 mt-0.5">৳0.00</div>
+    </div>
+  </section>
+
+  <!-- Daily 7 Slots & Unlock Progress -->
+  <section class="soft-card rounded-2xl px-4 py-3 space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+      <span class="text-rose-800">৫০+ স্কোরে রিওয়ার্ড আনলক (সর্বোচ্চ ৳৮.০০/রান)</span>
+      <span id="runner-progress-label" class="text-rose-600 tabular-nums">0%</span>
+    </div>
+    <div class="w-full h-2 bg-rose-100 rounded-full overflow-hidden">
+      <div id="runner-progress-bar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-rose-700 rounded-full transition-all duration-200" style="width: 0%"></div>
+    </div>
+    <div class="flex items-center justify-between pt-1">
+      <span class="text-[11px] font-semibold text-rose-700">দৈনিক ৭ বার খেলার সুযোগ:</span>
+      <div id="daily-slots-row" class="flex items-center gap-1.5">
+        <% for (let i = 1; i <= max_plays; i++) { %>
+        <span data-slot="<%= i %>"
+              class="w-3.5 h-3.5 rounded-full border transition-all <%= i <= plays_remaining ? 'bg-rose-600 border-rose-700' : 'bg-rose-100 border-rose-200' %>"></span>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Runner Canvas Stage -->
+  <section class="relative runner-canvas-shell rounded-3xl p-2 sm:p-3 shadow-xl overflow-hidden">
+    <canvas id="runner-canvas" width="720" height="270" class="w-full h-auto block rounded-2xl cursor-pointer"></canvas>
+
+    <!-- Title / Ready Overlay -->
+    <div id="ready-overlay" class="<%= plays_remaining <= 0 ? 'hidden' : '' %> absolute inset-0 bg-rose-950/55 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-5 text-center space-y-3 z-10">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 border border-white/25 flex items-center justify-center text-2xl text-yellow-300 shadow-lg">
+        <i class="fa-solid fa-person-running"></i>
+      </div>
+      <div class="space-y-1">
+        <h2 class="text-lg sm:text-2xl font-extrabold">দৌড়ে কয়েন সংগ্রহ করুন!</h2>
+        <p class="text-[11px] sm:text-xs text-rose-100 max-w-sm">
+          বাধা এড়াতে <b class="text-yellow-300">লাফ দিন (Space / ট্যাপ)</b> বা <b class="text-yellow-300">নিচু হোন (↓)</b>। কমপক্ষে ৫০ স্কোর করলেই টাকা ক্লেইম করতে পারবেন।
+        </p>
+      </div>
+      <button id="start-run-btn" type="button" onclick="startRunnerSession()"
+              class="min-h-[46px] bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-rose-950 px-6 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm shadow-lg active:scale-95 transition">
+        <i class="fa-solid fa-play mr-1.5"></i>খেলা শুরু করুন (বাকি: <%= plays_remaining %>/<%= max_plays %>)
+      </button>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="hidden absolute inset-0 bg-rose-950/85 backdrop-blur-xs flex flex-col items-center justify-center text-white p-4 sm:p-6 text-center space-y-3 z-20">
+      <div class="space-y-1">
+        <div class="text-xs font-bold text-yellow-300">রান সম্পন্ন!</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold">স্কোর: <span id="final-score-val" class="tabular-nums">0</span></h2>
+        <p id="gameover-subtext" class="text-xs text-rose-100"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 w-full max-w-sm">
+        <button id="claim-run-btn" type="button" onclick="claimRunnerReward()"
+                class="hidden flex-1 min-h-[44px] bg-gradient-to-r from-amber-400 to-yellow-300 text-rose-950 px-4 py-2.5 rounded-xl font-extrabold text-xs shadow-lg active:scale-95 transition">
+          <i class="fa-solid fa-gift mr-1"></i> ক্লেইম <span id="claim-run-amt">৳0.00</span>
+        </button>
+
+        <button id="next-run-btn" type="button" onclick="startRunnerSession()"
+                class="flex-1 min-h-[44px] bg-white hover:bg-rose-50 text-rose-950 px-4 py-2.5 rounded-xl font-extrabold text-xs shadow active:scale-95 transition">
+          <i class="fa-solid fa-rotate-right mr-1"></i> পরের রান খেলুন
+        </button>
+      </div>
+    </div>
+
+    <!-- Daily 7-Play Limit Reached Overlay -->
+    <div id="limit-overlay" class="<%= plays_remaining <= 0 ? '' : 'hidden' %> absolute inset-0 bg-rose-950/90 backdrop-blur-sm flex flex-col items-center justify-center text-white p-5 text-center space-y-3 z-30">
+      <div class="w-14 h-14 rounded-2xl bg-amber-400/20 text-yellow-300 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
+      <h2 class="text-lg sm:text-xl font-extrabold">আজকের ৭ বার খেলা শেষ!</h2>
+      <p class="text-xs text-rose-100 max-w-xs">আপনি আজকের ৭টি সুযোগই ব্যবহার করেছেন। আগামীকাল আবার ৭ বার কয়েন স্প্রিন্ট খেলতে পারবেন।</p>
+      <a href="/work" class="bg-white text-rose-950 px-5 py-2.5 rounded-xl text-xs font-extrabold shadow">
+        <i class="fa-solid fa-briefcase mr-1"></i> অন্য কাজগুলো দেখুন
+      </a>
+    </div>
+  </section>
+
+  <!-- Ergonomic Mobile & Desktop Controls -->
+  <section class="soft-card rounded-3xl p-4 space-y-3">
+    <div class="grid grid-cols-2 gap-3">
+      <button id="btn-duck" type="button"
+              onpointerdown="setDuck(true)" onpointerup="setDuck(false)" onpointerleave="setDuck(false)" onpointercancel="setDuck(false)"
+              class="min-h-[54px] rounded-2xl bg-gradient-to-br from-rose-50 to-rose-100 hover:from-rose-100 hover:to-rose-200 border border-rose-200 text-rose-950 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+        <i class="fa-solid fa-arrow-down text-rose-600"></i> নিচু হোন (Duck)
+      </button>
+      <button id="btn-jump" type="button"
+              onpointerdown="triggerJump()"
+              class="min-h-[54px] rounded-2xl bg-gradient-to-r from-rose-600 to-rose-800 hover:opacity-95 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
+        <i class="fa-solid fa-arrow-up text-yellow-300"></i> লাফ দিন (Jump)
+      </button>
+    </div>
+
+    <div id="runner-msg" class="hidden rounded-2xl px-4 py-2.5 text-xs font-bold text-center"></div>
+  </section>
+</div>
+
+<script>
+// ================= WEB AUDIO SOUND FX =================
+const RunnerFX = (() => {
+  let ctx = null;
+  let enabled = localStorage.getItem("ew_runner_sound") !== "off";
+
+  function getCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  function tone(freq, dur, type = "sine", vol = 0.1, slideTo = null, delay = 0) {
+    if (!enabled) return;
+    const c = getCtx();
+    if (!c) return;
+    const t = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  return {
+    isEnabled: () => enabled,
+    toggle: () => {
+      enabled = !enabled;
+      localStorage.setItem("ew_runner_sound", enabled ? "on" : "off");
+      if (enabled) tone(520, 0.08, "sine", 0.09, 760);
+      return enabled;
+    },
+    jump: () => tone(310, 0.11, "triangle", 0.1, 590),
+    coin: () => {
+      tone(880, 0.08, "sine", 0.11, 1180);
+      tone(1320, 0.11, "sine", 0.09, 1560, 0.045);
+    },
+    crash: () => tone(210, 0.22, "sawtooth", 0.09, 75),
+    claim: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.12, null, i * 0.07)),
+  };
+})();
+
+function updateSoundBtn() {
+  const ic = document.getElementById("sound-icon");
+  if (ic) ic.className = RunnerFX.isEnabled() ? "fa-solid fa-volume-high text-sm" : "fa-solid fa-volume-xmark text-sm text-rose-500";
+}
+function toggleRunnerSound() { RunnerFX.toggle(); updateSoundBtn(); }
+
+// ================= STATE & SERVER SYNC =================
+const MAX_PLAYS = <%= max_plays %>;
+let playsRemaining = <%= plays_remaining %>;
+let activeClaimed = <%= active_claimed ? "true" : "false" %>;
+let bestScore = parseInt(localStorage.getItem("ew_runner_best") || "0", 10);
+
+let gameState = playsRemaining <= 0 ? "LIMIT" : "READY"; // READY | PLAYING | GAMEOVER | LIMIT
+let score = 0;
+let distanceAccum = 0;
+let coinsCollected = 0;
+let speed = 320;
+let isClaiming = false;
+let isStarting = false;
+
+const canvas = document.getElementById("runner-canvas");
+const ctx = canvas.getContext("2d");
+const W = canvas.width;
+const H = canvas.height;
+const GROUND_Y = 224;
+
+const runner = {
+  x: 78,
+  y: GROUND_Y,
+  vy: 0,
+  standW: 36,
+  standH: 48,
+  duckW: 46,
+  duckH: 26,
+  isJumping: false,
+  isDucking: false,
+  legPhase: 0,
+};
+
+let obstacles = [];
+let coins = [];
+let particles = [];
+let clouds = [
+  { x: 120, y: 46, w: 68, s: 22 },
+  { x: 370, y: 68, w: 86, s: 16 },
+  { x: 610, y: 38, w: 60, s: 26 },
+];
+let groundDots = Array.from({ length: 18 }, (_, i) => ({
+  x: i * 44 + Math.random() * 20,
+  w: 6 + Math.random() * 14,
+}));
+let spawnTimer = 0.8;
+let coinTimer = 1.1;
+let lastTs = 0;
+
+function calcReward(sc) {
+  if (sc < 50) return 0;
+  return Math.min(8.0, Math.round((sc / 50) * 100) / 100);
+}
+
+function syncSlotsUI() {
+  const badge = document.getElementById("plays-remaining-badge");
+  if (badge) badge.innerText = `${playsRemaining} / ${MAX_PLAYS} বার`;
+
+  document.querySelectorAll("#daily-slots-row [data-slot]").forEach((dot) => {
+    const idx = Number(dot.getAttribute("data-slot"));
+    if (idx <= playsRemaining) {
+      dot.className = "w-3.5 h-3.5 rounded-full border transition-all bg-rose-600 border-rose-700";
+    } else {
+      dot.className = "w-3.5 h-3.5 rounded-full border transition-all bg-rose-100 border-rose-200";
+    }
+  });
+
+  const startBtn = document.getElementById("start-run-btn");
+  if (startBtn) {
+    startBtn.innerHTML = `<i class="fa-solid fa-play mr-1.5"></i>খেলা শুরু করুন (বাকি: ${playsRemaining}/${MAX_PLAYS})`;
+  }
+}
+
+function updateHudUI() {
+  const scInt = Math.floor(score);
+  document.getElementById("runner-score").innerText = scInt;
+  if (scInt > bestScore) {
+    bestScore = scInt;
+    localStorage.setItem("ew_runner_best", String(bestScore));
+  }
+  document.getElementById("runner-best").innerText = bestScore;
+
+  const rw = calcReward(scInt);
+  document.getElementById("runner-reward").innerText = `৳${rw.toFixed(2)}`;
+
+  const pct = Math.min(100, Math.round((scInt / 50) * 100));
+  document.getElementById("runner-progress-label").innerText = scInt >= 50 ? "আনলকড ✓" : `${pct}%`;
+  document.getElementById("runner-progress-bar").style.width = `${pct}%`;
+}
+
+function showMsg(html, isErr = false) {
+  const box = document.getElementById("runner-msg");
+  box.classList.remove("hidden");
+  box.className = isErr
+    ? "rounded-2xl px-4 py-2.5 text-xs font-bold text-center bg-amber-50 text-amber-900 border border-amber-200"
+    : "rounded-2xl px-4 py-2.5 text-xs font-bold text-center bg-rose-100 text-rose-950 border border-rose-300";
+  box.innerHTML = html;
+}
+
+function resetRunEntities() {
+  score = 0;
+  distanceAccum = 0;
+  coinsCollected = 0;
+  speed = 325;
+  obstacles = [];
+  coins = [];
+  particles = [];
+  spawnTimer = 0.9;
+  coinTimer = 0.7;
+  runner.y = GROUND_Y;
+  runner.vy = 0;
+  runner.isJumping = false;
+  runner.isDucking = false;
+  updateHudUI();
+}
+
+async function startRunnerSession() {
+  if (isStarting || isClaiming) return;
+  if (playsRemaining <= 0) {
+    gameState = "LIMIT";
+    document.getElementById("ready-overlay").classList.add("hidden");
+    document.getElementById("gameover-overlay").classList.add("hidden");
+    document.getElementById("limit-overlay").classList.remove("hidden");
+    return;
+  }
+
+  isStarting = true;
+  document.getElementById("runner-msg").classList.add("hidden");
+  try {
+    const res = await fetch("/work/runner-game/start", { method: "POST" });
+    const data = await res.json();
+    if (!data.ok) {
+      playsRemaining = data.plays_remaining ?? 0;
+      syncSlotsUI();
+      if (playsRemaining <= 0) {
+        gameState = "LIMIT";
+        document.getElementById("ready-overlay").classList.add("hidden");
+        document.getElementById("gameover-overlay").classList.add("hidden");
+        document.getElementById("limit-overlay").classList.remove("hidden");
+      } else {
+        showMsg(data.message || "রান শুরু করা যায়নি!", true);
+      }
+      return;
+    }
+
+    playsRemaining = data.plays_remaining;
+    activeClaimed = false;
+    syncSlotsUI();
+    resetRunEntities();
+
+    document.getElementById("ready-overlay").classList.add("hidden");
+    document.getElementById("gameover-overlay").classList.add("hidden");
+    document.getElementById("limit-overlay").classList.add("hidden");
+    gameState = "PLAYING";
+    RunnerFX.jump();
+  } catch (e) {
+    showMsg("নেটওয়ার্ক সমস্যা হয়েছে, আবার চেষ্টা করুন।", true);
+  } finally {
+    isStarting = false;
+  }
+}
+
+function triggerJump() {
+  if (gameState === "READY") {
+    startRunnerSession();
+    return;
+  }
+  if (gameState !== "PLAYING") return;
+  if (!runner.isJumping) {
+    runner.vy = -590;
+    runner.isJumping = true;
+    runner.isDucking = false;
+    RunnerFX.jump();
+  }
+}
+
+function setDuck(down) {
+  if (gameState !== "PLAYING") return;
+  runner.isDucking = down;
+  if (down && runner.isJumping && runner.vy < 180) {
+    runner.vy = 260; // Fast fall like classic endless runner!
+  }
+}
+
+function finishRun() {
+  gameState = "GAMEOVER";
+  RunnerFX.crash();
+  if (navigator.vibrate) navigator.vibrate(40);
+
+  const scInt = Math.floor(score);
+  const rw = calcReward(scInt);
+  document.getElementById("final-score-val").innerText = scInt;
+
+  const claimBtn = document.getElementById("claim-run-btn");
+  const nextBtn = document.getElementById("next-run-btn");
+  const subtext = document.getElementById("gameover-subtext");
+
+  if (scInt >= 50 && !activeClaimed) {
+    document.getElementById("claim-run-amt").innerText = `৳${rw.toFixed(2)}`;
+    claimBtn.classList.remove("hidden");
+    claimBtn.disabled = false;
+    subtext.innerText = `কয়েন সংগ্রহ: ${coinsCollected}টি · রিওয়ার্ড ক্লেইম করতে নিচে ক্লিক করুন!`;
+  } else {
+    claimBtn.classList.add("hidden");
+    subtext.innerText = scInt < 50
+      ? `রিওয়ার্ড পেতে কমপক্ষে ৫০ স্কোর করতে হবে (বাকি ছিল ${50 - scInt} পয়েন্ট)।`
+      : "এই রানের রিওয়ার্ড ইতিমধ্যেই যুক্ত হয়েছে।";
+  }
+
+  if (playsRemaining > 0) {
+    nextBtn.innerHTML = `<i class="fa-solid fa-rotate-right mr-1"></i> পরের রান (${playsRemaining}/${MAX_PLAYS} বাকি)`;
+    nextBtn.onclick = startRunnerSession;
+  } else {
+    nextBtn.innerHTML = `<i class="fa-solid fa-briefcase mr-1"></i> আজকের ৭ বার শেষ · কাজের তালিকা`;
+    nextBtn.onclick = () => { window.location.href = "/work"; };
+  }
+
+  document.getElementById("gameover-overlay").classList.remove("hidden");
+}
+
+async function claimRunnerReward() {
+  if (isClaiming || activeClaimed) return;
+  const scInt = Math.floor(score);
+  if (scInt < 50) return;
+
+  isClaiming = true;
+  const btn = document.getElementById("claim-run-btn");
+  btn.disabled = true;
+  btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> প্রসেসিং...`;
+
+  const fd = new FormData();
+  fd.append("score", String(scInt));
+  try {
+    const res = await fetch("/work/runner-game/claim", { method: "POST", body: fd });
+    const data = await res.json();
+    if (data.ok) {
+      activeClaimed = true;
+      RunnerFX.claim();
+      btn.classList.add("hidden");
+      showMsg(`<i class="fa-solid fa-circle-check mr-1"></i> ${data.message}`);
+      document.getElementById("gameover-subtext").innerText = `${data.message}`;
+      if (playsRemaining <= 0) {
+        setTimeout(() => {
+          document.getElementById("gameover-overlay").classList.add("hidden");
+          document.getElementById("limit-overlay").classList.remove("hidden");
+        }, 1200);
+      }
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-gift mr-1"></i> ক্লেইম ৳${calcReward(scInt).toFixed(2)}`;
+      showMsg(`<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${data.message}`, true);
+    }
+  } catch (e) {
+    btn.disabled = false;
+    showMsg("ক্লেইম করতে সমস্যা হয়েছে, আবার চেষ্টা করুন।", true);
+  } finally {
+    isClaiming = false;
+  }
+}
+
+// ================= GAME LOOP & RENDERING =================
+function spawnObstacle() {
+  const sc = Math.floor(score);
+  const canFly = sc >= 110 && Math.random() < 0.34;
+  if (canFly) {
+    obstacles.push({
+      kind: "drone",
+      x: W + 30,
+      y: Math.random() < 0.5 ? GROUND_Y - 36 : GROUND_Y - 58,
+      w: 38,
+      h: 22,
+    });
+  } else {
+    const tall = Math.random() < 0.4;
+    const wide = !tall && sc > 80 && Math.random() < 0.35;
+    obstacles.push({
+      kind: "spike",
+      x: W + 30,
+      y: GROUND_Y,
+      w: wide ? 44 : 26,
+      h: tall ? 48 : 34,
+    });
+  }
+}
+
+function spawnCoin() {
+  const high = Math.random() < 0.55;
+  coins.push({
+    x: W + 30,
+    y: high ? GROUND_Y - 76 : GROUND_Y - 26,
+    r: 12,
+    collected: false,
+  });
+}
+
+function addBurst(x, y, color) {
+  for (let i = 0; i < 10; i++) {
+    particles.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 180,
+      vy: (Math.random() - 0.8) * 180,
+      life: 0.45,
+      color,
+    });
+  }
+}
+
+function update(dt) {
+  if (gameState !== "PLAYING") return;
+
+  speed = Math.min(640, speed + dt * 9);
+  distanceAccum += dt * (speed / 28);
+  score = distanceAccum + coinsCollected * 15;
+  runner.legPhase += dt * (speed / 28);
+
+  // Gravity & jump
+  if (runner.isJumping) {
+    runner.vy += 1720 * dt;
+    runner.y += runner.vy * dt;
+    if (runner.y >= GROUND_Y) {
+      runner.y = GROUND_Y;
+      runner.vy = 0;
+      runner.isJumping = false;
+    }
+  }
+
+  // Clouds & track pebbles
+  clouds.forEach((c) => {
+    c.x -= c.s * dt;
+    if (c.x + c.w < 0) c.x = W + 40;
+  });
+  groundDots.forEach((g) => {
+    g.x -= speed * dt;
+    if (g.x + g.w < 0) g.x = W + Math.random() * 35;
+  });
+
+  // Spawners
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnObstacle();
+    const minGap = Math.max(0.68, 1.35 - (speed - 325) / 520);
+    spawnTimer = minGap + Math.random() * 0.65;
+  }
+
+  coinTimer -= dt;
+  if (coinTimer <= 0) {
+    spawnCoin();
+    coinTimer = 0.85 + Math.random() * 0.9;
+  }
+
+  // Runner hitbox (forgiving 5px inset)
+  const rw = runner.isDucking && !runner.isJumping ? runner.duckW : runner.standW;
+  const rh = runner.isDucking && !runner.isJumping ? runner.duckH : runner.standH;
+  const rx = runner.x + 5;
+  const ry = runner.y - rh + 5;
+  const rW = rw - 10;
+  const rH = rh - 8;
+
+  // Move & collide obstacles
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    o.x -= speed * dt;
+    const ox = o.x + 3;
+    const oy = o.y - o.h + 3;
+    const ow = o.w - 6;
+    const oh = o.h - 4;
+    if (rx < ox + ow && rx + rW > ox && ry < oy + oh && ry + rH > oy) {
+      addBurst(runner.x + 18, runner.y - 20, "#e11d48");
+      updateHudUI();
+      finishRun();
+      return;
+    }
+    if (o.x + o.w < -20) obstacles.splice(i, 1);
+  }
+
+  // Move & collect coins
+  for (let i = coins.length - 1; i >= 0; i--) {
+    const c = coins[i];
+    c.x -= speed * dt;
+    const cx = runner.x + rw / 2;
+    const cy = runner.y - rh / 2;
+    const dist = Math.hypot(c.x - cx, c.y - cy);
+    if (dist < c.r + 22) {
+      coinsCollected++;
+      RunnerFX.coin();
+      addBurst(c.x, c.y, "#fbbf24");
+      coins.splice(i, 1);
+      continue;
+    }
+    if (c.x + c.r < -20) coins.splice(i, 1);
+  }
+
+  // Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  updateHudUI();
+}
+
+function drawRunnerHero() {
+  const duck = runner.isDucking && !runner.isJumping;
+  const w = duck ? runner.duckW : runner.standW;
+  const h = duck ? runner.duckH : runner.standH;
+  const x = runner.x;
+  const y = runner.y - h;
+
+  ctx.save();
+  // Soft shadow on ground
+  const shadowScale = Math.max(0.4, 1 - (GROUND_Y - runner.y) / 160);
+  ctx.fillStyle = "rgba(136, 19, 55, 0.16)";
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2, GROUND_Y + 3, (w * 0.48) * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Flowing golden scarf
+  const scarfWave = Math.sin(runner.legPhase * 1.4) * 4;
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x + 8, y + (duck ? 9 : 17));
+  ctx.quadraticCurveTo(x - 8, y + (duck ? 6 : 14) + scarfWave, x - 18, y + (duck ? 13 : 21) - scarfWave);
+  ctx.stroke();
+
+  // Body capsule (crimson suit)
+  ctx.fillStyle = "#e11d48";
+  ctx.beginPath();
+  ctx.roundRect(x + 4, y + (duck ? 2 : 12), w - 8, h - (duck ? 8 : 20), 10);
+  ctx.fill();
+
+  // Head / Visor
+  const headX = duck ? x + w - 20 : x + 8;
+  const headY = duck ? y : y;
+  ctx.fillStyle = "#881337";
+  ctx.beginPath();
+  ctx.roundRect(headX, headY, 22, 18, 8);
+  ctx.fill();
+
+  // Bright visor eye
+  ctx.fillStyle = "#fef08a";
+  ctx.beginPath();
+  ctx.roundRect(headX + 10, headY + 5, 9, 5, 2.5);
+  ctx.fill();
+
+  // Animated legs
+  ctx.strokeStyle = "#4c0519";
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = "round";
+  const stride = runner.isJumping ? 5 : Math.sin(runner.legPhase * 1.5) * 8;
+  ctx.beginPath();
+  ctx.moveTo(x + 12, runner.y - 10);
+  ctx.lineTo(x + 12 + stride, runner.y);
+  ctx.moveTo(x + w - 12, runner.y - 10);
+  ctx.lineTo(x + w - 12 - stride, runner.y);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawScene() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle horizon hills
+  ctx.fillStyle = "rgba(254, 205, 211, 0.38)";
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y);
+  ctx.quadraticCurveTo(160, 140, 340, GROUND_Y);
+  ctx.quadraticCurveTo(530, 125, W, GROUND_Y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Soft clouds
+  ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+  clouds.forEach((c) => {
+    ctx.beginPath();
+    ctx.roundRect(c.x, c.y, c.w, 16, 8);
+    ctx.roundRect(c.x + c.w * 0.2, c.y - 9, c.w * 0.55, 14, 7);
+    ctx.fill();
+  });
+
+  // Ground line & scrolling pebbles
+  ctx.strokeStyle = "#be123c";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y);
+  ctx.lineTo(W, GROUND_Y);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(190, 18, 60, 0.28)";
+  groundDots.forEach((g) => {
+    ctx.fillRect(g.x, GROUND_Y + 9, g.w, 3);
+  });
+
+  // Coins
+  coins.forEach((c) => {
+    ctx.save();
+    ctx.fillStyle = "#fbbf24";
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#881337";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("৳", c.x, c.y + 1);
+    ctx.restore();
+  });
+
+  // Obstacles
+  obstacles.forEach((o) => {
+    ctx.save();
+    if (o.kind === "drone") {
+      ctx.fillStyle = "#881337";
+      ctx.beginPath();
+      ctx.roundRect(o.x, o.y - o.h, o.w, o.h, 8);
+      ctx.fill();
+      ctx.fillStyle = "#fb7185";
+      ctx.fillRect(o.x + 6, o.y - o.h + 7, o.w - 12, 5);
+    } else {
+      ctx.fillStyle = "#be123c";
+      ctx.beginPath();
+      ctx.roundRect(o.x, o.y - o.h, o.w, o.h, 6);
+      ctx.fill();
+      ctx.fillStyle = "#fda4af";
+      ctx.fillRect(o.x + 4, o.y - o.h + 6, o.w - 8, 5);
+    }
+    ctx.restore();
+  });
+
+  drawRunnerHero();
+
+  // Particles
+  particles.forEach((p) => {
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, p.life * 2);
+    ctx.fillRect(p.x, p.y, 5, 5);
+    ctx.globalAlpha = 1;
+  });
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  update(dt);
+  drawScene();
+  requestAnimationFrame(loop);
+}
+
+// Input Listeners
+canvas.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  triggerJump();
+});
+
+document.addEventListener("keydown", (e) => {
+  if ([" ", "ArrowUp", "w", "W"].includes(e.key)) {
+    e.preventDefault();
+    triggerJump();
+  } else if (["ArrowDown", "s", "S"].includes(e.key)) {
+    e.preventDefault();
+    setDuck(true);
+  }
+});
+
+document.addEventListener("keyup", (e) => {
+  if (["ArrowDown", "s", "S"].includes(e.key)) {
+    setDuck(false);
+  }
+});
+
+updateSoundBtn();
+syncSlotsUI();
+updateHudUI();
+requestAnimationFrame(loop);
+</script>
+<%- include("partials/base_app_bottom") %>

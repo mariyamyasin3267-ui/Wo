@@ -1,0 +1,581 @@
+import { hashPassword } from "./security.js";
+import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "./config.js";
+
+export type Row = Record<string, any>;
+
+export interface SelectOptions {
+  filters?: Record<string, any>;
+  order?: string;
+  limit?: number;
+  single?: boolean;
+}
+
+function nowIso(daysAgo = 0): string {
+  return new Date(Date.now() - daysAgo * 86400_000).toISOString();
+}
+
+function todayBdStr(): string {
+  const bdNow = new Date(Date.now() + 6 * 3600_000);
+  return bdNow.toISOString().slice(0, 10);
+}
+
+class InMemoryDB {
+  private tables = new Map<string, Row[]>();
+  private seq = new Map<string, number>();
+
+  constructor() {
+    this.seed();
+  }
+
+  private nextId(table: string): number {
+    const cur = (this.seq.get(table) || 0) + 1;
+    this.seq.set(table, cur);
+    return cur;
+  }
+
+  private initTable(table: string, rows: Row[]): void {
+    const cloned = rows.map((r) => ({ ...r }));
+    this.tables.set(table, cloned);
+    const maxId = cloned.reduce((m, r) => (typeof r.id === "number" && r.id > m ? r.id : m), 0);
+    this.seq.set(table, maxId);
+  }
+
+  private seed(): void {
+    const demoPass = hashPassword("123456");
+    const adminPass = hashPassword("admin123");
+
+    this.initTable("users", [
+      {
+        id: 1,
+        name: "EverWork Admin",
+        email: "admin@infinitywork.com",
+        password_hash: adminPass,
+        referral_code: "ADMN9901",
+        referred_by: null,
+        device_id: "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+        signup_ip: "127.0.0.1",
+        lock_token: "adminlocktoken001",
+        balance: 1250.0,
+        total_earned: 2500.0,
+        is_admin: true,
+        avatar_url: null,
+        cube_play_date: todayBdStr(),
+        cube_seconds_used: 0,
+        game_play_date: todayBdStr(),
+        game_plays_used: 0,
+        game_active_claimed: false,
+        pro_plan: "high",
+        pro_expires_at: nowIso(-10),
+        pro_last_claim_date: null,
+        created_at: nowIso(30),
+      },
+      {
+        id: 2,
+        name: "Arif Hasan",
+        email: "user@infinitywork.com",
+        password_hash: demoPass,
+        referral_code: "ARIF1024",
+        referred_by: "ADMN9901",
+        device_id: "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5",
+        signup_ip: "103.112.54.12",
+        lock_token: "userlocktoken002",
+        balance: 485.5,
+        total_earned: 620.5,
+        is_admin: false,
+        avatar_url: null,
+        cube_play_date: todayBdStr(),
+        cube_seconds_used: 0,
+        game_play_date: todayBdStr(),
+        game_plays_used: 0,
+        game_active_claimed: false,
+        pro_plan: null,
+        pro_expires_at: null,
+        pro_last_claim_date: null,
+        created_at: nowIso(14),
+      },
+      {
+        id: 3,
+        name: "Sadia Islam",
+        email: "sadia@example.com",
+        password_hash: demoPass,
+        referral_code: "SADI2048",
+        referred_by: "ARIF1024",
+        device_id: "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6",
+        signup_ip: "103.112.54.18",
+        lock_token: "userlocktoken003",
+        balance: 320.0,
+        total_earned: 1840.0,
+        is_admin: false,
+        avatar_url: null,
+        cube_play_date: todayBdStr(),
+        cube_seconds_used: 0,
+        game_play_date: todayBdStr(),
+        game_plays_used: 0,
+        game_active_claimed: false,
+        pro_plan: null,
+        pro_expires_at: null,
+        pro_last_claim_date: null,
+        created_at: nowIso(10),
+      },
+      {
+        id: 4,
+        name: "Tanvir Ahmed",
+        email: "tanvir@example.com",
+        password_hash: demoPass,
+        referral_code: "TANV3072",
+        referred_by: "ARIF1024",
+        device_id: "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1",
+        signup_ip: "103.112.54.22",
+        lock_token: "userlocktoken004",
+        balance: 210.0,
+        total_earned: 560.0,
+        is_admin: false,
+        avatar_url: null,
+        cube_play_date: todayBdStr(),
+        cube_seconds_used: 0,
+        game_play_date: todayBdStr(),
+        game_plays_used: 0,
+        game_active_claimed: false,
+        pro_plan: null,
+        pro_expires_at: null,
+        pro_last_claim_date: null,
+        created_at: nowIso(7),
+      },
+      {
+        id: 5,
+        name: "Nusrat Jahan",
+        email: "nusrat@example.com",
+        password_hash: demoPass,
+        referral_code: "NUSR4096",
+        referred_by: "SADI2048",
+        device_id: "e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+        signup_ip: "103.112.54.30",
+        lock_token: "userlocktoken005",
+        balance: 180.0,
+        total_earned: 5250.0,
+        is_admin: false,
+        avatar_url: null,
+        cube_play_date: todayBdStr(),
+        cube_seconds_used: 0,
+        game_play_date: todayBdStr(),
+        game_plays_used: 0,
+        game_active_claimed: false,
+        pro_plan: null,
+        pro_expires_at: null,
+        pro_last_claim_date: null,
+        created_at: nowIso(5),
+      },
+    ]);
+
+    this.initTable("tasks", [
+      {
+        id: 1,
+        title: "Official Telegram Channel Join & Screenshot",
+        category: "Telegram Join",
+        description: "আমাদের অফিশিয়াল টেলিগ্রাম চ্যানেলে জয়েন করুন এবং জয়েন করার পর একটি স্ক্রিনশট আপলোড করুন।",
+        rate: 12.0,
+        task_link: "https://t.me/EverWork_Official",
+        is_active: true,
+        created_at: nowIso(5),
+      },
+      {
+        id: 2,
+        title: "Facebook Page Follow & Like",
+        category: "Social Follow",
+        description: "ফেসবুক পেইজ ফলো দিয়ে সর্বশেষ ২টি পোস্টে লাইক করুন এবং স্ক্রিনশট জমা দিন।",
+        rate: 10.0,
+        task_link: "https://facebook.com",
+        is_active: true,
+        created_at: nowIso(3),
+      },
+      {
+        id: 3,
+        title: "YouTube Video Watch (2 Min) & Subscribe",
+        category: "Video Watch",
+        description: "ভিডিওটি কমপক্ষে ২ মিনিট দেখুন, চ্যানেল সাবস্ক্রাইব করে স্ক্রিনশট আপলোড করুন।",
+        rate: 15.0,
+        task_link: "https://youtube.com",
+        is_active: true,
+        created_at: nowIso(1),
+      },
+    ]);
+
+    this.initTable("task_submissions", [
+      {
+        id: 1,
+        user_id: 2,
+        task_id: 1,
+        proof_note: "Joined channel @arifhasan",
+        proof_image_url: null,
+        is_dummy: true,
+        status: "approved",
+        reward: 12.0,
+        created_at: nowIso(2),
+      },
+    ]);
+
+    this.initTable("ai_image_tasks", [
+      {
+        id: 1,
+        title: "Chatgpt Img #1",
+        prompt: "A futuristic eco-friendly green city in Bangladesh with solar panels, clean river, and glowing emerald sky, 4k digital illustration",
+        description: "ChatGPT / DALL-E ব্যবহার করে উপরের প্রম্পট দিয়ে একটি সুন্দর ছবি তৈরি করে আপলোড করুন।",
+        reward: 20.0,
+        is_active: true,
+        created_at: nowIso(4),
+      },
+      {
+        id: 2,
+        title: "Chatgpt Img #2",
+        prompt: "Minimalist 3D isometric workspace with a laptop, coffee cup, and floating Taka coin, soft mint background",
+        description: "উপরের প্রম্পটটি কপি করে AI ইমেজ জেনারেট করে এখানে জমা দিন।",
+        reward: 25.0,
+        is_active: true,
+        created_at: nowIso(2),
+      },
+    ]);
+
+    this.initTable("ai_image_submissions", []);
+
+    const sampleSvgDataUri = (text: string) =>
+      `data:image/svg+xml;utf8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="120"><rect width="420" height="120" rx="14" fill="#ecfdf5"/><rect x="8" y="8" width="404" height="104" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="2"/><text x="210" y="68" text-anchor="middle" font-family="monospace" font-size="24" font-weight="bold" fill="#064e3b">${text}</text></svg>`
+      )}`;
+
+    this.initTable("typing_tasks", [
+      {
+        id: 1,
+        title: "Typing #1",
+        image_url: sampleSvgDataUri("INF-2026-WORK-884"),
+        reward: 8.0,
+        is_active: true,
+        created_at: nowIso(3),
+      },
+      {
+        id: 2,
+        title: "Typing #2",
+        image_url: sampleSvgDataUri("TRUST-PAY-ZERO-FEE"),
+        reward: 10.0,
+        is_active: true,
+        created_at: nowIso(1),
+      },
+    ]);
+
+    this.initTable("typing_submissions", []);
+    this.initTable("survey_submissions", []);
+
+    this.initTable("work_logs", [
+      {
+        id: 1,
+        user_id: 2,
+        work_type: "Coin Sprint Game",
+        details: "Score: 200 (Run 1)",
+        reward: 4.0,
+        status: "completed",
+        created_at: nowIso(2),
+      },
+      {
+        id: 2,
+        user_id: 2,
+        work_type: "Referral Bonus",
+        details: "রেফারেল বোনাস (Sadia Islam)",
+        reward: 8.0,
+        status: "completed",
+        created_at: nowIso(1),
+      },
+    ]);
+
+    this.initTable("payouts", [
+      {
+        id: 101,
+        user_id: 2,
+        method: "bKash",
+        account_number: "01712345678",
+        amount: 400.0,
+        status: "paid",
+        created_at: nowIso(3),
+      },
+    ]);
+
+    this.initTable("special_withdrawals", []);
+    this.initTable("pro_orders", []);
+
+    this.initTable("notices", [
+      {
+        id: 1,
+        title: "সকল ইউজারের জন্য ০% চার্জে ফ্রি উইথড্র চালু!",
+        category: "গুরুত্বপূর্ণ",
+        content: "এখন থেকে বিকাশ, নগদ, রকেট ও বাইন্যান্সে কোনো প্রকার ফি ছাড়াই সরাসরি পেমেন্ট নিতে পারবেন। নিয়মিত মাইক্রো টাস্ক, টাইপিং ও কয়েন স্প্রিন্ট গেম খেলে আয় করুন।",
+        image_urls: [],
+        is_pinned: true,
+        created_at: nowIso(2),
+      },
+      {
+        id: 2,
+        title: "৳৮,০০০ রেফারেল লিডারবোর্ড ইভেন্ট লাইভ!",
+        category: "ইভেন্ট",
+        content: "আপনার রেফার লিংক শেয়ার করে সক্রিয় বন্ধু জয়েন করালেই থাকছে আকর্ষণীয় ইভেন্ট পুরস্কার।",
+        image_urls: [],
+        is_pinned: false,
+        created_at: nowIso(1),
+      },
+    ]);
+
+    this.initTable("reviews", [
+      {
+        id: 1,
+        user_id: 1,
+        reviewer_name: "Mahmudul Hasan",
+        reviewer_avatar: null,
+        rating: 5,
+        comment: "কোনো ডিপোজিট ছাড়াই আজ ৪৫০ টাকা বিকাশে পেমেন্ট পেলাম! একদম বিশ্বস্ত প্ল্যাটফর্ম।",
+        proof_image: null,
+        display_date: todayBdStr(),
+        is_admin_post: true,
+        created_at: nowIso(2),
+      },
+      {
+        id: 2,
+        user_id: 1,
+        reviewer_name: "Sadia Afrin",
+        reviewer_avatar: null,
+        rating: 5,
+        comment: "টাইপিং আর কয়েন স্প্রিন্ট গেম খেলে পড়াশোনার পাশাপাশি পকেট খরচ চালানো যাচ্ছে। ধন্যবাদ EverWork!",
+        proof_image: null,
+        display_date: todayBdStr(),
+        is_admin_post: true,
+        created_at: nowIso(1),
+      },
+    ]);
+
+    this.initTable("contact_messages", []);
+    this.initTable("imgbb_keys", []);
+    this.initTable("site_settings", [
+      {
+        key: "global_notice",
+        value: "নতুন কাজ ও ইভেন্ট লাইভ হয়েছে! নিয়মিত কাজ করে দ্রুত ০% ফি পেমেন্ট নিন।",
+      },
+      {
+        key: "support_url",
+        value: "https://t.me/help_EverWork",
+      },
+      {
+        key: "channel_url",
+        value: "https://t.me/EverWork_Official",
+      },
+    ]);
+  }
+
+  private getTable(table: string): Row[] {
+    if (!this.tables.has(table)) {
+      this.tables.set(table, []);
+      this.seq.set(table, 0);
+    }
+    return this.tables.get(table)!;
+  }
+
+  private matchesFilters(row: Row, filters?: Record<string, any>): boolean {
+    if (!filters) return true;
+    for (const [k, v] of Object.entries(filters)) {
+      const rv = row[k];
+      if (v === "true" && typeof rv === "boolean") {
+        if (!rv) return false;
+      } else if (v === "false" && typeof rv === "boolean") {
+        if (rv) return false;
+      } else if (rv !== v) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private applyOrder(rows: Row[], order?: string): Row[] {
+    if (!order) return rows;
+    const clauses = order.split(",").map((c) => {
+      const [col, dir] = c.trim().split(".");
+      return { col, desc: dir === "desc" };
+    });
+    return [...rows].sort((a, b) => {
+      for (const { col, desc } of clauses) {
+        const av = a[col];
+        const bv = b[col];
+        if (av === bv) continue;
+        if (av == null) return desc ? 1 : -1;
+        if (bv == null) return desc ? -1 : 1;
+        if (typeof av === "boolean" && typeof bv === "boolean") {
+          const cmp = Number(av) - Number(bv);
+          return desc ? -cmp : cmp;
+        }
+        if (typeof av === "number" && typeof bv === "number") {
+          return desc ? bv - av : av - bv;
+        }
+        const cmp = String(av).localeCompare(String(bv));
+        return desc ? -cmp : cmp;
+      }
+      return 0;
+    });
+  }
+
+  async count(table: string, filters?: Record<string, any>): Promise<number> {
+    const rows = this.getTable(table);
+    return rows.filter((r) => this.matchesFilters(r, filters)).length;
+  }
+
+  async select(table: string, opts: SelectOptions = {}): Promise<any> {
+    const rows = this.getTable(table).filter((r) => this.matchesFilters(r, opts.filters));
+    const ordered = this.applyOrder(rows, opts.order);
+    if (opts.single) {
+      return ordered.length > 0 ? { ...ordered[0] } : null;
+    }
+    const sliced = opts.limit != null ? ordered.slice(0, opts.limit) : ordered;
+    return sliced.map((r) => ({ ...r }));
+  }
+
+  async insert(table: string, payload: Row): Promise<Row> {
+    const rows = this.getTable(table);
+    const id = payload.id ?? this.nextId(table);
+    const row: Row = {
+      id,
+      created_at: payload.created_at ?? new Date().toISOString(),
+      ...payload,
+    };
+    rows.push(row);
+    return { ...row };
+  }
+
+  async update(table: string, filters: Record<string, any>, payload: Row): Promise<Row[]> {
+    const rows = this.getTable(table);
+    const updated: Row[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      if (this.matchesFilters(rows[i], filters)) {
+        rows[i] = { ...rows[i], ...payload };
+        updated.push({ ...rows[i] });
+      }
+    }
+    return updated;
+  }
+
+  async updateWhereIn(table: string, col: string, ids: any[], payload: Row): Promise<Row[]> {
+    const rows = this.getTable(table);
+    const idSet = new Set(ids);
+    const updated: Row[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      if (idSet.has(rows[i][col])) {
+        rows[i] = { ...rows[i], ...payload };
+        updated.push({ ...rows[i] });
+      }
+    }
+    return updated;
+  }
+
+  async delete(table: string, filters: Record<string, any>): Promise<void> {
+    const rows = this.getTable(table);
+    const kept = rows.filter((r) => !this.matchesFilters(r, filters));
+    this.tables.set(table, kept);
+  }
+}
+
+class SupabaseRestDB {
+  constructor(private url: string, private key: string) {}
+
+  private headers(extra: Record<string, string> = {}): Record<string, string> {
+    return {
+      apikey: this.key,
+      Authorization: `Bearer ${this.key}`,
+      "Content-Type": "application/json",
+      ...extra,
+    };
+  }
+
+  private buildFilterParams(filters?: Record<string, any>): URLSearchParams {
+    const params = new URLSearchParams();
+    if (filters) {
+      for (const [k, v] of Object.entries(filters)) {
+        if (v === null) params.append(k, "is.null");
+        else params.append(k, `eq.${String(v)}`);
+      }
+    }
+    return params;
+  }
+
+  async count(table: string, filters?: Record<string, any>): Promise<number> {
+    const params = this.buildFilterParams(filters);
+    params.set("select", "id");
+    params.set("limit", "1");
+    const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+      method: "GET",
+      headers: this.headers({ Prefer: "count=exact" }),
+    });
+    if (!res.ok) throw new Error(`Supabase count failed (${table}): ${res.status}`);
+    const range = res.headers.get("content-range") || "";
+    const total = Number(range.split("/")[1]);
+    return Number.isFinite(total) ? total : 0;
+  }
+
+  async select(table: string, opts: SelectOptions = {}): Promise<any> {
+    const params = this.buildFilterParams(opts.filters);
+    params.set("select", "*");
+    if (opts.order) params.set("order", opts.order);
+    if (opts.single) params.set("limit", "1");
+    else if (opts.limit != null) params.set("limit", String(opts.limit));
+
+    const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+      method: "GET",
+      headers: this.headers(),
+    });
+    if (!res.ok) throw new Error(`Supabase select failed (${table}): ${res.status}`);
+    const data = (await res.json()) as Row[];
+    if (opts.single) return data.length > 0 ? data[0] : null;
+    return data;
+  }
+
+  async insert(table: string, payload: Row): Promise<Row> {
+    const res = await fetch(`${this.url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: this.headers({ Prefer: "return=representation" }),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`Supabase insert failed (${table}): ${res.status}`);
+    const data = (await res.json()) as Row[];
+    return Array.isArray(data) && data.length > 0 ? data[0] : payload;
+  }
+
+  async update(table: string, filters: Record<string, any>, payload: Row): Promise<Row[]> {
+    const params = this.buildFilterParams(filters);
+    const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+      method: "PATCH",
+      headers: this.headers({ Prefer: "return=representation" }),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`Supabase update failed (${table}): ${res.status}`);
+    return (await res.json()) as Row[];
+  }
+
+  async updateWhereIn(table: string, col: string, ids: any[], payload: Row): Promise<Row[]> {
+    if (!ids.length) return [];
+    const params = new URLSearchParams();
+    params.set(col, `in.(${ids.join(",")})`);
+    const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+      method: "PATCH",
+      headers: this.headers({ Prefer: "return=representation" }),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`Supabase updateWhereIn failed (${table}): ${res.status}`);
+    return (await res.json()) as Row[];
+  }
+
+  async delete(table: string, filters: Record<string, any>): Promise<void> {
+    const params = this.buildFilterParams(filters);
+    const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+      method: "DELETE",
+      headers: this.headers(),
+    });
+    if (!res.ok) throw new Error(`Supabase delete failed (${table}): ${res.status}`);
+  }
+}
+
+export const db: InMemoryDB | SupabaseRestDB =
+  SUPABASE_URL && SUPABASE_SERVICE_KEY
+    ? new SupabaseRestDB(SUPABASE_URL, SUPABASE_SERVICE_KEY)
+    : new InMemoryDB();
+

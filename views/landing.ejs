@@ -1,0 +1,688 @@
+<%- include("partials/base_public_top", { pageTitle: "EverWork - ১০০% ফ্রি অনলাইন ইনকাম ও দ্রুত পেমেন্ট" }) %>
+<style>
+  /* Modern Animated Header Mobile Toggle */
+  .ew-menu-toggle .bar {
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, width 0.2s ease;
+    transform-origin: center;
+  }
+  .ew-menu-toggle[aria-expanded="true"] .bar-1 { transform: translateY(5px) rotate(45deg); }
+  .ew-menu-toggle[aria-expanded="true"] .bar-2 { opacity: 0; transform: scaleX(0); }
+  .ew-menu-toggle[aria-expanded="true"] .bar-3 { transform: translateY(-5px) rotate(-45deg); width: 16px; }
+
+  /* Modern Accordion Toggle Cards */
+  .ew-faq-toggle {
+    background: linear-gradient(145deg, #ffffff 0%, #fff9fa 60%, #fff0f3 100%);
+    border: 1px solid rgba(225, 29, 72, 0.14);
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  }
+  .ew-faq-toggle[open] {
+    border-color: rgba(225, 29, 72, 0.38);
+    box-shadow: 0 12px 28px -14px rgba(190, 18, 60, 0.22);
+  }
+  .ew-faq-toggle summary::-webkit-details-marker { display: none; }
+  .ew-faq-icon {
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, color 0.22s ease;
+  }
+  .ew-faq-toggle[open] summary .ew-faq-icon {
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  /* Segmented Switch Toggle for Comparison / Payout Limits */
+  .ew-seg-btn { transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ew-seg-btn.is-active {
+    background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 16px -6px rgba(190, 18, 60, 0.5);
+  }
+
+  .hero-mesh {
+    background-image:
+      radial-gradient(rgba(225, 29, 72, 0.09) 1px, transparent 1px),
+      linear-gradient(145deg, #ffffff 0%, #fff6f8 58%, #ffeef2 100%);
+    background-size: 22px 22px, 100% 100%;
+  }
+  @keyframes coinBob {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(3deg); }
+  }
+  .svg-coin-bob { animation: coinBob 3.4s ease-in-out infinite; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .svg-coin-bob, .ew-menu-toggle .bar, .ew-faq-icon, .ew-seg-btn { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<!-- Sticky Editorial Top Bar (3-zone contract, zero-overflow on small phones) -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-rose-200/70">
+  <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
+    <a href="/" class="flex items-center gap-2 whitespace-nowrap shrink-0">
+      <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-xs">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
+      </span>
+      <span class="font-extrabold text-base sm:text-lg tracking-tight text-rose-950">EverWork</span>
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-rose-900/80">
+      <a href="#how-it-works" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">কীভাবে শুরু করবেন</a>
+      <a href="#revenue-model" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">আয়ের উৎস</a>
+      <a href="#work-catalog" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">কাজসমূহ</a>
+      <a href="/review" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">পেমেন্ট প্রুফ</a>
+      <a href="/about" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">আমাদের সম্পর্কে</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <% if (user) { %>
+      <a href="/i" class="ew-btn-primary text-white px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0">
+        ড্যাশবোর্ড →
+      </a>
+      <% } else { %>
+      <a href="/login" class="hidden sm:inline-block text-sm font-semibold text-rose-900 hover:text-rose-600 whitespace-nowrap shrink-0">লগইন</a>
+      <a href="/signup" class="ew-btn-primary text-white px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-bold whitespace-nowrap shrink-0">
+        ফ্রি অ্যাকাউন্ট খুলুন
+      </a>
+      <% } %>
+
+      <button id="landing-menu-toggle" type="button" onclick="toggleLandingMenu()" aria-expanded="false" aria-label="Toggle navigation"
+              class="ew-menu-toggle lg:hidden w-10 h-10 rounded-2xl border border-rose-200/90 bg-gradient-to-br from-white to-rose-50 text-rose-900 flex flex-col items-center justify-center gap-[3.5px] shrink-0 shadow-xs hover:border-rose-400 transition-colors">
+        <span class="bar bar-1 block w-4 h-[2px] rounded-full bg-rose-700"></span>
+        <span class="bar bar-2 block w-3 h-[2px] rounded-full bg-rose-500"></span>
+        <span class="bar bar-3 block w-4 h-[2px] rounded-full bg-rose-700"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown -->
+  <div id="landing-mobile-menu" class="hidden lg:hidden px-4 pb-4 pt-3 border-t border-rose-100 bg-gradient-to-b from-white to-rose-50/60 grid grid-cols-2 gap-2 text-xs font-bold text-rose-950 ew-animate-in">
+    <a href="#how-it-works" onclick="toggleLandingMenu()" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">কীভাবে শুরু করবেন</a>
+    <a href="#revenue-model" onclick="toggleLandingMenu()" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">আয়ের উৎস</a>
+    <a href="#work-catalog" onclick="toggleLandingMenu()" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">কাজসমূহ</a>
+    <a href="/review" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">পেমেন্ট প্রুফ</a>
+    <a href="/about" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">আমাদের সম্পর্কে</a>
+    <a href="/contact" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">যোগাযোগ</a>
+    <% if (!user) { %>
+    <a href="/login" class="col-span-2 px-3.5 py-2.5 rounded-xl ew-btn-primary text-white text-center">লগইন করুন</a>
+    <% } %>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-3 sm:px-4 pt-8 pb-24 sm:py-16 space-y-16 sm:space-y-24 ew-animate-in">
+  <!-- 1. HIGH-CRAFT EDITORIAL HERO -->
+  <section class="space-y-10 sm:space-y-12">
+    <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+      <div class="lg:col-span-7 flex flex-col justify-center space-y-5 sm:space-y-6 text-center lg:text-left">
+        <div class="text-xs sm:text-sm font-bold text-rose-600 tracking-wide">
+          ১০০% ফ্রি সাইট · কোনো ডিপোজিট ছাড়াই আয় · ০% উইথড্র ফি
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold leading-[1.18] tracking-tight text-rose-950" style="text-wrap: balance;">
+          এক টাকাও খরচ ছাড়াই গড়ে তুলুন <span class="bg-gradient-to-r from-rose-600 to-rose-800 bg-clip-text text-transparent">প্রতিদিনের নিশ্চিত আয়</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-rose-900/80 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+          কোনো ডিপোজিট, জয়েনিং ফি বা প্যাকেজ কেনা ছাড়াই ফ্রিতে কাজ করুন। আপনার হাতের স্মার্টফোন দিয়ে মাইক্রো টাস্ক, ইমেজ টাইপিং, এআই ইমেজ ও রানার গেম খেলে সরাসরি বিকাশ, নগদ, রকেট ও বাইন্যান্সে টাকা তুলুন।
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+          <a href="<%= (user ? '/i' : '/signup') %>"
+             class="ew-btn-primary text-white px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2.5 whitespace-nowrap">
+            <span><%= (user ? 'ড্যাশবোর্ডে প্রবেশ করুন' : 'ফ্রি অ্যাকাউন্ট খুলুন') %></span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+          <a href="#how-it-works"
+             class="bg-gradient-to-r from-white to-rose-50/70 border border-rose-200 hover:border-rose-400 px-5 sm:px-6 py-3.5 sm:py-4 rounded-xl font-bold text-xs sm:text-sm text-rose-950 inline-flex items-center gap-2 transition-colors whitespace-nowrap">
+            কাজ কীভাবে কাজ করে?
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-1 text-xs font-semibold text-rose-800/85">
+          <span><i class="fa-solid fa-circle-check text-rose-600 mr-1.5"></i>সাইনআপে ৳১০ রেফার বোনাস</span>
+          <span><i class="fa-solid fa-circle-check text-rose-600 mr-1.5"></i>তাৎক্ষণিক রসিদ ও হিসাব</span>
+          <span><i class="fa-solid fa-circle-check text-rose-600 mr-1.5"></i>২৪/৭ সাপোর্ট</span>
+        </div>
+      </div>
+
+      <!-- Rich Illustrated Workspace Showcase -->
+      <div class="lg:col-span-5 flex items-center justify-center">
+        <div class="ew-surface hero-mesh rounded-3xl p-4 sm:p-6 w-full max-w-md ew-float relative overflow-hidden">
+          <svg viewBox="0 0 360 300" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ewPhoneGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e11d48" />
+                <stop offset="100%" stop-color="#881337" />
+              </linearGradient>
+            </defs>
+            <circle cx="180" cy="150" r="122" fill="#ffe4e6" />
+            <circle cx="180" cy="150" r="92" fill="#fff5f5" />
+
+            <!-- Smartphone Frame -->
+            <rect x="92" y="20" width="152" height="256" rx="28" fill="#4c0519" />
+            <rect x="100" y="30" width="136" height="236" rx="22" fill="#ffffff" />
+            <rect x="145" y="37" width="46" height="6" rx="3" fill="#fecdd3" />
+
+            <!-- App Header Inside Phone -->
+            <rect x="111" y="52" width="114" height="62" rx="14" fill="url(#ewPhoneGrad)" />
+            <text x="123" y="73" fill="#fecdd3" font-size="9" font-weight="700" font-family="sans-serif">উত্তোলনযোগ্য ব্যালেন্স</text>
+            <text x="123" y="96" fill="#ffffff" font-size="20" font-weight="800" font-family="sans-serif">৳485.50</text>
+
+            <!-- Completed Task Rows -->
+            <rect x="111" y="124" width="114" height="34" rx="10" fill="#fff1f2" />
+            <circle cx="127" cy="141" r="8" fill="#e11d48" />
+            <path d="M123.5 141l2.5 2.5 4.5-4.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="142" y="139" fill="#4c0519" font-size="9" font-weight="800" font-family="sans-serif">Micro Task</text>
+            <text x="142" y="150" fill="#e11d48" font-size="8.5" font-weight="700" font-family="sans-serif">+৳35.00 Approved</text>
+
+            <rect x="111" y="164" width="114" height="34" rx="10" fill="#fff1f2" />
+            <circle cx="127" cy="181" r="8" fill="#e11d48" />
+            <path d="M123.5 181l2.5 2.5 4.5-4.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="142" y="179" fill="#4c0519" font-size="9" font-weight="800" font-family="sans-serif">Image Typing</text>
+            <text x="142" y="190" fill="#e11d48" font-size="8.5" font-weight="700" font-family="sans-serif">+৳22.00 Approved</text>
+
+            <!-- Phone Primary CTA -->
+            <rect x="111" y="208" width="114" height="36" rx="11" fill="#e11d48" />
+            <text x="168" y="230" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="sans-serif">০% ফিতে টাকা তুলুন</text>
+
+            <!-- Floating Verified Payout Card -->
+            <rect x="214" y="60" width="132" height="74" rx="16" fill="#ffffff" stroke="#fecdd3" stroke-width="2" />
+            <circle cx="238" cy="86" r="12" fill="#dcfce7" />
+            <path d="M233 86l3.5 3.5 6.5-6.5" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="257" y="83" fill="#3b0718" font-size="10" font-weight="800" font-family="sans-serif">Paid · bKash</text>
+            <text x="257" y="98" fill="#16a34a" font-size="12.5" font-weight="800" font-family="sans-serif">+৳350.00</text>
+            <text x="227" y="120" fill="#881337" font-size="8.5" font-weight="700" font-family="sans-serif">০% চার্জ · সরাসরি পেমেন্ট</text>
+
+            <!-- Floating Gold Taka Badge -->
+            <g class="svg-coin-bob">
+              <circle cx="60" cy="184" r="35" fill="#ffffff" stroke="#fecdd3" stroke-width="2.5" />
+              <circle cx="60" cy="184" r="25" fill="#fbbf24" />
+              <text x="60" y="192" text-anchor="middle" fill="#881337" font-size="22" font-weight="800" font-family="sans-serif">৳</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean 4-Column Tabular KPI Strip -->
+    <div class="ew-surface rounded-2xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-rose-100 tabular-nums">
+      <div class="p-4 sm:p-6">
+        <div class="text-xl sm:text-3xl font-extrabold text-rose-950">50,000+</div>
+        <div class="text-xs font-semibold text-rose-700 mt-1">নিবন্ধিত সদস্য</div>
+      </div>
+      <div class="p-4 sm:p-6">
+        <div class="text-xl sm:text-3xl font-extrabold text-rose-950">৳1.2 Cr+</div>
+        <div class="text-xs font-semibold text-rose-700 mt-1">সফল পেআউট পরিমাণ</div>
+      </div>
+      <div class="p-4 sm:p-6">
+        <div class="text-xl sm:text-3xl font-extrabold text-rose-600">৳0</div>
+        <div class="text-xs font-semibold text-rose-700 mt-1">ডিপোজিট ও জয়েনিং ফি</div>
+      </div>
+      <div class="p-4 sm:p-6">
+        <div class="text-xl sm:text-3xl font-extrabold text-green-700">0% ফি</div>
+        <div class="text-xs font-semibold text-rose-700 mt-1">bKash · Nagad · Rocket</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 3-STEP QUICK START JOURNEY -->
+  <section id="how-it-works" class="space-y-6">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <p class="text-xs font-bold text-rose-600">সহজ যাত্রা</p>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-rose-950">মাত্র ৩টি ধাপে শুরু করুন আপনার আয়</h2>
+      <p class="text-xs sm:text-sm text-rose-800/80">কোনো অভিজ্ঞতা ছাড়াই আজ থেকেই মোবাইল দিয়ে কাজ শুরু করা যায়</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="ew-surface ew-card-hover rounded-3xl p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-50 to-rose-100 text-rose-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-user-plus"></i>
+          </span>
+          <span class="text-2xl font-extrabold text-rose-200 tabular-nums">01</span>
+        </div>
+        <h3 class="text-lg font-extrabold text-rose-950">ফ্রি অ্যাকাউন্ট তৈরি</h3>
+        <p class="text-xs sm:text-sm text-rose-900/75 leading-relaxed">
+          ইমেইল দিয়ে বিনামূল্যে রেজিস্ট্রেশন করুন। কোনো বন্ধুর রেফার কোড দিলে শুরুতেই পাবেন ৳১০ বোনাস।
+        </p>
+      </div>
+
+      <div class="ew-surface ew-card-hover rounded-3xl p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-list-check"></i>
+          </span>
+          <span class="text-2xl font-extrabold text-rose-200 tabular-nums">02</span>
+        </div>
+        <h3 class="text-lg font-extrabold text-rose-950">পছন্দের কাজ সম্পন্ন</h3>
+        <p class="text-xs sm:text-sm text-rose-900/75 leading-relaxed">
+          মাইক্রো টাস্ক, ইমেজ টাইপিং, ChatGPT ছবি তৈরি বা কয়েন স্প্রিন্ট গেম খেলে প্রমাণ জমা দিন।
+        </p>
+      </div>
+
+      <div class="rounded-3xl p-6 bg-gradient-to-br from-rose-600 via-rose-700 to-rose-900 text-white space-y-3 hover:-translate-y-1 transition-transform shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-white/15 text-yellow-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-wallet"></i>
+          </span>
+          <span class="text-2xl font-extrabold text-white/30 tabular-nums">03</span>
+        </div>
+        <h3 class="text-lg font-extrabold">০% চার্জে টাকা উত্তোলন</h3>
+        <p class="text-xs sm:text-sm text-rose-100/90 leading-relaxed">
+          ন্যূনতম ব্যালেন্স পূর্ণ হলেই বিকাশ, নগদ, রকেট বা বাইন্যান্সে বিনা খরচে টাকা তুলে নিন।
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. NUMBERED REVENUE TRANSPARENCY -->
+  <section id="revenue-model" class="grid lg:grid-cols-12 gap-8 items-center">
+    <div class="lg:col-span-5 space-y-5">
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-rose-600">স্বচ্ছ আয়ের কাঠামো</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-snug" style="text-wrap: balance;">
+          ডিপোজিট ছাড়াই কীভাবে প্রতিদিন টাকা দেওয়া হয়?
+        </h2>
+        <p class="text-sm text-rose-900/80 leading-relaxed">
+          বাস্তব ডিজিটাল সার্ভিস এবং আন্তর্জাতিক ক্লায়েন্ট প্রজেক্ট থেকেই আমাদের মূল আয় হয় — তাই ইউজারের কাছে কখনোই ডিপোজিট নেওয়া হয় না।
+        </p>
+      </div>
+
+      <!-- Custom Editorial Flow Diagram SVG -->
+      <div class="ew-surface rounded-2xl p-4 sm:p-5">
+        <svg viewBox="0 0 340 160" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="20" width="92" height="52" rx="12" fill="#ffffff" stroke="#fecdd3" stroke-width="2" />
+          <text x="54" y="43" text-anchor="middle" fill="#881337" font-size="10" font-weight="800" font-family="sans-serif">বিদেশি ক্লায়েন্ট</text>
+          <text x="54" y="57" text-anchor="middle" fill="#e11d48" font-size="9" font-weight="700" font-family="sans-serif">কাজ ও প্রজেক্ট</text>
+
+          <path d="M104 46h22" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" />
+          <polygon points="124,41 132,46 124,51" fill="#e11d48" />
+
+          <rect x="134" y="20" width="90" height="52" rx="12" fill="#e11d48" />
+          <text x="179" y="43" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" font-family="sans-serif">EverWork</text>
+          <text x="179" y="57" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="700" font-family="sans-serif">রিজার্ভ ও শেয়ার</text>
+
+          <path d="M228 46h22" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" />
+          <polygon points="248,41 256,46 248,51" fill="#e11d48" />
+
+          <rect x="258" y="20" width="74" height="52" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="2" />
+          <text x="295" y="43" text-anchor="middle" fill="#881337" font-size="10" font-weight="800" font-family="sans-serif">আপনার আয়</text>
+          <text x="295" y="57" text-anchor="middle" fill="#16a34a" font-size="10" font-weight="800" font-family="sans-serif">০% ফ্রি পেআউট</text>
+
+          <rect x="8" y="96" width="324" height="44" rx="12" fill="#881337" />
+          <text x="170" y="122" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="sans-serif">ডিজিটাল অ্যাকাউন্ট ট্রেডিং · অ্যাড নেটওয়ার্ক · কমিউনিটি বোনাস</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 ew-surface rounded-3xl divide-y divide-rose-100">
+      <div class="p-5 sm:p-6 space-y-1.5">
+        <h3 class="text-base sm:text-lg font-bold text-rose-950">01. আন্তর্জাতিক মাইক্রো-টাস্ক ও ডাটা প্রজেক্ট</h3>
+        <p class="text-xs sm:text-sm text-rose-900/75 leading-relaxed">
+          বিদেশি এজেন্সি ও ব্র্যান্ডগুলো থেকে পাওয়া মার্কেট সার্ভে, ইমেজ প্রম্পট, টাইপিং ও সোশ্যাল এনগেজমেন্টের কাজগুলো সদস্যদের মাঝে ভাগ করে দেওয়া হয়।
+        </p>
+      </div>
+      <div class="p-5 sm:p-6 space-y-1.5">
+        <h3 class="text-base sm:text-lg font-bold text-rose-950">02. ভেরিফায়েড ডিজিটাল অ্যাকাউন্ট ট্রেডিং</h3>
+        <p class="text-xs sm:text-sm text-rose-900/75 leading-relaxed">
+          ব্যবহারকারীদের তৈরি ও পরিচ্ছন্ন TikTok বা সোশ্যাল অ্যাকাউন্ট ন্যায্য মূল্যে সংগ্রহ করে আন্তর্জাতিক বায়ারদের কাছে সরবরাহ করা হয়।
+        </p>
+      </div>
+      <div class="p-5 sm:p-6 space-y-1.5">
+        <h3 class="text-base sm:text-lg font-bold text-rose-950">03. নিরাপদ অ্যাড ও ডিজিটাল ইনভেস্টমেন্ট</h3>
+        <p class="text-xs sm:text-sm text-rose-900/75 leading-relaxed">
+          আয়ের একটি অংশ ডিজিটাল অ্যাড নেটওয়ার্ক ও মিডিয়া অ্যাসেটে বিনিয়োগ থাকায় প্ল্যাটফর্মের রিজার্ভ ফান্ড সবসময় সচল থাকে।
+        </p>
+      </div>
+      <div class="p-5 sm:p-6 space-y-1.5">
+        <h3 class="text-base sm:text-lg font-bold text-rose-950">04. লভ্যাংশ বণ্টন ও রেফারেল রিওয়ার্ড</h3>
+        <p class="text-xs sm:text-sm text-rose-900/75 leading-relaxed">
+          রিজার্ভের মুনাফা থেকে কয়েন স্প্রিন্ট গেম, দৈনিক বোনাস এবং বন্ধু আমন্ত্রণে তাৎক্ষণিক রিওয়ার্ড প্রদান করা হয়।
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ASYMMETRIC BENTO WORK CATALOG -->
+  <section id="work-catalog" class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold text-rose-600">কাজের বিভাগ</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-rose-950">এক অ্যাকাউন্টে আয়ের সব মাধ্যম</h2>
+      </div>
+      <p class="text-xs sm:text-sm text-rose-800/80">কোনো আলাদা কোর্স বা অভিজ্ঞতা ছাড়াই মোবাইল থেকে শুরুযোগ্য</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 rounded-2xl p-6 bg-gradient-to-r from-rose-600 via-rose-700 to-rose-800 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-lg">
+        <div class="space-y-2 max-w-lg">
+          <div class="text-xs font-semibold text-rose-200">সবচেয়ে জনপ্রিয় · তাৎক্ষণিক কাজ</div>
+          <h3 class="text-xl sm:text-2xl font-extrabold">মাইক্রো টাস্ক ও ChatGPT ইমেজ প্রজেক্ট</h3>
+          <p class="text-xs sm:text-sm text-rose-100/90 leading-relaxed">
+            আমাদের দেওয়া নির্দিষ্ট প্রম্পটে ChatGPT দিয়ে ছবি তৈরি করে কিংবা ছোট সোশ্যাল টাস্ক সম্পন্ন করে সরাসরি স্ক্রিনশট জমা দিন। অনুমোদনের সাথে সাথে ব্যালেন্স যোগ হবে।
+          </p>
+        </div>
+        <a href="<%= (user ? '/work' : '/signup') %>" class="bg-white text-rose-950 hover:bg-rose-50 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm shrink-0 whitespace-nowrap transition-colors">
+          কাজগুলো দেখুন →
+        </a>
+      </div>
+
+      <div class="ew-surface ew-card-hover rounded-2xl p-6 space-y-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 text-sky-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-keyboard"></i>
+        </div>
+        <h3 class="font-bold text-base text-rose-950">ইমেজ দেখে টাইপিং</h3>
+        <p class="text-xs text-rose-900/75 leading-relaxed">ছবির ওপর থাকা ইংরেজি বা বাংলা লেখা দেখে নির্ভুলভাবে টাইপ করে আয় করুন।</p>
+      </div>
+
+      <div class="ew-surface ew-card-hover rounded-2xl p-6 space-y-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 text-amber-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-person-running"></i>
+        </div>
+        <h3 class="font-bold text-base text-rose-950">কয়েন স্প্রিন্ট গেম (৭ বার/দিন)</h3>
+        <p class="text-xs text-rose-900/75 leading-relaxed">প্রতিদিন ৭ বার রানার চ্যালেঞ্জ খেলে কয়েন সংগ্রহ করুন ও পয়েন্ট সরাসরি টাকায় ক্লেইম করুন।</p>
+      </div>
+
+      <div class="ew-surface ew-card-hover rounded-2xl p-6 space-y-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-50 to-rose-100 text-rose-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <h3 class="font-bold text-base text-rose-950">রেফার ও টিম রিওয়ার্ড</h3>
+        <p class="text-xs text-rose-900/75 leading-relaxed">বন্ধু যুক্ত হলেই আপনি পাবেন ৳৮ এবং নতুন সদস্য ওয়েলকাম বোনাস হিসেবে পাবে ৳১০।</p>
+      </div>
+
+      <div class="ew-surface ew-card-hover rounded-2xl p-6 space-y-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-50 to-purple-100 text-purple-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-square-poll-vertical"></i>
+        </div>
+        <h3 class="font-bold text-base text-rose-950">মতামত সার্ভে ও অ্যাকাউন্ট সেল</h3>
+        <p class="text-xs text-rose-900/75 leading-relaxed">দৈনিক সার্ভে প্রশ্নোত্তর ও ভেরিফায়েড অ্যাকাউন্ট সেল থেকে বাড়তি আয়ের সুবিধা।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. INTERACTIVE INCOME ESTIMATOR + HONEST COMPARISON -->
+  <section class="grid lg:grid-cols-12 gap-6 items-stretch">
+    <div class="lg:col-span-6 ew-surface rounded-3xl p-5 sm:p-7 flex flex-col justify-between space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-rose-600">আয়ের ধারণা</p>
+          <h2 class="text-xl font-extrabold text-rose-950">মাসিক আয়ের হিসাব কষুন</h2>
+        </div>
+        <div class="bg-gradient-to-br from-rose-600 to-rose-800 text-white px-4 py-2 rounded-xl text-right tabular-nums">
+          <div class="text-[10px] text-rose-100 font-semibold">আনুমানিক মাসিক আয়</div>
+          <div id="calc-monthly" class="text-xl font-extrabold">৳4,500+</div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="calc-tasks" class="text-xs font-bold text-rose-900 flex items-center justify-between mb-1.5">
+            <span>দৈনিক সম্পন্ন কাজ</span>
+            <span id="calc-tasks-label" class="font-extrabold text-rose-700 tabular-nums">১৫টি কাজ</span>
+          </label>
+          <input id="calc-tasks" type="range" min="5" max="50" value="15" oninput="updateIncomeCalc()" class="w-full accent-rose-600 cursor-pointer" />
+        </div>
+
+        <div>
+          <label for="calc-refs" class="text-xs font-bold text-rose-900 flex items-center justify-between mb-1.5">
+            <span>মাসিক রেফার সংখ্যা</span>
+            <span id="calc-refs-label" class="font-extrabold text-rose-700 tabular-nums">১০ জন</span>
+          </label>
+          <input id="calc-refs" type="range" min="0" max="100" value="10" oninput="updateIncomeCalc()" class="w-full accent-rose-600 cursor-pointer" />
+        </div>
+      </div>
+
+      <p class="text-xs text-rose-900/75 border-t border-rose-100 pt-3 leading-relaxed">
+        প্রতিদিন নিয়মিত মাইক্রো টাস্ক, টাইপিং ও কয়েন স্প্রিন্ট গেম খেলার পাশাপাশি পরিচিতদের আমন্ত্রণ জানালে অনায়াসে মাসিক পকেট খরচ তুলতে পারেন।
+      </p>
+    </div>
+
+    <div class="lg:col-span-6 ew-surface rounded-3xl p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-rose-600">তুলনামূলক চিত্র</p>
+          <h2 class="text-xl font-extrabold text-rose-950">কেন EverWork ঝুঁকিমুক্ত?</h2>
+        </div>
+        <div class="inline-flex p-1 rounded-xl bg-rose-50 border border-rose-200/80 text-[11px] font-bold" role="tablist">
+          <button id="cmp-tab-safety" type="button" onclick="switchLandingCompare('safety')" class="ew-seg-btn is-active px-3 py-1.5 rounded-lg">নিরাপত্তা</button>
+          <button id="cmp-tab-payout" type="button" onclick="switchLandingCompare('payout')" class="ew-seg-btn text-rose-800 px-3 py-1.5 rounded-lg">পেমেন্ট</button>
+        </div>
+      </div>
+
+      <div id="cmp-panel-safety" class="divide-y divide-rose-100 text-xs sm:text-sm">
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">জয়েনিং খরচ</span>
+          <span class="text-rose-700/65 line-through text-center">ডিপোজিট লাগে</span>
+          <span class="font-bold text-green-700 text-right">সম্পূর্ণ ০৳</span>
+        </div>
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">উইথড্র ফি</span>
+          <span class="text-rose-700/65 line-through text-center">১০%–২০% চার্জ</span>
+          <span class="font-bold text-green-700 text-right">০% (ফ্রি)</span>
+        </div>
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">আয়ের উৎস</span>
+          <span class="text-rose-700/65 line-through text-center">অজানা স্কিম</span>
+          <span class="font-bold text-rose-950 text-right">গ্লোবাল কাজ</span>
+        </div>
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">পেমেন্ট মাধ্যম</span>
+          <span class="text-rose-700/65 line-through text-center">সীমিত / দেরি</span>
+          <span class="font-bold text-rose-950 text-right">bKash · Nagad</span>
+        </div>
+      </div>
+
+      <div id="cmp-panel-payout" class="hidden divide-y divide-rose-100 text-xs sm:text-sm">
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">বিকাশ (bKash)</span>
+          <span class="text-rose-700 font-semibold text-center">০% চার্জ</span>
+          <span class="font-bold text-green-700 text-right">তাৎক্ষণিক রসিদ</span>
+        </div>
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">নগদ (Nagad)</span>
+          <span class="text-rose-700 font-semibold text-center">০% চার্জ</span>
+          <span class="font-bold text-green-700 text-right">দ্রুত ভেরিফিকেশন</span>
+        </div>
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">রকেট (Rocket)</span>
+          <span class="text-rose-700 font-semibold text-center">০% চার্জ</span>
+          <span class="font-bold text-rose-950 text-right">সাপ্তাহিক বোনাস</span>
+        </div>
+        <div class="py-3 grid grid-cols-3 gap-2 items-center">
+          <span class="font-semibold text-rose-900">বাইন্যান্স (USDT)</span>
+          <span class="text-rose-700 font-semibold text-center">০% চার্জ</span>
+          <span class="font-bold text-rose-950 text-right">গ্লোবাল পেআউট</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. USER STORIES & FAQ -->
+  <section class="space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold text-rose-600">বাস্তব অভিজ্ঞতা</p>
+        <h2 class="text-2xl font-extrabold text-rose-950">সদস্যরা কী বলছেন?</h2>
+      </div>
+      <a href="/review" class="text-xs font-bold text-rose-600 hover:underline">সব রিভিউ ও প্রুফ দেখুন →</a>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4 text-xs sm:text-sm">
+      <div class="ew-surface ew-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <div class="text-amber-500 text-xs">★★★★★</div>
+          <p class="text-rose-900/85 leading-relaxed">
+            "আগে বিভিন্ন সাইটে ডিপোজিট করে প্রতারিত হয়েছি। এখানে পড়াশোনার ফাঁকে টাইপিং ও ছোট কাজ করে কোনো ফি ছাড়াই প্রথম ৩৫০ টাকা বিকাশে পেলাম।"
+          </p>
+        </div>
+        <div class="pt-3 border-t border-rose-100 flex items-center gap-2.5 text-xs">
+          <span class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 text-white font-bold flex items-center justify-center shrink-0">র</span>
+          <div>
+            <div class="font-bold text-rose-950">রাফি আহমেদ</div>
+            <div class="text-rose-600">কলেজ শিক্ষার্থী, ঢাকা</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ew-surface ew-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <div class="text-amber-500 text-xs">★★★★★</div>
+          <p class="text-rose-900/85 leading-relaxed">
+            "ঘরের কাজের ফাঁকে নিজের স্মার্টফোন দিয়েই কাজ করি। নগদে পেমেন্ট নেওয়ার সময় এক টাকাও চার্জ কাটেনি — ব্যবহার করা খুবই সহজ।"
+          </p>
+        </div>
+        <div class="pt-3 border-t border-rose-100 flex items-center gap-2.5 text-xs">
+          <span class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 text-white font-bold flex items-center justify-center shrink-0">স</span>
+          <div>
+            <div class="font-bold text-rose-950">সুমাইয়া জান্নাত</div>
+            <div class="text-rose-600">গৃহিণী, চট্টগ্রাম</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ew-surface ew-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <div class="text-amber-500 text-xs">★★★★★</div>
+          <p class="text-rose-900/85 leading-relaxed">
+            "ChatGPT ইমেজ প্রম্পট আর প্রতিদিন ৭ বার কয়েন স্প্রিন্ট গেম খেলে অবসর সময়েই বাড়তি আয় হচ্ছে। বন্ধুদের রেফার করেও বোনাস পেয়েছি।"
+          </p>
+        </div>
+        <div class="pt-3 border-t border-rose-100 flex items-center gap-2.5 text-xs">
+          <span class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 text-white font-bold flex items-center justify-center shrink-0">ত</span>
+          <div>
+            <div class="font-bold text-rose-950">তানভীর হাসান</div>
+            <div class="text-rose-600">ফ্রিল্যান্সার, রাজশাহী</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <p class="text-xs font-bold text-rose-600">জিজ্ঞাসা</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-rose-950">সাধারণ প্রশ্নোত্তর</h2>
+        </div>
+      </div>
+
+      <details class="ew-faq-toggle rounded-2xl p-4 sm:p-5 cursor-pointer" open>
+        <summary class="font-bold text-xs sm:text-sm text-rose-950 flex items-center justify-between gap-3 list-none">
+          <span>১. এখানে কাজ শুরু করতে কি কোনো টাকা দিতে হয়?</span>
+          <span class="ew-faq-icon w-7 h-7 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </span>
+        </summary>
+        <p class="text-xs sm:text-sm text-rose-800/85 mt-3 pt-3 border-t border-rose-100 leading-relaxed">
+          না। EverWork-এ অ্যাকাউন্ট খোলা থেকে টাকা উত্তোলন পর্যন্ত কোনো ডিপোজিট বা প্যাকেজ কেনার প্রয়োজন নেই।
+        </p>
+      </details>
+
+      <details class="ew-faq-toggle rounded-2xl p-4 sm:p-5 cursor-pointer">
+        <summary class="font-bold text-xs sm:text-sm text-rose-950 flex items-center justify-between gap-3 list-none">
+          <span>২. সর্বনিম্ন কত টাকা হলে উইথড্র করা যায়?</span>
+          <span class="ew-faq-icon w-7 h-7 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </span>
+        </summary>
+        <p class="text-xs sm:text-sm text-rose-800/85 mt-3 pt-3 border-t border-rose-100 leading-relaxed">
+          আপনার অ্যাকাউন্টে সর্বনিম্ন ব্যালেন্স পূর্ণ হলেই ০% চার্জে bKash, Nagad, Rocket বা Binance-এ উইথড্র রিকুয়েস্ট দিতে পারবেন।
+        </p>
+      </details>
+
+      <details class="ew-faq-toggle rounded-2xl p-4 sm:p-5 cursor-pointer">
+        <summary class="font-bold text-xs sm:text-sm text-rose-950 flex items-center justify-between gap-3 list-none">
+          <span>৩. একটি মোবাইল থেকে কয়টি অ্যাকাউন্ট খোলা যায়?</span>
+          <span class="ew-faq-icon w-7 h-7 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </span>
+        </summary>
+        <p class="text-xs sm:text-sm text-rose-800/85 mt-3 pt-3 border-t border-rose-100 leading-relaxed">
+          সবার জন্য সমান কাজের সুযোগ রাখতে প্রতিটি ডিভাইসে মাত্র একটি অ্যাকাউন্ট খোলার অনুমতি রয়েছে।
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- 7. FINAL CONVERSION BANNER -->
+  <section class="rounded-3xl bg-gradient-to-r from-rose-600 via-rose-700 to-rose-900 text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+    <div class="space-y-2 text-center md:text-left">
+      <h2 class="text-2xl sm:text-3xl font-extrabold">আজই শুরু করুন EverWork-এ</h2>
+      <p class="text-xs sm:text-sm text-rose-100/90 max-w-xl">
+        ১০০% ফ্রি সাইট — কোনো ডিপোজিট ছাড়াই ফ্রিতে কাজ করে নিজের উপার্জন তুলে নিন।
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+      <a href="<%= (user ? '/i' : '/signup') %>" class="bg-white text-rose-950 hover:bg-rose-50 px-6 sm:px-7 py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-colors">
+        <%= (user ? 'ড্যাশবোর্ডে যান →' : 'ফ্রি অ্যাকাউন্ট খুলুন →') %>
+      </a>
+      <a href="/login" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-colors">
+        লগইন করুন
+      </a>
+    </div>
+  </section>
+
+  <!-- 8. QUIET FOOTER -->
+  <footer class="pt-8 border-t border-rose-200/80 space-y-6 text-xs text-rose-800">
+    <div class="grid sm:grid-cols-4 gap-6">
+      <div class="sm:col-span-2 space-y-2">
+        <div class="font-extrabold text-base text-rose-950">EverWork</div>
+        <p class="leading-relaxed max-w-sm">
+          কোনো ডিপোজিট ছাড়াই সৎ পরিশ্রম ও ডিজিটাল কাজের মাধ্যমে আয়ের বিশ্বস্ত প্ল্যাটফর্ম।
+        </p>
+      </div>
+      <div class="space-y-1.5">
+        <div class="font-bold text-rose-950">প্ল্যাটফর্ম</div>
+        <div><a href="/about" class="hover:text-rose-600">আমাদের সম্পর্কে</a></div>
+        <div><a href="/notice" class="hover:text-rose-600">নোটিশ বোর্ড</a></div>
+        <div><a href="/review" class="hover:text-rose-600">ইউজার রিভিউ</a></div>
+        <div><a href="/app" class="hover:text-rose-600">অ্যাপ ডাউনলোড</a></div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="font-bold text-rose-950">সহায়তা</div>
+        <div><a href="/contact" class="hover:text-rose-600">যোগাযোগ ও প্রমোশন</a></div>
+        <div><a href="<%= support_url %>" target="_blank" rel="noopener" class="hover:text-rose-600">টেলিগ্রাম সাপোর্ট</a></div>
+        <div><a href="<%= channel_url %>" target="_blank" rel="noopener" class="hover:text-rose-600">অফিশিয়াল চ্যানেল</a></div>
+      </div>
+    </div>
+    <div class="pt-4 border-t border-rose-200/60 flex flex-wrap items-center justify-between gap-2">
+      <span class="font-semibold">© 2026 EverWork</span>
+      <span>কাজ করুন · আয় করুন · ০% ফি পেমেন্ট</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+function toggleLandingMenu() {
+  const m = document.getElementById("landing-mobile-menu");
+  const btn = document.getElementById("landing-menu-toggle");
+  if (!m) return;
+  const opening = m.classList.contains("hidden");
+  m.classList.toggle("hidden");
+  if (btn) btn.setAttribute("aria-expanded", opening ? "true" : "false");
+}
+
+function switchLandingCompare(tab) {
+  const safety = document.getElementById("cmp-panel-safety");
+  const payout = document.getElementById("cmp-panel-payout");
+  const btnSafety = document.getElementById("cmp-tab-safety");
+  const btnPayout = document.getElementById("cmp-tab-payout");
+  if (!safety || !payout || !btnSafety || !btnPayout) return;
+  const isSafety = tab === "safety";
+  safety.classList.toggle("hidden", !isSafety);
+  payout.classList.toggle("hidden", isSafety);
+  btnSafety.classList.toggle("is-active", isSafety);
+  btnSafety.classList.toggle("text-rose-800", !isSafety);
+  btnPayout.classList.toggle("is-active", !isSafety);
+  btnPayout.classList.toggle("text-rose-800", isSafety);
+}
+
+function updateIncomeCalc() {
+  const tasks = parseInt(document.getElementById("calc-tasks").value || "15", 10);
+  const refs = parseInt(document.getElementById("calc-refs").value || "10", 10);
+  document.getElementById("calc-tasks-label").innerText = `${tasks}টি কাজ`;
+  document.getElementById("calc-refs-label").innerText = `${refs} জন`;
+  const monthly = Math.round(tasks * 7 * 30 + refs * 8 + 450);
+  document.getElementById("calc-monthly").innerText = `৳${monthly.toLocaleString("en-US")}+`;
+}
+updateIncomeCalc();
+</script>
+<%- include("partials/base_public_bottom") %>

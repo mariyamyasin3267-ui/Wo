@@ -1,0 +1,119 @@
+<%- include('splash') %>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : 'EverWork - মেধা ও সময়ের সঠিক মূল্য' %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#fff1f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="EverWork" />
+  <link rel="icon" type="image/svg+xml" href="/pwa-icon.svg" />
+  <link rel="apple-touch-icon" href="/pwa-icon/192.png" />
+  <link rel="icon" type="image/png" href="/pwa-icon/192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: 'Outfit', 'Hind Siliguri', sans-serif;
+      background-color: #fff7f7;
+      background-image:
+        radial-gradient(at 10% 0%, rgba(254, 205, 211, 0.48) 0px, transparent 50%),
+        radial-gradient(at 92% 12%, rgba(254, 226, 226, 0.52) 0px, transparent 45%);
+      color: #3b0718;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .ew-surface, .glass-card {
+      background: linear-gradient(145deg, #ffffff 0%, #fff9fa 58%, #fff0f3 100%);
+      border: 1px solid rgba(225, 29, 72, 0.14);
+      box-shadow: 0 10px 30px -14px rgba(136, 19, 55, 0.11);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .ew-card-hover:hover {
+      transform: translateY(-3px);
+      border-color: rgba(225, 29, 72, 0.32);
+      box-shadow: 0 16px 34px -14px rgba(190, 18, 60, 0.18);
+    }
+    .ew-btn-primary, .btn-primary-green {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+      box-shadow: 0 8px 22px -6px rgba(190, 18, 60, 0.45);
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, box-shadow 0.2s ease;
+    }
+    .ew-btn-primary:hover, .btn-primary-green:hover {
+      opacity: 0.96;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -6px rgba(190, 18, 60, 0.52);
+    }
+    .ew-btn-primary:active, .btn-primary-green:active { transform: scale(0.98); }
+
+    @keyframes ewFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ewFloatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes ewPulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.24); opacity: 0; }
+      100% { transform: scale(1.24); opacity: 0; }
+    }
+    .ew-animate-in {
+      animation: ewFadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .ew-float { animation: ewFloatGentle 4.6s ease-in-out infinite; }
+    .ew-support-ring::before, .ew-tg-ring::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid rgba(14, 165, 233, 0.55);
+      animation: ewPulseRing 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    .ew-tg-ring::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid rgba(37, 99, 235, 0.35);
+      animation: ewPulseRing 2.1s cubic-bezier(0.16, 1, 0.3, 1) 0.9s infinite;
+      pointer-events: none;
+    }
+    .ew-tg-float { animation: ewFloatGentle 3.2s ease-in-out infinite; }
+    .ew-reveal-ready {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ew-reveal-ready.ew-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ew-animate-in, .ew-float, .ew-tg-float, .ew-support-ring::before, .ew-tg-ring::before, .ew-tg-ring::after { animation: none !important; }
+      .ew-reveal-ready { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Top-Left Animated Flash Messages -->
+  <div class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none">
+    <% for (const flash of (flashes || [])) { %>
+    <div class="iw-flash-toast pointer-events-auto opacity-0 -translate-x-8 transition-all duration-300 ease-out rounded-xl px-4 py-3 shadow-lg border flex items-center gap-3 text-sm font-medium
+      <% if (flash.category == 'error') { %>bg-red-50 border-red-300 text-red-900
+      <% } else if (flash.category == 'info') { %>bg-rose-50 border-rose-200 text-rose-900
+      <% } else { %>bg-white border-rose-300 text-rose-950<% } %>">
+      <i class="fa-solid <% if (flash.category == 'error') { %>fa-circle-exclamation text-red-600<% } else if (flash.category == 'info') { %>fa-circle-info text-rose-600<% } else { %>fa-circle-check text-green-600<% } %> shrink-0"></i>
+      <span><%= flash.message %></span>
+    </div>
+    <% } %>
+  </div>

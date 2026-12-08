@@ -1,0 +1,94 @@
+<%- include("partials/base_app_top", { pageTitle: "Earn History - EverWork" }) %>
+<div class="max-w-2xl mx-auto space-y-4">
+  <!-- Minimal Header + Quick Link to /history/v2 (No Insights) -->
+  <div class="soft-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-white via-rose-50/40 to-white">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-rose-600 text-yellow-300 flex items-center justify-center text-base shrink-0 shadow-xs">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-rose-950 leading-tight">Earn History</h1>
+        <p class="text-[11px] text-rose-600 font-medium">কাজ, গেম ও বোনাসের তালিকা</p>
+      </div>
+    </div>
+
+    <a href="/history/v2" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-full text-xs font-extrabold shadow-xs shrink-0 transition">
+      <i class="fa-solid fa-wallet mr-1"></i> Withdraw History
+    </a>
+  </div>
+
+  <!-- Minimal Responsive Filter Pills -->
+  <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-extrabold no-scrollbar">
+    <a href="/history?status=all"
+       class="px-4 py-2 rounded-full shrink-0 transition <% if (status_filter == 'all') { %>bg-rose-600 text-white shadow-sm<% } else { %>bg-white border border-rose-200 text-rose-900 hover:bg-rose-50<% } %>">
+      All
+    </a>
+    <a href="/history?status=approved"
+       class="px-4 py-2 rounded-full shrink-0 transition <% if (status_filter == 'approved') { %>bg-rose-600 text-white shadow-sm<% } else { %>bg-white border border-rose-200 text-rose-900 hover:bg-rose-50<% } %>">
+      Approved
+    </a>
+    <a href="/history?status=pending"
+       class="px-4 py-2 rounded-full shrink-0 transition <% if (status_filter == 'pending') { %>bg-rose-600 text-white shadow-sm<% } else { %>bg-white border border-rose-200 text-rose-900 hover:bg-rose-50<% } %>">
+      Pending
+    </a>
+    <a href="/history?status=rejected"
+       class="px-4 py-2 rounded-full shrink-0 transition <% if (status_filter == 'rejected') { %>bg-rose-600 text-white shadow-sm<% } else { %>bg-white border border-rose-200 text-rose-900 hover:bg-rose-50<% } %>">
+      Rejected
+    </a>
+  </div>
+
+  <!-- Minimal Design-full History Cards -->
+  <div class="space-y-2.5">
+    <% if (items) { %>
+      <% const __list_1 = (items) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const item of __list_1) { __loopIdx_1++; %>
+      <div class="soft-card rounded-3xl p-4 flex items-center justify-between gap-3 hover:border-rose-300 transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl <%= item.icon_cls %> flex items-center justify-center text-base shrink-0">
+            <i class="<%= item.icon_cls.split(' ').slice(0, 2).join(' ') %>"></i>
+          </div>
+
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm text-rose-950 truncate"><%= item.title %></div>
+            <div class="text-xs text-rose-600/90 truncate"><%= item.subtitle %></div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">
+              <i class="fa-regular fa-clock mr-1"></i><%= item.date %>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0 space-y-1">
+          <div class="font-extrabold text-sm <% if (item.norm_status == 'rejected') { %>text-red-500 line-through<% } else if (item.norm_status == 'pending') { %>text-amber-700<% } else { %>text-rose-600<% } %>">
+            +৳<%= Number((item.amount) || 0).toFixed(2) %>
+          </div>
+          <div>
+            <% if (item.norm_status == 'approved') { %>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">
+              <%= item.status_label %>
+            </span>
+            <% } else if (item.norm_status == 'pending') { %>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
+              <%= item.status_label %>
+            </span>
+            <% } else { %>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700">
+              <%= item.status_label %>
+            </span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <% } } %>
+    <% } else { %>
+    <div class="soft-card rounded-3xl p-10 text-center space-y-2.5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-folder-open"></i>
+      </div>
+      <p class="text-sm font-extrabold text-rose-950">এই ক্যাটাগরিতে কোনো হিস্টোরি নেই</p>
+      <a href="/work" class="inline-block bg-rose-600 text-white px-5 py-2.5 rounded-full text-xs font-extrabold shadow-xs">
+        কাজ শুরু করুন →
+      </a>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include("partials/base_app_bottom") %>

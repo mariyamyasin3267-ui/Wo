@@ -1,0 +1,264 @@
+<%- include("partials/base_app_top", { pageTitle: "Admin Command Center - EverWork" }) %>
+<% const st = (stats ?? ({})); %>
+<style>
+  .adm-glass {
+    background: linear-gradient(145deg, #ffffff 0%, #fff8fa 58%, #ffeff2 100%);
+    backdrop-filter: blur(14px);
+    border: 1px solid #ffe4e6;
+    box-shadow: 0 12px 32px -10px rgba(136, 19, 55, 0.11);
+  }
+  .adm-tile {
+    background: linear-gradient(145deg, #ffffff 0%, #fff9fa 62%, #ffeff2 100%);
+    border: 1px solid #ffe4e6;
+    box-shadow: 0 8px 20px -10px rgba(136, 19, 55, 0.09);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .adm-tile:hover {
+    transform: translateY(-2px);
+    border-color: #fda4af;
+    box-shadow: 0 14px 26px -10px rgba(190, 18, 60, 0.16);
+  }
+</style>
+
+<div class="space-y-5">
+  <!-- 1. LIGHT-MINT ADMIN HERO CARD WITH SVG GRAPHIC -->
+  <section class="adm-glass rounded-[2rem] p-5 sm:p-6 bg-gradient-to-br from-white via-rose-50/70 to-red-50/70 relative overflow-hidden">
+    <div class="grid grid-cols-12 gap-4 items-center">
+      <div class="col-span-8 space-y-2.5">
+        <span class="inline-flex items-center gap-1.5 bg-rose-600 text-yellow-300 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
+          <i class="fa-solid fa-shield-halved"></i> Admin Command Center
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight">EverWork অ্যাডমিন</h1>
+        <p class="text-xs text-rose-800">এক জায়গা থেকেই সম্পূর্ণ সাইট, টাস্ক, পেমেন্ট ও ইউজার নিয়ন্ত্রণ করুন</p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="/admin/settings" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-full text-xs font-extrabold shadow">
+            <i class="fa-solid fa-sliders mr-1"></i> সাপোর্ট ও চ্যানেল সেটিংস
+          </a>
+          <a href="/admin/status" class="bg-white border border-rose-200 hover:bg-rose-50 text-rose-950 px-4 py-2 rounded-full text-xs font-extrabold">
+            <i class="fa-solid fa-chart-column mr-1"></i> ফুল স্ট্যাটাস
+          </a>
+          <a href="/i" class="bg-white border border-rose-200 hover:bg-rose-50 text-rose-950 px-4 py-2 rounded-full text-xs font-extrabold">
+            ইউজার ড্যাশবোর্ড →
+          </a>
+        </div>
+      </div>
+
+      <!-- Flat Vector Admin Shield SVG -->
+      <div class="col-span-4 flex justify-end">
+        <svg viewBox="0 0 140 140" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="70" cy="70" r="62" fill="#ffe4e6" />
+          <path d="M70 24l36 14v28c0 24-15 41-36 50-21-9-36-26-36-50V38l36-14z" fill="#881337" />
+          <path d="M70 32l28 11v22c0 19-12 33-28 41-16-8-28-22-28-41V43l28-11z" fill="#f43f5e" />
+          <path d="M56 70l10 10 18-20" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LIVE METRICS STRIP -->
+  <section class="adm-glass rounded-3xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+    <div class="bg-rose-50/70 rounded-2xl p-3">
+      <div class="text-xl font-extrabold text-rose-950"><%= (st && st['users_count'] !== undefined ? st['users_count'] : 0) %></div>
+      <div class="text-[11px] font-bold text-rose-600"><i class="fa-solid fa-users mr-1"></i>মোট ইউজার</div>
+    </div>
+    <div class="bg-amber-50 rounded-2xl p-3">
+      <div class="text-xl font-extrabold text-amber-700"><%= (st && st['pending_subs'] !== undefined ? st['pending_subs'] : 0) %></div>
+      <div class="text-[11px] font-bold text-amber-800"><i class="fa-solid fa-clock mr-1"></i>Pending টাস্ক</div>
+    </div>
+    <div class="bg-rose-50 rounded-2xl p-3">
+      <div class="text-xl font-extrabold text-rose-700"><%= (st && st['pending_payouts'] !== undefined ? st['pending_payouts'] : 0) %></div>
+      <div class="text-[11px] font-bold text-rose-800"><i class="fa-solid fa-wallet mr-1"></i>Pending উইথড্র</div>
+    </div>
+    <div class="bg-red-50 rounded-2xl p-3">
+      <div class="text-xl font-extrabold text-rose-700"><%= (st && st['active_imgbb'] !== undefined ? st['active_imgbb'] : 0) %></div>
+      <div class="text-[11px] font-bold text-rose-600"><i class="fa-solid fa-images mr-1"></i>Active ImgBB</div>
+    </div>
+  </section>
+
+  <!-- 3. ALL ADMIN MODULES GRID -->
+  <section class="space-y-2.5">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="font-extrabold text-sm text-rose-950 flex items-center gap-1.5">
+        <span class="w-2 h-5 rounded-full bg-rose-600 inline-block"></span>
+        <span>অ্যাডমিন কন্ট্রোল মডিউল</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+      <a href="/admin/settings" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-gear"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Site Settings</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">সাপোর্ট ও চ্যানেল লিংক</div>
+        </div>
+      </a>
+
+      <a href="/admin/withdrew" class="adm-tile rounded-2xl p-4 flex items-center gap-3 relative">
+        <% if ((st && st['pending_payouts'] !== undefined ? st['pending_payouts'] : 0) > 0) { %>
+        <span class="absolute top-2.5 right-2.5 bg-rose-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full"><%= (st && st['pending_payouts'] !== undefined ? st['pending_payouts'] : 0) %></span>
+        <% } %>
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Withdrawals</div>
+          <div class="text-[10px] text-rose-700 font-semibold truncate">Paid ও Reject ম্যানেজ</div>
+        </div>
+      </a>
+
+      <a href="/admin/submiton" class="adm-tile rounded-2xl p-4 flex items-center gap-3 relative">
+        <% if ((st && st['pending_subs'] !== undefined ? st['pending_subs'] : 0) > 0) { %>
+        <span class="absolute top-2.5 right-2.5 bg-amber-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full"><%= (st && st['pending_subs'] !== undefined ? st['pending_subs'] : 0) %></span>
+        <% } %>
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-list-check"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Bulk Review</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">৫০+ অ্যাপ্রুভ / রিজেক্ট</div>
+        </div>
+      </a>
+
+      <a href="/admin/task" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-600 text-yellow-300 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Task Control</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">Add, Edit & Delete</div>
+        </div>
+      </a>
+
+      <a href="/admin/c" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">ChatGPT Admin</div>
+          <div class="text-[10px] text-purple-700 font-semibold truncate">প্রম্পট ও ইমেজ রিভিউ</div>
+        </div>
+      </a>
+
+      <a href="/admin/t" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-keyboard"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Typing Admin</div>
+          <div class="text-[10px] text-sky-700 font-semibold truncate">ইমেজ টাইপিং টাস্ক</div>
+        </div>
+      </a>
+
+      <a href="/admin/user" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-users-gear"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">User Manager</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">ব্যালেন্স, আয় ও ডিলিট</div>
+        </div>
+      </a>
+
+      <a href="/admin/n" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Notice Admin</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">১+ ছবি ও নোটিশ</div>
+        </div>
+      </a>
+
+      <a href="/admin/r" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Review Admin</div>
+          <div class="text-[10px] text-amber-700 font-semibold truncate">ফেক রিভিউ ও প্রুফ</div>
+        </div>
+      </a>
+
+      <a href="/admin/imgbb" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-rose-600 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-images"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">ImgBB Keys</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">লোড ব্যালেন্সার API</div>
+        </div>
+      </a>
+
+      <a href="/admin/status" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-chart-column"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Site Status</div>
+          <div class="text-[10px] text-indigo-700 font-semibold truncate">আজ/গতকালের রিপোর্ট</div>
+        </div>
+      </a>
+
+      <a href="/admin/reset" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Password Reset</div>
+          <div class="text-[10px] text-red-600 font-semibold truncate">ইমেইল দিয়ে পাস রিসেট</div>
+        </div>
+      </a>
+
+      <a href="/admin/pay" class="adm-tile rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-600 text-yellow-300 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Pay Poster (6H)</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">স্ক্রিনশট পোস্টার</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. GLOBAL DASHBOARD POPUP NOTICE EDITOR -->
+  <section class="adm-glass rounded-3xl p-5 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+        <i class="fa-solid fa-window-restore text-rose-600"></i> Dashboard Global Popup Notice
+      </h2>
+      <span class="text-[10px] font-bold bg-rose-100 text-rose-900 px-2.5 py-0.5 rounded-full">৫০% চান্স পপআপ</span>
+    </div>
+    <form action="/admin/global-notice" method="POST" class="space-y-2.5 text-sm">
+      <textarea name="global_notice" rows="2" required placeholder="ড্যাশবোর্ডে ঢুকলে পপআপে যে গ্লোবাল নোটিশ দেখাবে তা লিখুন..."
+                class="w-full px-3.5 py-2.5 rounded-2xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"><%= (global_notice ?? ('')) %></textarea>
+      <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-full font-extrabold text-xs shadow">
+        <i class="fa-solid fa-floppy-disk mr-1"></i> Global Notice সেভ করুন
+      </button>
+    </form>
+  </section>
+
+  <!-- 5. CONTACT US MESSAGES INBOX -->
+  <section class="adm-glass rounded-3xl p-5 space-y-3">
+    <h2 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+      <i class="fa-solid fa-envelope-open-text text-sky-700"></i> যোগাযোগ ও প্রমোশনাল মেসেজ (/contact)
+    </h2>
+    <div class="space-y-2.5 text-xs">
+      <% const __list_1 = ((contacts ?? ([]))) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const c of __list_1) { __loopIdx_1++; %>
+      <div class="bg-white border border-rose-100 p-3.5 rounded-2xl space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-extrabold text-rose-950"><%= c.name %> (<%= c.contact_info %>)</span>
+          <span class="bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full text-[10px] font-bold"><%= c.topic %></span>
+        </div>
+        <p class="text-rose-900 leading-relaxed"><%= c.message %></p>
+        <div class="text-[10px] text-slate-400"><%= (c.created_at || '').slice(0, 16).replace('T', ' ') %></div>
+      </div>
+      <% } } else { %>
+      <p class="text-rose-600 text-center py-3">এখনো কোনো যোগাযোগ মেসেজ আসেনি।</p>
+      <% } %>
+    </div>
+  </section>
+</div>
+<%- include("partials/base_app_bottom") %>

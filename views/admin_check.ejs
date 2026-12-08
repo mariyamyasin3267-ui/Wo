@@ -1,0 +1,254 @@
+<%- include("partials/base_app_top", { pageTitle: "User Check & PDF Report - Admin" }) %>
+<style>
+  @media print {
+    header, nav, aside, .no-print, a[href*="help_EverWork"], #iw-drawer, #iw-drawer-backdrop {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    main {
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .soft-card, .print-card {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1 !important;
+      break-inside: avoid;
+    }
+    .print-only {
+      display: block !important;
+    }
+  }
+</style>
+
+<div class="space-y-5">
+  <!-- Header & Search Bar (Hidden in PDF Print) -->
+  <div class="no-print space-y-4">
+    <div class="soft-card rounded-[2rem] p-5 sm:p-6 bg-gradient-to-br from-white via-rose-50/50 to-sky-50/50 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-yellow-300 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-rose-950">User Audit & Check</h1>
+          <p class="text-xs text-rose-600">ইমেইল দিয়ে ইউজারের ব্যালেন্স, হিস্টোরি, উইথড্র ও রেফার চেক ও PDF এক্সপোর্ট</p>
+        </div>
+      </div>
+      <a href="/admin" class="bg-white border border-rose-200 px-4 py-2 rounded-full text-xs font-bold text-rose-900">← অ্যাডমিন</a>
+    </div>
+
+    <div class="soft-card rounded-3xl p-4 sm:p-5">
+      <form action="/admin/ck" method="GET" class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-rose-500 text-xs"></i>
+          <input type="email" name="email" value="<%= search_email %>" required placeholder="ইউজারের সম্পূর্ণ ইমেইল লিখুন (যেমন: user@gmail.com)"
+                 class="w-full pl-10 pr-4 py-3 rounded-2xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-2xl text-xs font-extrabold shadow shrink-0">
+          <i class="fa-solid fa-magnifying-glass mr-1"></i> চেক করুন
+        </button>
+        <% if (target_user) { %>
+        <button type="button" onclick="exportUserPdf('<%= target_user.name %>')"
+                class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-3 rounded-2xl text-xs font-extrabold shadow shrink-0 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-file-pdf"></i> Export PDF
+        </button>
+        <% } %>
+      </form>
+    </div>
+  </div>
+
+  <% if (search_email && !target_user) { %>
+  <div class="soft-card rounded-3xl p-8 text-center space-y-2">
+    <div class="text-3xl text-red-500"><i class="fa-solid fa-user-xmark"></i></div>
+    <p class="text-sm font-extrabold text-rose-950">"<%= search_email %>" ইমেইলে কোনো ইউজার পাওয়া যায়নি!</p>
+  </div>
+  <% } %>
+
+  <% if (target_user) { %>
+  <!-- PRINTABLE USER AUDIT REPORT CONTAINER -->
+  <div id="user-audit-report" class="space-y-5">
+    <!-- Official PDF Report Top Banner (Visible in PDF & Screen) -->
+    <div class="hidden print-only border-b-2 border-rose-900 pb-3 mb-4 flex items-center justify-between">
+      <div>
+        <div class="text-xl font-extrabold text-rose-950">EverWork — User Audit Report</div>
+        <div class="text-xs text-slate-600">Generated on: <%= report_time %> (BDT)</div>
+      </div>
+      <div class="text-xs font-mono font-bold">User ID: #<%= target_user.id %></div>
+    </div>
+
+    <!-- 1. USER PROFILE & BALANCE OVERVIEW -->
+    <div class="soft-card print-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl overflow-hidden bg-rose-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0">
+            <% if (target_user.avatar_url) { %>
+            <img src="<%= target_user.avatar_url %>" class="w-full h-full object-cover" />
+            <% } else { %>
+            <%= String(target_user.name || "U")[0].toUpperCase() %>
+            <% } %>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-extrabold text-rose-950"><%= target_user.name %></h2>
+              <span class="bg-rose-100 text-rose-900 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">#<%= target_user.id %> • <%= level.name %></span>
+            </div>
+            <div class="text-xs font-semibold text-rose-600"><%= target_user.email %></div>
+            <div class="text-[11px] text-slate-500 mt-0.5">
+              Ref Code: <b><%= target_user.referral_code %></b> • Referred By: <b><%= target_user.referred_by || 'Direct' %></b> • Join: <%= (target_user.created_at || '').slice(0, 10) %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+          <div class="text-[10px] font-bold text-rose-600">বর্তমান ব্যালেন্স</div>
+          <div class="text-lg font-extrabold text-rose-950 mt-0.5">৳<%= Number((target_user.balance) || 0).toFixed(2) %></div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <div class="text-[10px] font-bold text-amber-800">মোট আয় (Total)</div>
+          <div class="text-lg font-extrabold text-amber-900 mt-0.5">৳<%= Number((target_user.total_earned) || 0).toFixed(2) %></div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+          <div class="text-[10px] font-bold text-sky-800">মোট রেফার (অ্যাক্টিভ)</div>
+          <div class="text-lg font-extrabold text-sky-950 mt-0.5"><%= referrals.length %> (<%= active_ref_count %>)</div>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3">
+          <div class="text-[10px] font-bold text-purple-800">উইথড্র সংখ্যা</div>
+          <div class="text-lg font-extrabold text-purple-950 mt-0.5"><%= payouts.length %> টি</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] font-mono text-slate-700 flex flex-wrap gap-x-6 gap-y-1">
+        <span><b>Device ID:</b> <%= target_user.device_id %></span>
+        <span><b>Signup IP:</b> <%= target_user.signup_ip || 'N/A' %></span>
+      </div>
+    </div>
+
+    <!-- 2. WITHDRAW DATA -->
+    <div class="soft-card print-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+        <i class="fa-solid fa-wallet text-rose-600"></i> Withdraw Data (<%= payouts.length %>)
+      </h3>
+
+      <% if (payouts) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-rose-200 text-rose-800">
+              <th class="py-2 pr-3">ID</th>
+              <th class="py-2 pr-3">Method</th>
+              <th class="py-2 pr-3">Account</th>
+              <th class="py-2 pr-3">Amount</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2">Date</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rose-100">
+            <% const __list_1 = (payouts) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const p of __list_1) { __loopIdx_1++; %>
+            <tr>
+              <td class="py-2 pr-3 font-mono font-bold">#<%= p.id %></td>
+              <td class="py-2 pr-3 font-bold"><%= p.method %></td>
+              <td class="py-2 pr-3 font-mono"><%= p.account_number %></td>
+              <td class="py-2 pr-3 font-extrabold">৳<%= Number((p.amount) || 0).toFixed(2) %></td>
+              <td class="py-2 pr-3 font-extrabold <% if (p.status == 'paid') { %>text-rose-600<% } else if (p.status == 'rejected') { %>text-red-600<% } else { %>text-amber-600<% } %>"><%= p.status.toUpperCase() %></td>
+              <td class="py-2 text-slate-500"><%= (p.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+            </tr>
+            <% } } %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <p class="text-xs text-rose-600">কোনো উইথড্র রেকর্ড নেই।</p>
+      <% } %>
+    </div>
+
+    <!-- 3. REFER DATA -->
+    <div class="soft-card print-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+        <i class="fa-solid fa-users text-rose-600"></i> Refer Data (<%= referrals.length %> জন)
+      </h3>
+
+      <% if (referrals) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-rose-200 text-rose-800">
+              <th class="py-2 pr-3">ID</th>
+              <th class="py-2 pr-3">Name</th>
+              <th class="py-2 pr-3">Email</th>
+              <th class="py-2 pr-3">Total Earned</th>
+              <th class="py-2">Join Date</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rose-100">
+            <% const __list_2 = (referrals) || []; if (__list_2.length > 0) { let __loopIdx_2 = 0; for (const r of __list_2) { __loopIdx_2++; %>
+            <tr>
+              <td class="py-2 pr-3 font-mono">#<%= r.id %></td>
+              <td class="py-2 pr-3 font-bold"><%= r.name %></td>
+              <td class="py-2 pr-3"><%= r.email %></td>
+              <td class="py-2 pr-3 font-extrabold text-rose-600">৳<%= Number((r.total_earned) || 0).toFixed(2) %></td>
+              <td class="py-2 text-slate-500"><%= (r.created_at || '').slice(0, 10) %></td>
+            </tr>
+            <% } } %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <p class="text-xs text-rose-600">কোনো রেফারেল রেকর্ড নেই।</p>
+      <% } %>
+    </div>
+
+    <!-- 4. FULL EARNING HISTORY -->
+    <div class="soft-card print-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-rose-600"></i> Full Earning & Work History (<%= history_items.length %> টি)
+      </h3>
+
+      <% if (history_items) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-rose-200 text-rose-800">
+              <th class="py-2 pr-3">Type</th>
+              <th class="py-2 pr-3">Details / Task</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 pr-3">Amount</th>
+              <th class="py-2">Date</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rose-100">
+            <% const __list_3 = (history_items) || []; if (__list_3.length > 0) { let __loopIdx_3 = 0; for (const h of __list_3) { __loopIdx_3++; %>
+            <tr>
+              <td class="py-2 pr-3 font-bold"><%= h.type %></td>
+              <td class="py-2 pr-3"><%= h.title %></td>
+              <td class="py-2 pr-3 font-bold <% if (['APPROVED', 'COMPLETED'].includes(h.status)) { %>text-rose-600<% } else if (h.status == 'REJECTED') { %>text-red-600<% } else { %>text-amber-600<% } %>"><%= h.status %></td>
+              <td class="py-2 pr-3 font-extrabold">+৳<%= Number((h.amount) || 0).toFixed(2) %></td>
+              <td class="py-2 text-slate-500"><%= (h.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+            </tr>
+            <% } } %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <p class="text-xs text-rose-600">কোনো কাজের হিস্টোরি নেই।</p>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<script>
+function exportUserPdf(userName) {
+  const prevTitle = document.title;
+  document.title = `EverWork_Audit_${userName.replace(/\s+/g, "_")}`;
+  window.print();
+  setTimeout(() => { document.title = prevTitle; }, 1000);
+}
+</script>
+<%- include("partials/base_app_bottom") %>

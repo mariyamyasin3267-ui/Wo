@@ -1,0 +1,147 @@
+<%- include(user ? "partials/base_app_top" : "partials/base_public_top", { pageTitle: "EverWork App ডাউনলোড ও ইনস্টল" }) %>
+<style>
+  @keyframes phoneFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .phone-float { animation: phoneFloat 4s ease-in-out infinite; }
+</style>
+
+<div class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 pb-14 space-y-8">
+  <% if (!user) { %>
+  <header class="ew-surface rounded-2xl px-5 py-3 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-xs">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
+      </span>
+      <span class="font-extrabold text-lg text-rose-950">EverWork</span>
+    </a>
+    <div class="flex items-center gap-3">
+      <a href="/login" class="text-xs font-bold text-rose-900 hover:text-rose-600">লগইন</a>
+      <a href="/signup" class="ew-btn-primary text-white px-4 py-2 rounded-xl text-xs font-bold">জয়েন করুন</a>
+    </div>
+  </header>
+  <% } %>
+
+  <!-- HERO -->
+  <section class="soft-card rounded-3xl p-6 sm:p-9 bg-gradient-to-br from-white via-rose-50/60 to-red-50/50">
+    <div class="grid md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-7 space-y-5 text-center md:text-left">
+        <div class="inline-flex items-center gap-3 bg-white border border-rose-200 p-2 pr-4 rounded-2xl">
+          <img src="/pwa-icon/192.png" alt="EverWork App Icon" class="w-12 h-12 rounded-xl shadow-xs" />
+          <div class="text-left">
+            <div class="font-extrabold text-base text-rose-950">EverWork App</div>
+            <div class="text-[11px] font-semibold text-rose-600">অফিসিয়াল ওয়েব অ্যাপ · সাইজ ২ এমবির কম</div>
+          </div>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
+          হোম-স্ক্রিন থেকেই <span class="text-rose-600">১-ট্যাপে</span> প্রতিদিনের কাজ
+        </h1>
+
+        <p class="text-xs sm:text-sm text-rose-900/80 leading-relaxed">
+          প্রতিবার ব্রাউজারে লিংক না খুঁজে সরাসরি মোবাইল অ্যাপের মতো অভিজ্ঞতায় কাজ করুন। কম ডাটায় দ্রুত লোড ও অটো আপডেট সুবিধা।
+        </p>
+
+        <div class="space-y-2.5 pt-1">
+          <button id="app-page-install-btn" onclick="triggerAppInstall()"
+                  class="w-full sm:w-auto bg-gradient-to-r from-rose-600 to-rose-800 hover:opacity-95 text-white px-7 py-3.5 rounded-xl font-bold text-sm shadow-lg inline-flex items-center justify-center gap-2.5 transition active:scale-95">
+            <i id="app-install-icon" class="fa-solid fa-download"></i>
+            <span id="app-install-text">ফ্রি অ্যাপ ইনস্টল করুন</span>
+          </button>
+
+          <div id="app-install-status" class="hidden rounded-xl px-4 py-3 text-xs font-bold bg-rose-50 border border-rose-200 text-rose-950"></div>
+        </div>
+      </div>
+
+      <div class="md:col-span-5 flex justify-center">
+        <div class="phone-float w-56 rounded-[2.2rem] bg-rose-900 p-3 shadow-2xl border-4 border-rose-950">
+          <div class="bg-gradient-to-b from-rose-50 to-white rounded-[1.6rem] p-5 text-center space-y-4">
+            <div class="w-12 h-1.5 bg-rose-200 rounded-full mx-auto"></div>
+            <img src="/pwa-icon/192.png" alt="EverWork" class="w-16 h-16 mx-auto rounded-2xl shadow-md" />
+            <div>
+              <div class="font-extrabold text-sm text-rose-950">EverWork</div>
+              <div class="text-[11px] text-rose-600 font-semibold">কাজ করুন · আয় করুন</div>
+            </div>
+            <div class="bg-rose-600 text-white py-2 rounded-xl text-[11px] font-bold">
+              ইনস্টলের জন্য প্রস্তুত ✓
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANUAL INSTALL GUIDE -->
+  <section id="manual-install-guide" class="soft-card rounded-3xl p-6 sm:p-8 space-y-5">
+    <div>
+      <h2 class="text-xl font-extrabold text-rose-950">ম্যানুয়াল ইনস্টল নির্দেশিকা</h2>
+      <p class="text-xs text-rose-600">বাটনে প্রম্পট না এলে আপনার ব্রাউজার অনুযায়ী নিচের ৩টি ধাপ অনুসরণ করুন</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 text-xs">
+      <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-5 space-y-2.5">
+        <div class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+          <i class="fa-brands fa-android text-rose-600 text-lg"></i> Android (Chrome)
+        </div>
+        <ol class="space-y-1.5 text-rose-900 list-decimal list-inside">
+          <li>ওপরের ডানদিকে থাকা তিন ডট (⋮) মেনুতে ট্যাপ করুন।</li>
+          <li><b>Install app</b> অথবা <b>Add to Home screen</b> বেছে নিন।</li>
+          <li>নিশ্চিত করলে হোম-স্ক্রিনে EverWork আইকন যুক্ত হবে।</li>
+        </ol>
+      </div>
+
+      <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-5 space-y-2.5">
+        <div class="font-extrabold text-sm text-sky-950 flex items-center gap-2">
+          <i class="fa-brands fa-apple text-slate-800 text-lg"></i> iPhone / iPad (Safari)
+        </div>
+        <ol class="space-y-1.5 text-sky-950 list-decimal list-inside">
+          <li>নিচের Share (<i class="fa-solid fa-arrow-up-from-bracket"></i>) আইকনে ট্যাপ করুন।</li>
+          <li>স্ক্রল করে <b>Add to Home Screen</b> সিলেক্ট করুন।</li>
+          <li>ওপরে <b>Add</b> বাটনে চাপলেই ইনস্টল সম্পন্ন হবে।</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const statusEl = document.getElementById("app-install-status");
+  const btnText = document.getElementById("app-install-text");
+  const btnIcon = document.getElementById("app-install-icon");
+
+  if (isStandalone) {
+    if (btnText) btnText.innerText = "অ্যাপ ইতিমধ্যেই ইনস্টল করা আছে ✓";
+    if (btnIcon) btnIcon.className = "fa-solid fa-circle-check";
+    if (statusEl) {
+      statusEl.classList.remove("hidden");
+      statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-rose-600 mr-1"></i> আপনি এখন EverWork-এর ইনস্টল করা অ্যাপ থেকেই এটি ব্যবহার করছেন!';
+    }
+  }
+});
+
+async function triggerAppInstall() {
+  const statusEl = document.getElementById("app-install-status");
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+    statusEl.classList.remove("hidden");
+    statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-rose-600 mr-1"></i> অ্যাপটি ইতিমধ্যেই আপনার ডিভাইসে ইনস্টল করা আছে!';
+    return;
+  }
+  if (typeof deferredPrompt !== "undefined" && deferredPrompt) {
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (choice && choice.outcome === "accepted") {
+      statusEl.classList.remove("hidden");
+      statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-rose-600 mr-1"></i> EverWork অ্যাপটি আপনার হোম-স্ক্রিনে ইনস্টল হচ্ছে...';
+    }
+  } else {
+    statusEl.classList.remove("hidden");
+    statusEl.innerHTML = '<i class="fa-solid fa-circle-info text-rose-600 mr-1"></i> নিচের নির্দেশনা অনুযায়ী ব্রাউজার মেনু (⋮) থেকে <b>"Install app"</b> সিলেক্ট করুন।';
+    document.getElementById("manual-install-guide").scrollIntoView({ behavior: "smooth" });
+  }
+}
+</script>
+<%- include(user ? "partials/base_app_bottom" : "partials/base_public_bottom") %>
