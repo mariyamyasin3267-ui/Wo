@@ -234,6 +234,65 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 18. IG FARM SUBMISSIONS
+CREATE TABLE IF NOT EXISTS public.ig_submissions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  uid TEXT NOT NULL,
+  password TEXT NOT NULL,
+  two_fa_key TEXT DEFAULT '',
+  email TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending',
+  reward DOUBLE PRECISION NOT NULL DEFAULT 25,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ig_subs_user ON public.ig_submissions (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ig_subs_status ON public.ig_submissions (status, created_at ASC);
+
+-- 19. FB FARM SUBMISSIONS
+CREATE TABLE IF NOT EXISTS public.fb_submissions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  uid TEXT NOT NULL,
+  password TEXT NOT NULL,
+  two_fa_key TEXT DEFAULT '',
+  email TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending',
+  reward DOUBLE PRECISION NOT NULL DEFAULT 30,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_fb_subs_user ON public.fb_submissions (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_fb_subs_status ON public.fb_submissions (status, created_at ASC);
+
+-- 20. JOB POSTS (Job Poster Tasks)
+CREATE TABLE IF NOT EXISTS public.job_posts (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  caption TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  reward DOUBLE PRECISION NOT NULL DEFAULT 15,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 21. JOB POST SUBMISSIONS
+CREATE TABLE IF NOT EXISTS public.job_submissions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  job_id BIGINT NOT NULL REFERENCES public.job_posts(id) ON DELETE CASCADE,
+  screenshot_url TEXT,
+  is_dummy BOOLEAN NOT NULL DEFAULT FALSE,
+  status TEXT NOT NULL DEFAULT 'pending',
+  reward DOUBLE PRECISION NOT NULL DEFAULT 15,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_job_subs_user ON public.job_submissions (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_job_subs_status ON public.job_submissions (status, created_at ASC);
+
 -- =============================================================================
 -- PERMISSIONS & ROW LEVEL SECURITY (Fixes 403 permission denied errors)
 -- =============================================================================
@@ -260,6 +319,10 @@ ALTER TABLE public.reviews DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.imgbb_keys DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ig_submissions DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.fb_submissions DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.job_posts DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.job_submissions DISABLE ROW LEVEL SECURITY;
 
 NOTIFY pgrst, 'reload schema';
 
@@ -276,9 +339,11 @@ ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO public.site_settings (key, value)
 VALUES
-  ('global_notice', 'নতুন কাজ ও ইভেন্ট লাইভ হয়েছে! নিয়মিত কাজ করে দ্রুত ০% ফি পেমেন্ট নিন।'),
+  ('global_notice', 'নতুন কাজ ও ইভেন্ট লাইভ হয়েছে! নিয়মিত কাজ করে দ্রুত পেমেন্ট নিন।'),
   ('support_url', 'https://t.me/help_EverWork'),
-  ('channel_url', 'https://t.me/EverWork_Official')
+  ('channel_url', 'https://t.me/EverWork_Official'),
+  ('ig_rate', '25'),
+  ('fb_rate', '30')
 ON CONFLICT (key) DO NOTHING;
 
 INSERT INTO public.tasks (id, title, category, description, rate, task_link, is_active)
@@ -288,10 +353,9 @@ VALUES
   (3, 'YouTube Video Watch (2 Min) & Subscribe', 'Video Watch', 'ভিডিওটি কমপক্ষে ২ মিনিট দেখুন, চ্যানেল সাবস্ক্রাইব করে স্ক্রিনশট আপলোড করুন।', 15.0, 'https://youtube.com', TRUE)
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.ai_image_tasks (id, title, prompt, description, reward, is_active)
+INSERT INTO public.job_posts (id, title, description, caption, image_url, reward, is_active)
 VALUES
-  (1, 'Chatgpt Img #1', 'A futuristic eco-friendly city in Bangladesh with solar panels, clean river, and glowing sky, 4k digital illustration', 'ChatGPT / DALL-E ব্যবহার করে উপরের প্রম্পট দিয়ে একটি সুন্দর ছবি তৈরি করে আপলোড করুন।', 20.0, TRUE),
-  (2, 'Chatgpt Img #2', 'Minimalist 3D isometric workspace with a laptop, coffee cup, and floating Taka coin, soft rose background', 'উপরের প্রম্পটটি কপি করে AI ইমেজ জেনারেট করে এখানে জমা দিন।', 25.0, TRUE)
+  (1, 'EverWork ফ্রি আয়ের ক্যাম্পেইন পোস্ট #1', 'নিচের ক্যাপশনটি কপি করুন ও পোস্টের ছবিটি ডাউনলোড করে আপনার ফেসবুক টাইমলাইন বা ২টি সক্রিয় গ্রুপে পোস্ট করুন। পোস্ট করার পর স্ক্রিনশট নিয়ে এখানে আপলোড করুন।', 'কোনো ডিপোজিট ছাড়াই ঘরে বসে মোবাইল দিয়ে প্রতিদিন কাজ করে আয় করুন EverWork-এ! রেজিস্ট্রেশন একদম ফ্রি। #EverWork #OnlineWork', 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23e11d48%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23881337%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20rx%3D%2224%22%20fill%3D%22url(%23g)%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22165%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fef08a%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22800%22%3EEverWork%20-%20100%25%20Free%20Platform%3C%2Ftext%3E%3Ctext%20x%3D%22320%22%20y%3D%22220%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%3EMicro%20Task%20%E2%80%A2%20Typing%20%E2%80%A2%20Job%20Poster%3C%2Ftext%3E%3C%2Fsvg%3E', 15.0, TRUE)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.notices (id, title, category, content, is_pinned)
@@ -315,7 +379,7 @@ ON CONFLICT (id) DO NOTHING;
 -- Sync serial sequences after explicit ID inserts
 SELECT setval(pg_get_serial_sequence('public.users', 'id'), COALESCE((SELECT MAX(id) FROM public.users), 1), TRUE);
 SELECT setval(pg_get_serial_sequence('public.tasks', 'id'), COALESCE((SELECT MAX(id) FROM public.tasks), 1), TRUE);
-SELECT setval(pg_get_serial_sequence('public.ai_image_tasks', 'id'), COALESCE((SELECT MAX(id) FROM public.ai_image_tasks), 1), TRUE);
+SELECT setval(pg_get_serial_sequence('public.job_posts', 'id'), COALESCE((SELECT MAX(id) FROM public.job_posts), 1), TRUE);
 SELECT setval(pg_get_serial_sequence('public.typing_tasks', 'id'), COALESCE((SELECT MAX(id) FROM public.typing_tasks), 1), TRUE);
 SELECT setval(pg_get_serial_sequence('public.notices', 'id'), COALESCE((SELECT MAX(id) FROM public.notices), 1), TRUE);
 SELECT setval(pg_get_serial_sequence('public.reviews', 'id'), COALESCE((SELECT MAX(id) FROM public.reviews), 1), TRUE);

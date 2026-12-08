@@ -1,0 +1,117 @@
+<%- include("partials/base_app_top", { pageTitle: "IG Farm Admin - EverWork" }) %>
+<div class="space-y-5">
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-extrabold text-rose-950">
+        <i class="fa-brands fa-instagram text-pink-600 mr-1.5"></i>IG Farm Admin (/admin/ig)
+      </h1>
+      <p class="text-xs text-rose-600">পেন্ডিং Instagram অ্যাকাউন্ট রিভিউ করুন এবং IG Farm রেট নির্ধারণ করুন</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/work/igfarm" target="_blank" class="bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-900">
+        ইউজার পেজ <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+      </a>
+      <a href="/admin" class="bg-white border border-rose-200 px-4 py-2 rounded-xl text-xs font-bold text-rose-900">← মেইন অ্যাডমিন</a>
+    </div>
+  </div>
+
+  <!-- IG Rate Control Card -->
+  <section class="soft-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div class="space-y-1">
+      <div class="text-xs font-extrabold text-pink-700">IG Farm বর্তমান রেট</div>
+      <div class="text-2xl font-extrabold text-rose-950 tabular-nums">৳<%= Number(ig_rate || 25).toFixed(2) %> <span class="text-xs font-semibold text-rose-600">/ প্রতিটি অনুমোদিত IG</span></div>
+    </div>
+
+    <form action="/admin/ig/rate" method="POST" class="flex items-end gap-2.5">
+      <div>
+        <label class="text-[11px] font-bold text-rose-800 block mb-1">নতুন রেট সেট করুন (৳)</label>
+        <input type="number" step="0.5" min="1" name="rate" value="<%= Number(ig_rate || 25) %>" required
+               class="w-32 px-3.5 py-2 rounded-xl border border-rose-200 bg-white font-extrabold text-rose-950 text-sm tabular-nums" />
+      </div>
+      <button type="submit" class="bg-gradient-to-r from-pink-600 to-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-xs whitespace-nowrap">
+        রেট সেভ করুন
+      </button>
+    </form>
+  </section>
+
+  <!-- Filter Tabs -->
+  <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+    <a href="/admin/ig?status=pending" class="px-4 py-2 rounded-xl <%= status_filter === 'pending' ? 'bg-rose-600 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
+      Pending (<%= counts.pending %>)
+    </a>
+    <a href="/admin/ig?status=approved" class="px-4 py-2 rounded-xl <%= status_filter === 'approved' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
+      Approved (<%= counts.approved %>)
+    </a>
+    <a href="/admin/ig?status=rejected" class="px-4 py-2 rounded-xl <%= status_filter === 'rejected' ? 'bg-red-600 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
+      Rejected (<%= counts.rejected %>)
+    </a>
+    <a href="/admin/ig?status=all" class="px-4 py-2 rounded-xl <%= status_filter === 'all' ? 'bg-rose-950 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
+      All (<%= counts.all %>)
+    </a>
+  </div>
+
+  <!-- Submissions List -->
+  <section class="soft-card rounded-3xl p-5 space-y-3">
+    <h2 class="font-extrabold text-sm text-rose-950">IG সাবমিশন তালিকা (<%= (submissions || []).length %>)</h2>
+
+    <% if (submissions && submissions.length > 0) { %>
+    <div class="space-y-3 text-xs">
+      <% for (const s of submissions) { %>
+      <div class="bg-white border border-rose-200/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-rose-950"><%= s.user_name %> <span class="text-xs font-medium text-rose-600">(<%= s.user_email %>)</span></div>
+            <div class="text-[11px] text-rose-500 tabular-nums mt-0.5"><%= String(s.created_at || '').slice(0, 16).replace('T', ' ') %></div>
+          </div>
+          <div class="text-right tabular-nums">
+            <div class="font-extrabold text-base text-rose-600">৳<%= Number(s.reward || 0).toFixed(2) %></div>
+            <div class="text-[11px] font-bold uppercase <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-600' %>"><%= s.status %></div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-2 bg-rose-50/70 border border-rose-100 rounded-xl p-3 font-mono text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate"><b class="text-rose-800 font-sans">UID:</b> <%= s.uid %></span>
+            <button type="button" id="ig-u-<%= s.id %>" onclick="copyText('<%= s.uid %>', 'ig-u-<%= s.id %>')" class="text-rose-700 hover:text-rose-950 font-sans font-bold shrink-0">Copy</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate"><b class="text-rose-800 font-sans">Pass:</b> <%= s.password %></span>
+            <button type="button" id="ig-p-<%= s.id %>" onclick="copyText('<%= s.password %>', 'ig-p-<%= s.id %>')" class="text-rose-700 hover:text-rose-950 font-sans font-bold shrink-0">Copy</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate"><b class="text-rose-800 font-sans">2FA:</b> <%= s.two_fa_key %></span>
+            <button type="button" id="ig-2-<%= s.id %>" onclick="copyText('<%= s.two_fa_key %>', 'ig-2-<%= s.id %>')" class="text-rose-700 hover:text-rose-950 font-sans font-bold shrink-0">Copy</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate"><b class="text-rose-800 font-sans">Email:</b> <%= s.email %></span>
+            <button type="button" id="ig-e-<%= s.id %>" onclick="copyText('<%= s.email %>', 'ig-e-<%= s.id %>')" class="text-rose-700 hover:text-rose-950 font-sans font-bold shrink-0">Copy</button>
+          </div>
+        </div>
+
+        <% if (s.status === 'pending') { %>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <form action="/admin/ig/<%= s.id %>/approve" method="POST" class="flex items-center gap-2">
+            <label class="text-[11px] font-bold text-rose-800">রেট (৳):</label>
+            <input type="number" step="0.5" min="1" name="reward" value="<%= Number(s.reward || ig_rate) %>"
+                   class="w-20 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white font-bold text-rose-950 tabular-nums" />
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg font-extrabold">
+              <i class="fa-solid fa-check mr-1"></i> Approve
+            </button>
+          </form>
+          <form action="/admin/ig/<%= s.id %>/reject" method="POST">
+            <button type="submit" class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 px-3.5 py-1.5 rounded-lg font-extrabold">
+              <i class="fa-solid fa-xmark mr-1"></i> Reject
+            </button>
+          </form>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+    <% } else { %>
+    <p class="text-xs text-rose-600 text-center py-6">এই ফিল্টারে কোনো IG সাবমিশন পাওয়া যায়নি।</p>
+    <% } %>
+  </section>
+</div>
+<%- include("partials/base_app_bottom") %>

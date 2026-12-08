@@ -8,10 +8,10 @@
     <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
       <div class="space-y-1.5">
         <span class="inline-flex items-center gap-1.5 bg-yellow-300 text-rose-950 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase">
-          <i class="fa-solid fa-crown"></i> ৭৫+ প্রিমিয়াম টাস্ক • ১৫৳+ প্রতি কাজ
+          <i class="fa-solid fa-crown"></i> ৬৫+ প্রিমিয়াম টাস্ক • ১৫৳+ প্রতি কাজ
         </span>
         <h1 class="text-xl sm:text-2xl font-extrabold">সহজ প্রিমিয়াম কাজসমূহ</h1>
-        <p class="text-xs text-rose-100">১০টি ক্যাটাগরিতে ৭৫টি সহজ মোবাইল কাজ (প্রতি কাজ ১৫৳ - ৫০৳)</p>
+        <p class="text-xs text-rose-100">৯টি ক্যাটাগরিতে ৬৭টি সহজ মোবাইল কাজ (প্রতি কাজ ১৫৳ - ৫০৳)</p>
       </div>
       <% if (active_pro) { %>
       <span class="bg-rose-500/25 border border-rose-400 text-rose-100 px-4 py-2 rounded-full text-xs font-extrabold">
@@ -44,10 +44,9 @@
 const IS_PRO_ACTIVE = <%= (active_pro ? 'true' : 'false') %>;
 
 const CATEGORIES = [
-  { key: "all", label: "সবগুলো (75)" },
+  { key: "all", label: "সবগুলো (67)" },
   { key: "Facebook", label: "Facebook" },
   { key: "YouTube", label: "YouTube" },
-  { key: "TikTok", label: "TikTok" },
   { key: "Instagram", label: "Instagram" },
   { key: "Play Store", label: "Play Store" },
   { key: "Google Map", label: "Google Map" },
@@ -60,7 +59,6 @@ const CATEGORIES = [
 const CAT_STYLE = {
   "Facebook":      { icon: "fa-brands fa-facebook",       bg: "bg-blue-100 text-blue-600" },
   "YouTube":       { icon: "fa-brands fa-youtube",        bg: "bg-red-100 text-red-600" },
-  "TikTok":        { icon: "fa-brands fa-tiktok",         bg: "bg-rose-100 text-rose-600" },
   "Instagram":     { icon: "fa-brands fa-instagram",      bg: "bg-pink-100 text-pink-600" },
   "Play Store":    { icon: "fa-brands fa-google-play",    bg: "bg-rose-100 text-rose-600" },
   "Google Map":    { icon: "fa-solid fa-map-location-dot",bg: "bg-amber-100 text-amber-600" },
@@ -92,15 +90,6 @@ const PREMIUM_TASKS = [
   { title: "গেমিং চ্যানেল লাইভ স্ট্রিম ২ মিনিট দেখে কমেন্ট", cat: "YouTube", rate: 19, time: "৩ মিঃ" },
   { title: "রিভিউ চ্যানেলের ফুল প্লেলিস্ট ৩টি ভিডিও ওয়াচ", cat: "YouTube", rate: 32, time: "৮ মিঃ" },
 
-  // TikTok (8)
-  { title: "TikTok ক্রিয়েটর অ্যাকাউন্ট ফলো ও ৫টি ভিডিও লাইক", cat: "TikTok", rate: 15, time: "২ মিঃ" },
-  { title: "নতুন গানের সাউন্ডে ভিডিও দেখে কমেন্ট ও সেভ করা", cat: "TikTok", rate: 18, time: "৩ মিঃ" },
-  { title: "TikTok লাইভে জয়েন হয়ে ২ মিনিট দেখা ও ট্যাপ করা", cat: "TikTok", rate: 20, time: "৩ মিঃ" },
-  { title: "শপ TikTok পেইজের প্রোডাক্ট ভিডিও রি-পোস্ট করা", cat: "TikTok", rate: 25, time: "৩ মিঃ" },
-  { title: "TikTok কমেডি চ্যানেল ফলো ও ১০টি ভিডিওতে লাইক", cat: "TikTok", rate: 19, time: "৪ মিঃ" },
-  { title: "ফুড রিভিউ TikTok ভিডিও কপি লিংক ও শেয়ার করা", cat: "TikTok", rate: 16, time: "২ মিঃ" },
-  { title: "TikTok আইডি ফলো করে প্রোমো ভিডিও সম্পূর্ণ দেখা", cat: "TikTok", rate: 17, time: "২ মিঃ" },
-  { title: "৩টি ব্র্যান্ডের TikTok ভিডিওতে পজিটিভ কমেন্ট", cat: "TikTok", rate: 21, time: "৩ মিঃ" },
 
   // Instagram (7)
   { title: "Instagram ফ্যাশন পেইজ ফলো ও ৬টি ছবিতে লাইক", cat: "Instagram", rate: 16, time: "২ মিঃ" },

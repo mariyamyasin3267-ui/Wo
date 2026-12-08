@@ -1,0 +1,155 @@
+<%- include("partials/base_app_top", { pageTitle: "Job Poster Admin - EverWork" }) %>
+<div class="space-y-5">
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-extrabold text-rose-950">
+        <i class="fa-solid fa-bullhorn text-rose-600 mr-1.5"></i>Job Poster Admin (/admin/job)
+      </h1>
+      <p class="text-xs text-rose-600">নতুন জব পোস্ট তৈরি করুন এবং ইউজারদের ফেসবুক পোস্টের স্ক্রিনশট রিভিউ করুন</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/work/job" target="_blank" class="bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-900">
+        ইউজার পেজ <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+      </a>
+      <a href="/admin" class="bg-white border border-rose-200 px-4 py-2 rounded-xl text-xs font-bold text-rose-900">← মেইন অ্যাডমিন</a>
+    </div>
+  </div>
+
+  <!-- Add New Job Post Form -->
+  <section class="soft-card rounded-3xl p-5 sm:p-6 space-y-4">
+    <h2 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+      <i class="fa-solid fa-plus-circle text-rose-600"></i> নতুন Job Post যোগ করুন
+    </h2>
+
+    <form action="/admin/job/add" method="POST" enctype="multipart/form-data" class="grid sm:grid-cols-2 gap-3.5 text-sm">
+      <div>
+        <label class="text-[11px] font-bold text-rose-800 block mb-1">Title (শিরোনাম)</label>
+        <input type="text" name="title" required placeholder="যেমন: EverWork ফেসবুক ক্যাম্পেইন পোস্ট #2"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white" />
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-rose-800 block mb-1">Reward (৳)</label>
+        <input type="number" step="0.5" min="1" name="reward" required value="15"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white font-bold tabular-nums" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="text-[11px] font-bold text-rose-800 block mb-1">Description (কাজের নির্দেশনা)</label>
+        <textarea name="description" rows="2" required placeholder="ইউজার কীভাবে ছবি ডাউনলোড ও ক্যাপশন কপি করে ফেসবুকে পোস্ট করবে..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white"></textarea>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="text-[11px] font-bold text-rose-800 block mb-1">Caption (ফেসবুক পোস্ট ক্যাপশন)</label>
+        <textarea name="caption" rows="3" required placeholder="ইউজার যে লেখাটি কপি করে ফেসবুকে পোস্ট করবে..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white"></textarea>
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-rose-800 block mb-1">Post Image (ফাইল আপলোড)</label>
+        <input type="file" name="post_image" accept="image/*"
+               class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs" />
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-rose-800 block mb-1">অথবা Image URL (অপশনাল)</label>
+        <input type="url" name="image_url" placeholder="https://i.ibb.co/..."
+               class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white" />
+      </div>
+
+      <button type="submit" class="sm:col-span-2 bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold shadow-xs transition-colors">
+        <i class="fa-solid fa-paper-plane mr-1.5"></i> Job Post পাবলিশ করুন
+      </button>
+    </form>
+  </section>
+
+  <!-- Submissions Review Queue -->
+  <section class="soft-card rounded-3xl p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-extrabold text-sm text-rose-950">স্ক্রিনশট সাবমিশন রিভিউ (<%= (submissions || []).length %>)</h2>
+      <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+        <a href="/admin/job?status=pending" class="px-3 py-1.5 rounded-lg <%= status_filter === 'pending' ? 'bg-rose-600 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">Pending (<%= counts.pending %>)</a>
+        <a href="/admin/job?status=approved" class="px-3 py-1.5 rounded-lg <%= status_filter === 'approved' ? 'bg-emerald-600 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">Approved (<%= counts.approved %>)</a>
+        <a href="/admin/job?status=rejected" class="px-3 py-1.5 rounded-lg <%= status_filter === 'rejected' ? 'bg-red-600 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">Rejected (<%= counts.rejected %>)</a>
+        <a href="/admin/job?status=all" class="px-3 py-1.5 rounded-lg <%= status_filter === 'all' ? 'bg-rose-950 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">All (<%= counts.all %>)</a>
+      </div>
+    </div>
+
+    <% if (submissions && submissions.length > 0) { %>
+    <div class="grid sm:grid-cols-2 gap-3 text-xs">
+      <% for (const s of submissions) { %>
+      <div class="bg-white border border-rose-200/80 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-rose-950 truncate"><%= s.job_title %></div>
+            <div class="text-rose-700 truncate"><%= s.user_name %> (<%= s.user_email %>)</div>
+            <div class="text-[11px] text-rose-500 tabular-nums"><%= String(s.created_at || '').slice(0, 16).replace('T', ' ') %></div>
+          </div>
+          <div class="text-right shrink-0 tabular-nums">
+            <div class="font-extrabold text-sm text-rose-600">৳<%= Number(s.reward || 0).toFixed(2) %></div>
+            <div class="text-[11px] font-bold uppercase <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-600' %>"><%= s.status %></div>
+          </div>
+        </div>
+
+        <% if (s.screenshot_url) { %>
+        <a href="<%= s.screenshot_url %>" target="_blank" class="block rounded-xl overflow-hidden border border-rose-100 bg-rose-50">
+          <img src="<%= s.screenshot_url %>" alt="Screenshot" referrerPolicy="no-referrer" class="w-full h-40 object-contain" />
+        </a>
+        <% } %>
+
+        <% if (s.status === 'pending') { %>
+        <div class="flex items-center justify-end gap-2">
+          <form action="/admin/job/submission/<%= s.id %>/approve" method="POST">
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg font-extrabold">Approve</button>
+          </form>
+          <form action="/admin/job/submission/<%= s.id %>/reject" method="POST">
+            <button type="submit" class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 px-3.5 py-1.5 rounded-lg font-extrabold">Reject</button>
+          </form>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+    <% } else { %>
+    <p class="text-xs text-rose-600 text-center py-4">এই ফিল্টারে কোনো Job Poster সাবমিশন নেই।</p>
+    <% } %>
+  </section>
+
+  <!-- Published Job Posts List -->
+  <section class="soft-card rounded-3xl p-5 space-y-3">
+    <h2 class="font-extrabold text-sm text-rose-950">পাবলিশকৃত Job Posts (<%= (jobs || []).length %>)</h2>
+
+    <% if (jobs && jobs.length > 0) { %>
+    <div class="space-y-3 text-xs">
+      <% for (const j of jobs) { %>
+      <div class="bg-white border border-rose-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+          <% if (j.image_url) { %>
+          <img src="<%= j.image_url %>" alt="<%= j.title %>" referrerPolicy="no-referrer" class="w-16 h-16 rounded-xl object-cover border border-rose-100 shrink-0" />
+          <% } %>
+          <div class="min-w-0 space-y-1">
+            <div class="font-extrabold text-sm text-rose-950 flex items-center gap-2 flex-wrap">
+              <span><%= j.title %></span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded <%= j.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' %>"><%= j.is_active ? 'Active' : 'Paused' %></span>
+            </div>
+            <p class="text-rose-700/85 line-clamp-1"><%= j.caption %></p>
+            <div class="font-extrabold text-rose-600 tabular-nums">রিওয়ার্ড: ৳<%= Number(j.reward || 0).toFixed(2) %></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <form action="/admin/job/<%= j.id %>/toggle" method="POST">
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg font-bold border border-rose-200 bg-rose-50 text-rose-900">
+              <%= j.is_active ? 'Pause' : 'Activate' %>
+            </button>
+          </form>
+          <form action="/admin/job/<%= j.id %>/delete" method="POST" onsubmit="return confirm('জব পোস্টটি ডিলিট করবেন?')">
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg font-bold border border-red-200 bg-red-50 text-red-700">Delete</button>
+          </form>
+        </div>
+      </div>
+      <% } %>
+    </div>
+    <% } else { %>
+    <p class="text-xs text-rose-600 text-center py-4">কোনো Job Post নেই। ওপরের ফর্ম থেকে নতুন জব পোস্ট তৈরি করুন।</p>
+    <% } %>
+  </section>
+</div>
+<%- include("partials/base_app_bottom") %>

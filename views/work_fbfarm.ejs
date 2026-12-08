@@ -1,0 +1,103 @@
+<%- include("partials/base_app_top", { pageTitle: "FB Farm - EverWork" }) %>
+<div class="max-w-2xl mx-auto space-y-5">
+  <!-- Back & Top Rate Info -->
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <a href="/work" class="inline-flex items-center gap-2 bg-white border border-rose-200 hover:bg-rose-50 text-rose-900 px-4 py-2 rounded-xl text-xs font-bold transition-colors">
+      <i class="fa-solid fa-arrow-left"></i> সকল কাজ
+    </a>
+    <div class="text-xs font-bold text-blue-700">
+      FB Farm · প্রতি অনুমোদিত অ্যাকাউন্ট <span class="font-extrabold text-rose-600 tabular-nums">৳<%= Number(fb_rate || 30).toFixed(2) %></span>
+    </div>
+  </div>
+
+  <!-- Hero Banner -->
+  <section class="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 text-white p-6 shadow-lg flex items-center justify-between gap-4">
+    <div class="space-y-1.5">
+      <div class="text-xs font-semibold text-blue-100">ডিজিটাল অ্যাকাউন্ট সাবমিশন</div>
+      <h1 class="text-2xl font-extrabold leading-tight">FB Farm (Facebook)</h1>
+      <p class="text-xs text-blue-100/90 max-w-md">
+        সঠিক UID, পাসওয়ার্ড, 2FA Key ও ইমেইল জমা দিন। অ্যাডমিন যাচাই করে অ্যাপ্রুভ করলেই আপনার ব্যালেন্সে টাকা যোগ হবে।
+      </p>
+    </div>
+    <div class="bg-white text-blue-950 px-4 py-3 rounded-2xl text-center shrink-0 shadow-sm tabular-nums">
+      <div class="text-[10px] font-bold text-blue-600">বর্তমান রেট</div>
+      <div class="text-2xl font-extrabold">৳<%= Number(fb_rate || 30).toFixed(0) %></div>
+    </div>
+  </section>
+
+  <!-- FB Account Submission Form -->
+  <section class="soft-card rounded-3xl p-5 sm:p-6 space-y-4">
+    <h2 class="font-extrabold text-base text-rose-950 flex items-center gap-2">
+      <i class="fa-brands fa-facebook text-blue-600"></i> নতুন FB অ্যাকাউন্ট জমা দিন
+    </h2>
+
+    <form action="/work/fbfarm/submit" method="POST" class="space-y-3.5 text-sm">
+      <div class="grid sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="text-xs font-bold text-rose-900 block mb-1">UID / Facebook ID</label>
+          <input type="text" name="uid" required placeholder="যেমন: 100084523910234"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-rose-950 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-rose-900 block mb-1">Pass (পাসওয়ার্ড)</label>
+          <input type="text" name="password" required placeholder="অ্যাকাউন্টের পাসওয়ার্ড"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-rose-950 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-rose-900 block mb-1">2FA Key</label>
+          <input type="text" name="two_fa_key" required placeholder="2FA সিক্রেট কী লিখুন"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-rose-950 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs sm:text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-rose-900 block mb-1">Email</label>
+          <input type="email" name="email" required placeholder="linked-email@example.com"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white text-rose-950 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl font-extrabold text-sm shadow-sm transition-colors">
+        <i class="fa-solid fa-paper-plane mr-1.5"></i> FB অ্যাকাউন্ট সাবমিট করুন (৳<%= Number(fb_rate || 30).toFixed(0) %>)
+      </button>
+    </form>
+  </section>
+
+  <!-- FB Submission History -->
+  <section class="soft-card rounded-3xl p-5 sm:p-6 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-extrabold text-base text-rose-950">জমা হিস্টোরি (History)</h2>
+      <span class="text-xs font-bold text-rose-600 tabular-nums"><%= (submissions || []).length %> টি জমা</span>
+    </div>
+
+    <% if (submissions && submissions.length > 0) { %>
+    <div class="divide-y divide-rose-100">
+      <% for (const sub of submissions) { %>
+      <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="space-y-1 min-w-0">
+          <div class="font-extrabold text-rose-950 font-mono truncate">UID: <%= sub.uid %></div>
+          <div class="text-rose-700/85 truncate">
+            <span>Email: <%= sub.email %></span>
+            <span aria-hidden="true">·</span>
+            <span class="font-mono">2FA: <%= String(sub.two_fa_key || '').slice(0, 10) %><%= String(sub.two_fa_key || '').length > 10 ? '…' : '' %></span>
+          </div>
+          <div class="text-[11px] text-rose-500 tabular-nums"><%= String(sub.created_at || '').slice(0, 16).replace('T', ' ') %></div>
+        </div>
+
+        <div class="text-right shrink-0 space-y-1">
+          <div class="font-extrabold text-sm text-rose-950 tabular-nums">৳<%= Number(sub.reward || 0).toFixed(2) %></div>
+          <% if (sub.status === 'approved') { %>
+          <div class="text-[11px] font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Approved</div>
+          <% } else if (sub.status === 'rejected') { %>
+          <div class="text-[11px] font-bold text-red-600"><i class="fa-solid fa-circle-xmark mr-1"></i>Rejected</div>
+          <% } else { %>
+          <div class="text-[11px] font-bold text-amber-600"><i class="fa-solid fa-clock mr-1"></i>Pending</div>
+          <% } %>
+        </div>
+      </div>
+      <% } %>
+    </div>
+    <% } else { %>
+    <p class="text-xs text-rose-600/80 py-3 text-center">এখনো কোনো FB অ্যাকাউন্ট জমা দেওয়া হয়নি। ওপরের ফর্ম পূরণ করে প্রথম অ্যাকাউন্ট জমা দিন।</p>
+    <% } %>
+  </section>
+</div>
+<%- include("partials/base_app_bottom") %>

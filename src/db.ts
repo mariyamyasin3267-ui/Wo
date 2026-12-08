@@ -348,12 +348,30 @@ class InMemoryDB {
       },
     ]);
 
+    this.initTable("ig_submissions", []);
+    this.initTable("fb_submissions", []);
+    this.initTable("job_posts", [
+      {
+        id: 1,
+        title: "EverWork ফ্রি আয়ের ক্যাম্পেইন পোস্ট #1",
+        description: "নিচের ক্যাপশনটি কপি করুন ও পোস্টের ছবিটি ডাউনলোড করে আপনার ফেসবুক টাইমলাইন বা ২টি সক্রিয় গ্রুপে পোস্ট করুন। পোস্ট করার পর স্ক্রিনশট নিয়ে নিচে আপলোড করুন।",
+        caption: "কোনো ডিপোজিট ছাড়াই ঘরে বসে মোবাইল দিয়ে প্রতিদিন কাজ করে আয় করুন EverWork-এ! রেজিস্ট্রেশন একদম ফ্রি। #EverWork #OnlineWork",
+        image_url: `data:image/svg+xml;utf8,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient></defs><rect width="640" height="400" rx="24" fill="url(#g)"/><text x="320" y="165" text-anchor="middle" fill="#fef08a" font-family="sans-serif" font-size="28" font-weight="800">EverWork - 100% Free Platform</text><text x="320" y="220" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="700">Micro Task • Typing • Job Poster</text></svg>`
+        )}`,
+        reward: 15.0,
+        is_active: true,
+        created_at: nowIso(1),
+      },
+    ]);
+    this.initTable("job_submissions", []);
+
     this.initTable("contact_messages", []);
     this.initTable("imgbb_keys", []);
     this.initTable("site_settings", [
       {
         key: "global_notice",
-        value: "নতুন কাজ ও ইভেন্ট লাইভ হয়েছে! নিয়মিত কাজ করে দ্রুত ০% ফি পেমেন্ট নিন।",
+        value: "নতুন কাজ ও ইভেন্ট লাইভ হয়েছে! নিয়মিত কাজ করে দ্রুত পেমেন্ট নিন।",
       },
       {
         key: "support_url",
@@ -362,6 +380,14 @@ class InMemoryDB {
       {
         key: "channel_url",
         value: "https://t.me/EverWork_Official",
+      },
+      {
+        key: "ig_rate",
+        value: "25",
+      },
+      {
+        key: "fb_rate",
+        value: "30",
       },
     ]);
   }

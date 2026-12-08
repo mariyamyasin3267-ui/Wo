@@ -77,11 +77,6 @@ const PREMIUM_TASKS_CATALOG = [
   { title: "Website Broken Link & Mobile Layout Report", category: "Web QA", rate: 120.0, time: "১০ মিনিট", icon: "fa-globe" },
 ];
 
-const SURVEY_META: Record<number, { id: number; title: string; sponsor: string; reward: number }> = {
-  1: { id: 1, title: "Survey #1: EverWork User Experience", sponsor: "EverWork", reward: 10.0 },
-  2: { id: 2, title: "Survey #2: LankaCare Hospital Healthcare", sponsor: "LankaCare Health (Sri Lanka)", reward: 10.0 },
-};
-
 const COMING_SOON_TASKS: Record<string, { title: string; icon: string; color: string; desc: string }> = {
   "gmail-sell": {
     title: "Gmail Account Sell",
@@ -89,25 +84,29 @@ const COMING_SOON_TASKS: Record<string, { title: string; icon: string; color: st
     color: "text-red-600 bg-red-100",
     desc: "নতুন ও পুরোনো Gmail অ্যাকাউন্ট নিরাপদে বিক্রি করে সরাসরি টাকা আয় করুন।",
   },
-  "fb-sell": {
-    title: "Facebook Account Sell",
-    icon: "fa-brands fa-facebook",
-    color: "text-blue-600 bg-blue-100",
-    desc: "ভেরিফায়েড ও পুরোনো Facebook অ্যাকাউন্ট উচ্চ মূল্যে বিক্রি করার সুবিধা আসছে।",
-  },
-  "ig-sell": {
-    title: "Instagram Account Sell",
-    icon: "fa-brands fa-instagram",
-    color: "text-pink-600 bg-pink-100",
-    desc: "আপনার Instagram অ্যাকাউন্ট ন্যায্য দামে আমাদের প্ল্যাটফর্মে বিক্রি করতে পারবেন।",
-  },
-  "tiktok-sell": {
-    title: "TikTok Account Sell",
-    icon: "fa-brands fa-tiktok",
-    color: "text-rose-600 bg-rose-100",
-    desc: "ফলোয়ারযুক্ত বা পুরোনো TikTok অ্যাকাউন্ট নিরাপদ ডিলের মাধ্যমে বিক্রি করুন।",
+  "github-sell": {
+    title: "GitHub Account Sell",
+    icon: "fa-brands fa-github",
+    color: "text-slate-800 bg-slate-200",
+    desc: "পুরোনো ও ভেরিফায়েড GitHub অ্যাকাউন্ট নিরাপদ ডিলের মাধ্যমে উচ্চ মূল্যে বিক্রি করুন।",
   },
 };
+
+async function getSettingValue(key: string, fallback: string): Promise<string> {
+  try {
+    const row = await db.select("site_settings", { filters: { key }, single: true });
+    if (row && row.value !== undefined && row.value !== null && String(row.value).trim() !== "") {
+      return String(row.value).trim();
+    }
+  } catch {}
+  return fallback;
+}
+
+async function setSettingValue(key: string, value: string): Promise<void> {
+  const existing = await db.select("site_settings", { filters: { key }, single: true });
+  if (existing) await db.update("site_settings", { key }, { value });
+  else await db.insert("site_settings", { key, value });
+}
 
 // ---------------- HELPERS ----------------
 
@@ -575,58 +574,206 @@ app.post("/task/:taskId/submit", upload.single("proof_image"), async (req: Reque
   return redirectWithFlash(req, res, "/task", "আপনার কাজ সফলভাবে জমা হয়েছে! ভেরিফিকেশনের পর পেমেন্ট যুক্ত হবে।", "success");
 });
 
-app.get("/work/ai-image", async (req: Request, res: Response) => {
+app.get(["/work/ai-image", "/work/ai-image/:taskId", "/work/survey", "/work/survey/:surveyId", "/work/tiktok-sell"], (_req: Request, res: Response) => {
+  return res.redirect(301, "/work");
+});
+
+app.get(["/work/fb-sell"], (_req: Request, res: Response) => res.redirect(301, "/work/fbfarm"));
+app.get(["/work/ig-sell", "/work/ig"], (_req: Request, res: Response) => res.redirect(301, "/work/igfarm"));
+
+app.get("/work/fbfarm", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
-  const [allTasks, userSubs] = await Promise.all([
-    db.select("ai_image_tasks", { filters: { is_active: "true" }, order: "id.desc" }),
-    db.select("ai_image_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
+  const [rateRaw, submissions] = await Promise.all([
+    getSettingValue("fb_rate", "30"),
+    db.select("fb_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
   ]);
-  const blocked = new Set(userSubs.filter((s: any) => ["pending", "approved"].includes(s.status)).map((s: any) => s.ai_task_id));
-  const rejected = new Set(userSubs.filter((s: any) => s.status === "rejected").map((s: any) => s.ai_task_id));
+  const fbRate = Math.max(1, Number(rateRaw) || 30);
 
-  const tasks = allTasks
-    .filter((t: any) => !blocked.has(t.id))
-    .map((t: any) => ({ ...t, was_rejected: rejected.has(t.id) }));
-
-  res.render("work_ai_image", { ...baseCtx(req, res, user, "work"), tasks });
+  res.render("work_fbfarm", {
+    ...baseCtx(req, res, user, "work"),
+    fb_rate: fbRate,
+    submissions,
+  });
 });
 
-app.get("/work/ai-image/:taskId", async (req: Request, res: Response) => {
+app.post("/work/fbfarm/submit", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
-  const taskId = Number(req.params.taskId);
-  const task = await db.select("ai_image_tasks", { filters: { id: taskId }, single: true });
-  if (!task || !task.is_active) return redirectWithFlash(req, res, "/work/ai-image", "কাজটি পাওয়া যায়নি!", "error");
 
-  const userSubs = await db.select("ai_image_submissions", { filters: { user_id: user.id } });
-  if (userSubs.some((s: any) => s.ai_task_id === taskId && ["pending", "approved"].includes(s.status))) {
-    return redirectWithFlash(req, res, "/work/ai-image", "এই কাজটি ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
+  const uid = String(req.body.uid || "").trim();
+  const password = String(req.body.password || "").trim();
+  const twoFaKey = String(req.body.two_fa_key || "").trim();
+  const email = String(req.body.email || "").trim();
+
+  if (!uid || !password || !twoFaKey || !email) {
+    return redirectWithFlash(req, res, "/work/fbfarm", "অনুগ্রহ করে UID, Pass, 2FA Key এবং Email সবগুলো ঘর পূরণ করুন!", "error");
   }
-  res.render("work_ai_detail", { ...baseCtx(req, res, user, "work"), task });
+
+  const fbRate = Math.max(1, Number(await getSettingValue("fb_rate", "30")) || 30);
+  await db.insert("fb_submissions", {
+    user_id: user.id,
+    uid,
+    password,
+    two_fa_key: twoFaKey,
+    email,
+    status: "pending",
+    reward: fbRate,
+  });
+
+  return redirectWithFlash(req, res, "/work/fbfarm", "আপনার Facebook অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! অ্যাপ্রুভ হলে ব্যালেন্সে টাকা যোগ হবে।", "success");
 });
 
-app.post("/work/ai-image/:taskId/submit", upload.single("ai_image"), async (req: Request, res: Response) => {
+app.get("/work/igfarm", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
-  const taskId = Number(req.params.taskId);
-  const task = await db.select("ai_image_tasks", { filters: { id: taskId }, single: true });
-  if (!task) return redirectWithFlash(req, res, "/work/ai-image", "কাজটি পাওয়া যায়নি!", "error");
+
+  const [rateRaw, submissions] = await Promise.all([
+    getSettingValue("ig_rate", "25"),
+    db.select("ig_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
+  ]);
+  const igRate = Math.max(1, Number(rateRaw) || 25);
+
+  res.render("work_igfarm", {
+    ...baseCtx(req, res, user, "work"),
+    ig_rate: igRate,
+    submissions,
+  });
+});
+
+app.post("/work/igfarm/submit", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
+
+  const uid = String(req.body.uid || "").trim();
+  const password = String(req.body.password || "").trim();
+  const twoFaKey = String(req.body.two_fa_key || "").trim();
+  const email = String(req.body.email || "").trim();
+
+  if (!uid || !password || !twoFaKey || !email) {
+    return redirectWithFlash(req, res, "/work/igfarm", "অনুগ্রহ করে Username/UID, Pass, 2FA Key এবং Email সবগুলো ঘর পূরণ করুন!", "error");
+  }
+
+  const igRate = Math.max(1, Number(await getSettingValue("ig_rate", "25")) || 25);
+  await db.insert("ig_submissions", {
+    user_id: user.id,
+    uid,
+    password,
+    two_fa_key: twoFaKey,
+    email,
+    status: "pending",
+    reward: igRate,
+  });
+
+  return redirectWithFlash(req, res, "/work/igfarm", "আপনার Instagram অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! ভেরিফিকেশনের পর টাকা যোগ হবে।", "success");
+});
+
+app.get("/work/job", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
+
+  const [allJobs, userSubs] = await Promise.all([
+    db.select("job_posts", { filters: { is_active: "true" }, order: "id.desc" }),
+    db.select("job_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
+  ]);
+
+  const statusMap: Record<number, string> = {};
+  for (const s of userSubs) {
+    if (!["pending", "approved"].includes(statusMap[s.job_id])) statusMap[s.job_id] = s.status;
+  }
+
+  res.render("work_job", {
+    ...baseCtx(req, res, user, "work"),
+    jobs: allJobs,
+    submitted_ids: statusMap,
+  });
+});
+
+app.get("/work/job/:jobId", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
+
+  const jobId = Number(req.params.jobId);
+  const job = await db.select("job_posts", { filters: { id: jobId }, single: true });
+  if (!job || !job.is_active) return redirectWithFlash(req, res, "/work/job", "জব পোস্টার টাস্কটি পাওয়া যায়নি!", "error");
+
+  const userSubs = await db.select("job_submissions", { filters: { user_id: user.id } });
+  const existingSub = userSubs.find((s: any) => s.job_id === jobId && ["pending", "approved"].includes(s.status));
+
+  res.render("work_job_detail", {
+    ...baseCtx(req, res, user, "work"),
+    job,
+    existing_status: existingSub ? existingSub.status : null,
+  });
+});
+
+app.get("/work/job/:jobId/download-image", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return res.status(401).send("Unauthorized");
+
+  const jobId = Number(req.params.jobId);
+  const job = await db.select("job_posts", { filters: { id: jobId }, single: true });
+  if (!job || !job.image_url) return res.status(404).send("Image not found");
+
+  const url = String(job.image_url);
+  if (url.startsWith("data:")) {
+    const match = url.match(/^data:([^;]+);(.*)$/);
+    if (!match) return res.status(400).send("Invalid image");
+    const mime = match[1] || "image/png";
+    const rawData = match[2] || "";
+    const isBase64 = rawData.startsWith("base64,");
+    const buf = isBase64
+      ? Buffer.from(rawData.slice(7), "base64")
+      : Buffer.from(decodeURIComponent(rawData.replace(/^utf8,/, "")), "utf-8");
+    const ext = mime.includes("svg") ? "svg" : mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+    res.setHeader("Content-Type", mime);
+    res.setHeader("Content-Disposition", `attachment; filename="everwork-job-${jobId}.${ext}"`);
+    return res.send(buf);
+  }
+
+  try {
+    const upstream = await fetch(url);
+    if (!upstream.ok) return res.redirect(url);
+    const ct = upstream.headers.get("content-type") || "image/jpeg";
+    const ext = ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : ct.includes("svg") ? "svg" : "jpg";
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.setHeader("Content-Type", ct);
+    res.setHeader("Content-Disposition", `attachment; filename="everwork-job-${jobId}.${ext}"`);
+    return res.send(buf);
+  } catch {
+    return res.redirect(url);
+  }
+});
+
+app.post("/work/job/:jobId/submit", upload.single("screenshot"), async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
+
+  const jobId = Number(req.params.jobId);
+  const job = await db.select("job_posts", { filters: { id: jobId }, single: true });
+  if (!job || !job.is_active) return redirectWithFlash(req, res, "/work/job", "জব পোস্টার টাস্কটি পাওয়া যায়নি!", "error");
+
+  const userSubs = await db.select("job_submissions", { filters: { user_id: user.id } });
+  if (userSubs.some((s: any) => s.job_id === jobId && ["pending", "approved"].includes(s.status))) {
+    return redirectWithFlash(req, res, "/work/job", "এই জব পোস্টটি ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
+  }
 
   if (!req.file?.buffer?.length) {
-    return redirectWithFlash(req, res, `/work/ai-image/${taskId}`, "অনুগ্রহ করে তৈরি করা ছবিটি আপলোড করুন।", "error");
+    return redirectWithFlash(req, res, `/work/job/${jobId}`, "অনুগ্রহ করে ফেসবুকে পোস্ট করার স্ক্রিনশট আপলোড করুন!", "error");
   }
+
   const [imgUrl, isDummy] = await uploadWithLoadBalancer(req.file.buffer);
-  await db.insert("ai_image_submissions", {
+  await db.insert("job_submissions", {
     user_id: user.id,
-    ai_task_id: taskId,
-    image_url: imgUrl,
+    job_id: jobId,
+    screenshot_url: imgUrl,
     is_dummy: isDummy,
     status: "pending",
-    reward: task.reward,
+    reward: Number(job.reward || 15),
   });
-  return redirectWithFlash(req, res, "/work/ai-image", `${task.title} সফলভাবে জমা হয়েছে! ভেরিফিকেশনের পর টাকা যোগ হবে।`, "success");
+
+  return redirectWithFlash(req, res, "/work/job", `${job.title} সফলভাবে জমা হয়েছে! ভেরিফিকেশনের পর ব্যালেন্সে টাকা যোগ হবে।`, "success");
 });
 
 app.get("/work/typing", async (req: Request, res: Response) => {
@@ -766,66 +913,7 @@ app.post("/work/runner-game/claim", upload.none(), async (req: Request, res: Res
   });
 });
 
-app.get("/work/survey", async (req: Request, res: Response) => {
-  const user = await getCurrentUser(req);
-  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
-  const subs = await db.select("survey_submissions", { filters: { user_id: user.id } });
-  const statusMap: Record<number, string> = {};
-  for (const s of subs) {
-    if (!["pending", "approved"].includes(statusMap[s.survey_id])) statusMap[s.survey_id] = s.status;
-  }
-
-  const surveys = Object.values(SURVEY_META)
-    .filter((m) => !["pending", "approved"].includes(statusMap[m.id]))
-    .map((m) => ({ ...m, was_rejected: statusMap[m.id] === "rejected" }));
-
-  res.render("work_survey", { ...baseCtx(req, res, user, "work"), surveys });
-});
-
-app.get("/work/survey/:surveyId", async (req: Request, res: Response) => {
-  const user = await getCurrentUser(req);
-  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
-  const surveyId = Number(req.params.surveyId);
-  if (!SURVEY_META[surveyId]) return redirectWithFlash(req, res, "/work/survey", "সার্ভেটি পাওয়া যায়নি!", "error");
-
-  const subs = await db.select("survey_submissions", { filters: { user_id: user.id } });
-  if (subs.some((s: any) => s.survey_id === surveyId && ["pending", "approved"].includes(s.status))) {
-    return redirectWithFlash(req, res, "/work/survey", "আপনি এই সার্ভেটি ইতিমধ্যেই জমা দিয়েছেন!", "info");
-  }
-  const tpl = surveyId === 1 ? "work_survey_1" : "work_survey_2";
-  res.render(tpl, { ...baseCtx(req, res, user, "work"), survey: SURVEY_META[surveyId] });
-});
-
-app.post("/work/survey/:surveyId/submit", async (req: Request, res: Response) => {
-  const user = await getCurrentUser(req);
-  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
-  const surveyId = Number(req.params.surveyId);
-  const meta = SURVEY_META[surveyId];
-  if (!meta) return redirectWithFlash(req, res, "/work/survey", "সার্ভেটি পাওয়া যায়নি!", "error");
-
-  const answers: Record<string, string> = {};
-  for (const [k, v] of Object.entries(req.body || {})) {
-    const val = Array.isArray(v) ? v.map(String).join(", ") : String(v || "").trim();
-    if (val) answers[k] = val;
-  }
-
-  await db.insert("survey_submissions", {
-    user_id: user.id,
-    survey_id: surveyId,
-    survey_title: meta.title,
-    answers,
-    status: "pending",
-    reward: meta.reward,
-  });
-  return redirectWithFlash(
-    req,
-    res,
-    "/work/survey",
-    `${meta.title} জমা হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে ৳${meta.reward.toFixed(0)} ব্যালেন্সে যোগ হবে।`,
-    "success"
-  );
-});
 
 app.get(["/premium", "/work/premium"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
@@ -993,27 +1081,29 @@ app.get("/history", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
-  const [submissions, allTasks, aiSubs, aiTasks, typingSubs, typingTasks, workLogs] = await Promise.all([
+  const [submissions, allTasks, jobSubs, allJobs, igSubs, fbSubs, typingSubs, typingTasks, workLogs] = await Promise.all([
     db.select("task_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
     safeSelect("tasks"),
-    db.select("ai_image_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
-    safeSelect("ai_image_tasks"),
+    db.select("job_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
+    safeSelect("job_posts"),
+    db.select("ig_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
+    db.select("fb_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
     db.select("typing_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
     safeSelect("typing_tasks"),
     db.select("work_logs", { filters: { user_id: user.id }, order: "created_at.desc" }),
   ]);
 
   const taskMap = Object.fromEntries(allTasks.map((t: any) => [t.id, t]));
-  const aiMap = Object.fromEntries(aiTasks.map((t: any) => [t.id, t]));
+  const jobMap = Object.fromEntries(allJobs.map((t: any) => [t.id, t]));
   const typingMap = Object.fromEntries(typingTasks.map((t: any) => [t.id, t]));
 
   const iconMap: Record<string, [string, string]> = {
     "Typing Task": ["fa-solid fa-keyboard text-sky-600 bg-sky-100", "Typing Task"],
-    Survey: ["fa-solid fa-square-poll-vertical text-red-600 bg-red-100", "Survey করে আয়"],
-    "ChatGPT Image Gen": ["fa-solid fa-wand-magic-sparkles text-purple-600 bg-purple-100", "ChatGPT Image Generate"],
+    "IG Farm": ["fa-brands fa-instagram text-pink-600 bg-pink-100", "IG Farm অ্যাকাউন্ট"],
+    "FB Farm": ["fa-brands fa-facebook text-blue-600 bg-blue-100", "FB Farm অ্যাকাউন্ট"],
+    "Job Poster": ["fa-solid fa-bullhorn text-rose-600 bg-rose-100", "Job Poster"],
     "Coin Sprint Game": ["fa-solid fa-person-running text-amber-600 bg-amber-100", "গেম খেলে আয় (কয়েন স্প্রিন্ট)"],
     "2,4,8 Cube Game": ["fa-solid fa-person-running text-amber-600 bg-amber-100", "গেম খেলে আয় (কয়েন স্প্রিন্ট)"],
-    "TikTok Account Sell": ["fa-brands fa-tiktok text-rose-600 bg-rose-100", "TikTok Account Sell"],
     "Referral Bonus": ["fa-solid fa-users text-rose-700 bg-rose-100", "রেফারেল বোনাস"],
     "Welcome Referral Bonus": ["fa-solid fa-gift text-amber-600 bg-amber-100", "ওয়েলকাম রেফার বোনাস"],
     "Admin Adjustment": ["fa-solid fa-shield-halved text-rose-700 bg-rose-100", "অ্যাডমিন বোনাস / সমন্বয়"],
@@ -1042,12 +1132,40 @@ app.get("/history", async (req: Request, res: Response) => {
     });
   }
 
-  for (const sub of aiSubs) {
+  for (const sub of jobSubs) {
     const ns = norm(String(sub.status || "pending").toLowerCase());
     combined.push({
-      icon_cls: "fa-solid fa-wand-magic-sparkles text-purple-600 bg-purple-100",
-      title: aiMap[sub.ai_task_id]?.title || `Chatgpt Img #${sub.ai_task_id}`,
-      subtitle: "ChatGPT Image Generation",
+      icon_cls: "fa-solid fa-share-nodes text-rose-600 bg-rose-100",
+      title: jobMap[sub.job_id]?.title || `Job Poster #${sub.job_id}`,
+      subtitle: "Job Poster · Facebook Post",
+      amount: Number(sub.reward || 0),
+      norm_status: ns,
+      status_label: labelMap[ns],
+      created_at: sub.created_at || "",
+      date: String(sub.created_at || "").slice(0, 16).replace("T", " "),
+    });
+  }
+
+  for (const sub of igSubs) {
+    const ns = norm(String(sub.status || "pending").toLowerCase());
+    combined.push({
+      icon_cls: "fa-brands fa-instagram text-pink-600 bg-pink-100",
+      title: `IG Farm (${sub.uid})`,
+      subtitle: sub.email || "Instagram Account",
+      amount: Number(sub.reward || 0),
+      norm_status: ns,
+      status_label: labelMap[ns],
+      created_at: sub.created_at || "",
+      date: String(sub.created_at || "").slice(0, 16).replace("T", " "),
+    });
+  }
+
+  for (const sub of fbSubs) {
+    const ns = norm(String(sub.status || "pending").toLowerCase());
+    combined.push({
+      icon_cls: "fa-brands fa-facebook text-blue-600 bg-blue-100",
+      title: `FB Farm (${sub.uid})`,
+      subtitle: sub.email || "Facebook Account",
       amount: Number(sub.reward || 0),
       norm_status: ns,
       status_label: labelMap[ns],
@@ -1167,9 +1285,12 @@ app.get("/admin", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [usersCount, pendingSubs, pendingPayouts, activeImgbb, globalNotice, contacts] = await Promise.all([
+  const [usersCount, pendingSubs, pendingIg, pendingFb, pendingJobs, pendingPayouts, activeImgbb, globalNotice, contacts] = await Promise.all([
     safeCount("users"),
     safeCount("task_submissions", { status: "pending" }),
+    safeCount("ig_submissions", { status: "pending" }),
+    safeCount("fb_submissions", { status: "pending" }),
+    safeCount("job_submissions", { status: "pending" }),
     safeCount("payouts", { status: "pending" }),
     safeCount("imgbb_keys", { is_active: "true" }),
     getGlobalNotice(),
@@ -1180,7 +1301,15 @@ app.get("/admin", async (req: Request, res: Response) => {
     ...baseCtx(req, res, user, "admin"),
     contacts,
     global_notice: globalNotice,
-    stats: { users_count: usersCount, pending_subs: pendingSubs, pending_payouts: pendingPayouts, active_imgbb: activeImgbb },
+    stats: {
+      users_count: usersCount,
+      pending_subs: pendingSubs,
+      pending_ig: pendingIg,
+      pending_fb: pendingFb,
+      pending_jobs: pendingJobs,
+      pending_payouts: pendingPayouts,
+      active_imgbb: activeImgbb,
+    },
   });
 });
 
@@ -1322,11 +1451,13 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   const todayStr = bdNow.toISOString().slice(0, 10);
   const yesterdayStr = new Date(bdNow.getTime() - 86400_000).toISOString().slice(0, 10);
 
-  const [allUsers, microSubs, aiSubs, typingSubs, workLogs, payouts, imgbbKeys, microTasks, notices, reviews, contacts] =
+  const [allUsers, microSubs, igSubs, fbSubs, jobSubs, typingSubs, workLogs, payouts, imgbbKeys, microTasks, notices, reviews, contacts] =
     await Promise.all([
       safeSelect("users"),
       safeSelect("task_submissions"),
-      safeSelect("ai_image_submissions"),
+      safeSelect("ig_submissions"),
+      safeSelect("fb_submissions"),
+      safeSelect("job_submissions"),
       safeSelect("typing_submissions"),
       safeSelect("work_logs"),
       safeSelect("payouts"),
@@ -1351,7 +1482,9 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   };
 
   const stMicro = calcStats(microSubs);
-  const stAi = calcStats(aiSubs);
+  const stIg = calcStats(igSubs);
+  const stFb = calcStats(fbSubs);
+  const stJob = calcStats(jobSubs);
   const stTyping = calcStats(typingSubs);
   const stLogs = calcStats(workLogs);
 
@@ -1368,16 +1501,18 @@ app.get("/admin/status", async (req: Request, res: Response) => {
       total_earned: allUsers.reduce((s: number, u: any) => s + Number(u.total_earned || 0), 0),
     },
     tasks_summary: {
-      today_cnt: stMicro.today_cnt + stAi.today_cnt + stTyping.today_cnt + stLogs.today_cnt,
-      today_amt: stMicro.today_amt + stAi.today_amt + stTyping.today_amt + stLogs.today_amt,
-      yest_cnt: stMicro.yest_cnt + stAi.yest_cnt + stTyping.yest_cnt + stLogs.yest_cnt,
-      yest_amt: stMicro.yest_amt + stAi.yest_amt + stTyping.yest_amt + stLogs.yest_amt,
-      total_cnt: stMicro.total + stAi.total + stTyping.total + stLogs.total,
-      total_amt: stMicro.total_amt + stAi.total_amt + stTyping.total_amt + stLogs.total_amt,
+      today_cnt: stMicro.today_cnt + stIg.today_cnt + stFb.today_cnt + stJob.today_cnt + stTyping.today_cnt + stLogs.today_cnt,
+      today_amt: stMicro.today_amt + stIg.today_amt + stFb.today_amt + stJob.today_amt + stTyping.today_amt + stLogs.today_amt,
+      yest_cnt: stMicro.yest_cnt + stIg.yest_cnt + stFb.yest_cnt + stJob.yest_cnt + stTyping.yest_cnt + stLogs.yest_cnt,
+      yest_amt: stMicro.yest_amt + stIg.yest_amt + stFb.yest_amt + stJob.yest_amt + stTyping.yest_amt + stLogs.yest_amt,
+      total_cnt: stMicro.total + stIg.total + stFb.total + stJob.total + stTyping.total + stLogs.total,
+      total_amt: stMicro.total_amt + stIg.total_amt + stFb.total_amt + stJob.total_amt + stTyping.total_amt + stLogs.total_amt,
     },
     breakdown: [
       { name: "Micro Tasks", icon: "fa-list-check", data: stMicro },
-      { name: "ChatGPT Image", icon: "fa-wand-magic-sparkles", data: stAi },
+      { name: "Job Poster", icon: "fa-share-nodes", data: stJob },
+      { name: "FB Farm", icon: "fa-facebook", data: stFb },
+      { name: "IG Farm", icon: "fa-instagram", data: stIg },
       { name: "Typing Tasks", icon: "fa-keyboard", data: stTyping },
       { name: "Coin Sprint & Logs", icon: "fa-person-running", data: stLogs },
     ],
@@ -1481,11 +1616,13 @@ app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
     targetUser = await db.select("users", { filters: { email: emailClean }, single: true });
     if (targetUser) {
       const tid = targetUser.id;
-      const [submissions, allTasks, aiSubs, aiTasks, typingSubs, typingTasks, workLogs, pOut, rOut] = await Promise.all([
+      const [submissions, allTasks, igSubs, fbSubs, jobSubs, allJobs, typingSubs, typingTasks, workLogs, pOut, rOut] = await Promise.all([
         db.select("task_submissions", { filters: { user_id: tid }, order: "created_at.desc" }),
         safeSelect("tasks"),
-        db.select("ai_image_submissions", { filters: { user_id: tid }, order: "created_at.desc" }),
-        safeSelect("ai_image_tasks"),
+        db.select("ig_submissions", { filters: { user_id: tid }, order: "created_at.desc" }),
+        db.select("fb_submissions", { filters: { user_id: tid }, order: "created_at.desc" }),
+        db.select("job_submissions", { filters: { user_id: tid }, order: "created_at.desc" }),
+        safeSelect("job_posts"),
         db.select("typing_submissions", { filters: { user_id: tid }, order: "created_at.desc" }),
         safeSelect("typing_tasks"),
         db.select("work_logs", { filters: { user_id: tid }, order: "created_at.desc" }),
@@ -1495,11 +1632,13 @@ app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
       payouts = pOut;
       referrals = rOut;
       const taskMap = Object.fromEntries(allTasks.map((t: any) => [t.id, t]));
-      const aiMap = Object.fromEntries(aiTasks.map((t: any) => [t.id, t]));
+      const jobMap = Object.fromEntries(allJobs.map((t: any) => [t.id, t]));
       const typingMap = Object.fromEntries(typingTasks.map((t: any) => [t.id, t]));
 
       for (const s of submissions) historyItems.push({ type: "Micro Task", title: taskMap[s.task_id]?.title || `Task #${s.task_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
-      for (const s of aiSubs) historyItems.push({ type: "ChatGPT Image", title: aiMap[s.ai_task_id]?.title || `Chatgpt Img #${s.ai_task_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      for (const s of jobSubs) historyItems.push({ type: "Job Poster", title: jobMap[s.job_id]?.title || `Job #${s.job_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      for (const s of igSubs) historyItems.push({ type: "IG Farm", title: `IG (${s.uid})`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      for (const s of fbSubs) historyItems.push({ type: "FB Farm", title: `FB (${s.uid})`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
       for (const s of typingSubs) historyItems.push({ type: "Image Typing", title: typingMap[s.typing_task_id]?.title || `Typing #${s.typing_task_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
       for (const l of workLogs) historyItems.push({ type: l.work_type || "Work", title: l.details || l.work_type || "Activity", status: String(l.status || "completed").toUpperCase(), amount: Number(l.reward || 0), created_at: l.created_at || "" });
 
@@ -1752,155 +1891,264 @@ app.post("/admin/t/submission/:subId/:action", async (req: Request, res: Respons
   return redirectWithFlash(req, res, "/admin/t", "রিজেক্ট করা হয়েছে — ইউজার আবার টাইপ করতে পারবে।", "info");
 });
 
-app.get("/admin/c", async (req: Request, res: Response) => {
+app.get(["/admin/c", "/admin/s"], (_req: Request, res: Response) => {
+  return res.redirect(301, "/admin");
+});
+
+// ---------------- ADMIN IG FARM (/admin/ig) ----------------
+
+app.get("/admin/ig", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [tasks, pendingSubs, allUsers] = await Promise.all([
-    db.select("ai_image_tasks", { order: "id.desc" }),
-    db.select("ai_image_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 200 }),
+  const [igRateRaw, allSubs, allUsers] = await Promise.all([
+    getSettingValue("ig_rate", "25"),
+    db.select("ig_submissions", { order: "created_at.desc", limit: 300 }),
     safeSelect("users"),
   ]);
-  const taskMap = Object.fromEntries(tasks.map((t: any) => [t.id, t]));
+  const igRate = Math.max(1, Number(igRateRaw) || 25);
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
-  for (const s of pendingSubs) {
-    s.task_title = taskMap[s.ai_task_id]?.title || `Chatgpt Img #${s.ai_task_id}`;
-    s.user_name = userMap[s.user_id]?.name || `User #${s.user_id}`;
-  }
-  const nextNum = tasks.reduce((m: number, t: any) => Math.max(m, t.id), 0) + 1;
-  res.render("admin_ai", {
+
+  const statusReq = String(req.query.status || "pending");
+  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
+  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+    ...s,
+    user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
+    user_email: userMap[s.user_id]?.email || "",
+  }));
+
+  res.render("admin_ig", {
     ...baseCtx(req, res, user, "admin"),
-    tasks,
-    submissions: pendingSubs,
-    pending_count: pendingSubs.length,
-    next_auto_title: `Chatgpt Img #${nextNum}`,
+    ig_rate: igRate,
+    submissions: filtered,
+    counts: {
+      pending: allSubs.filter((s: any) => s.status === "pending").length,
+      approved: allSubs.filter((s: any) => s.status === "approved").length,
+      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
+      all: allSubs.length,
+    },
+    status_filter: statusFilter,
   });
 });
 
-app.post("/admin/c/bulk", async (req: Request, res: Response) => {
+app.post("/admin/ig/rate", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
 
-  const pendingSubs = await db.select("ai_image_submissions", { filters: { status: "pending" }, order: "created_at.asc", limit: 500 });
-  if (!pendingSubs.length) return redirectWithFlash(req, res, "/admin/c", "প্রসেস করার মতো কোনো Pending ইমেজ সাবমিশন নেই।", "info");
-
-  const rawSelected = req.body.selected_ids;
-  const selectedIds = Array.isArray(rawSelected) ? rawSelected.map(Number) : rawSelected ? [Number(rawSelected)] : [];
-  const batchLimit = Math.max(1, Math.min(Number(req.body.batch_limit || 30), 500));
-  const rejectPercent = Math.max(0, Math.min(100, Number(req.body.reject_percent ?? 1.0)));
-  const mode = String(req.body.mode || "smart_bulk");
-
-  const pendingMap = Object.fromEntries(pendingSubs.map((s: any) => [s.id, s]));
-  const targetSubs = selectedIds.length ? selectedIds.map((id) => pendingMap[id]).filter(Boolean) : pendingSubs.slice(0, batchLimit);
-  if (!targetSubs.length) return redirectWithFlash(req, res, "/admin/c", "কোনো বৈধ Pending সাবমিশন সিলেক্ট করা হয়নি।", "error");
-
-  let approveSubs: any[] = [];
-  let rejectSubs: any[] = [];
-  if (mode === "reject_selected") rejectSubs = targetSubs;
-  else if (mode === "approve_selected") approveSubs = targetSubs;
-  else {
-    for (const s of targetSubs) {
-      if (rejectPercent > 0 && Math.random() * 100 < rejectPercent) rejectSubs.push(s);
-      else approveSubs.push(s);
-    }
+  const rate = Number(req.body.rate || 0);
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return redirectWithFlash(req, res, "/admin/ig", "সঠিক পজিটিভ রেট দিন!", "error");
   }
-
-  const approveIds = approveSubs.map((s) => s.id);
-  const rejectIds = rejectSubs.map((s) => s.id);
-  if (approveIds.length) await db.updateWhereIn("ai_image_submissions", "id", approveIds, { status: "approved" });
-  if (rejectIds.length) await db.updateWhereIn("ai_image_submissions", "id", rejectIds, { status: "rejected" });
-
-  for (const s of approveSubs) {
-    const u = await db.select("users", { filters: { id: s.user_id }, single: true });
-    if (u) {
-      const reward = Number(s.reward || 0);
-      await db.update("users", { id: u.id }, { balance: Number(u.balance || 0) + reward, total_earned: Number(u.total_earned || 0) + reward });
-    }
-  }
-  return redirectWithFlash(req, res, "/admin/c", `Bulk সম্পন্ন! ${approveIds.length}টি Approved ও ${rejectIds.length}টি Random Rejected হয়েছে।`, "success");
+  await setSettingValue("ig_rate", String(rate));
+  return redirectWithFlash(req, res, "/admin/ig", `IG Farm রেট সফলভাবে ৳${rate} সেট করা হয়েছে!`, "success");
 });
 
-app.post("/admin/c/task/add", async (req: Request, res: Response) => {
+app.post("/admin/ig/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
 
-  let finalTitle = String(req.body.title || "").trim();
-  if (!finalTitle) {
-    const existing = await db.select("ai_image_tasks", { order: "id.desc", limit: 1 });
-    finalTitle = `Chatgpt Img #${existing.length ? existing[0].id + 1 : 1}`;
+  const subId = Number(req.params.subId);
+  const sub = await db.select("ig_submissions", { filters: { id: subId }, single: true });
+  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/ig", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+
+  if (req.params.action === "approve") {
+    const customRate = Number(req.body.reward);
+    const reward = Number.isFinite(customRate) && customRate > 0 ? customRate : Number(sub.reward || 25);
+    await db.update("ig_submissions", { id: subId }, { status: "approved", reward });
+    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
+    if (target) {
+      await db.update("users", { id: target.id }, { balance: Number(target.balance || 0) + reward, total_earned: Number(target.total_earned || 0) + reward });
+      await db.insert("work_logs", { user_id: target.id, work_type: "IG Farm", details: `IG (${sub.uid}) Approved`, reward, status: "completed" });
+    }
+    return redirectWithFlash(req, res, "/admin/ig", `IG অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
   }
-  await db.insert("ai_image_tasks", {
-    title: finalTitle,
-    prompt: String(req.body.prompt || "").trim(),
-    description: String(req.body.description || "").trim(),
-    reward: Number(req.body.reward || 20),
+
+  await db.update("ig_submissions", { id: subId }, { status: "rejected" });
+  return redirectWithFlash(req, res, "/admin/ig", "IG অ্যাকাউন্ট রিজেক্ট করা হয়েছে।", "info");
+});
+
+// ---------------- ADMIN FB FARM (/admin/fb) ----------------
+
+app.get("/admin/fb", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+
+  const [fbRateRaw, allSubs, allUsers] = await Promise.all([
+    getSettingValue("fb_rate", "30"),
+    db.select("fb_submissions", { order: "created_at.desc", limit: 300 }),
+    safeSelect("users"),
+  ]);
+  const fbRate = Math.max(1, Number(fbRateRaw) || 30);
+  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
+
+  const statusReq = String(req.query.status || "pending");
+  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
+  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+    ...s,
+    user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
+    user_email: userMap[s.user_id]?.email || "",
+  }));
+
+  res.render("admin_fb", {
+    ...baseCtx(req, res, user, "admin"),
+    fb_rate: fbRate,
+    submissions: filtered,
+    counts: {
+      pending: allSubs.filter((s: any) => s.status === "pending").length,
+      approved: allSubs.filter((s: any) => s.status === "approved").length,
+      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
+      all: allSubs.length,
+    },
+    status_filter: statusFilter,
+  });
+});
+
+app.post("/admin/fb/rate", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+
+  const rate = Number(req.body.rate || 0);
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return redirectWithFlash(req, res, "/admin/fb", "সঠিক পজিটিভ রেট দিন!", "error");
+  }
+  await setSettingValue("fb_rate", String(rate));
+  return redirectWithFlash(req, res, "/admin/fb", `FB Farm রেট সফলভাবে ৳${rate} সেট করা হয়েছে!`, "success");
+});
+
+app.post("/admin/fb/:subId/:action", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+
+  const subId = Number(req.params.subId);
+  const sub = await db.select("fb_submissions", { filters: { id: subId }, single: true });
+  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/fb", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+
+  if (req.params.action === "approve") {
+    const customRate = Number(req.body.reward);
+    const reward = Number.isFinite(customRate) && customRate > 0 ? customRate : Number(sub.reward || 30);
+    await db.update("fb_submissions", { id: subId }, { status: "approved", reward });
+    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
+    if (target) {
+      await db.update("users", { id: target.id }, { balance: Number(target.balance || 0) + reward, total_earned: Number(target.total_earned || 0) + reward });
+      await db.insert("work_logs", { user_id: target.id, work_type: "FB Farm", details: `FB (${sub.uid}) Approved`, reward, status: "completed" });
+    }
+    return redirectWithFlash(req, res, "/admin/fb", `FB অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
+  }
+
+  await db.update("fb_submissions", { id: subId }, { status: "rejected" });
+  return redirectWithFlash(req, res, "/admin/fb", "FB অ্যাকাউন্ট রিজেক্ট করা হয়েছে।", "info");
+});
+
+// ---------------- ADMIN JOB POSTER (/admin/job) ----------------
+
+app.get("/admin/job", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+
+  const [jobs, allSubs, allUsers] = await Promise.all([
+    db.select("job_posts", { order: "id.desc" }),
+    db.select("job_submissions", { order: "created_at.desc", limit: 300 }),
+    safeSelect("users"),
+  ]);
+  const jobMap = Object.fromEntries(jobs.map((j: any) => [j.id, j]));
+  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
+
+  const statusReq = String(req.query.status || "pending");
+  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
+  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+    ...s,
+    job_title: jobMap[s.job_id]?.title || `Job #${s.job_id}`,
+    user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
+    user_email: userMap[s.user_id]?.email || "",
+  }));
+
+  res.render("admin_job", {
+    ...baseCtx(req, res, user, "admin"),
+    jobs,
+    submissions: filtered,
+    counts: {
+      pending: allSubs.filter((s: any) => s.status === "pending").length,
+      approved: allSubs.filter((s: any) => s.status === "approved").length,
+      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
+      all: allSubs.length,
+    },
+    status_filter: statusFilter,
+  });
+});
+
+app.post("/admin/job/add", upload.single("post_image"), async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+
+  const title = String(req.body.title || "").trim();
+  const description = String(req.body.description || "").trim();
+  const caption = String(req.body.caption || "").trim();
+  const reward = Number(req.body.reward || 15);
+
+  if (!title || !description || !caption) {
+    return redirectWithFlash(req, res, "/admin/job", "Title, Description এবং Caption সবগুলো দিন!", "error");
+  }
+
+  let imgUrl: string | null = null;
+  if (req.file?.buffer?.length) {
+    const [uploaded] = await uploadWithLoadBalancer(req.file.buffer);
+    if (uploaded) imgUrl = uploaded;
+  }
+  if (!imgUrl && String(req.body.image_url || "").trim()) {
+    imgUrl = String(req.body.image_url).trim();
+  }
+  if (!imgUrl) {
+    return redirectWithFlash(req, res, "/admin/job", "অনুগ্রহ করে Post Image আপলোড করুন অথবা Image URL দিন!", "error");
+  }
+
+  await db.insert("job_posts", {
+    title,
+    description,
+    caption,
+    image_url: imgUrl,
+    reward: Number.isFinite(reward) && reward > 0 ? reward : 15,
     is_active: true,
   });
-  return redirectWithFlash(req, res, "/admin/c", `'${finalTitle}' সফলভাবে পাবলিশ হয়েছে!`, "success");
+
+  return redirectWithFlash(req, res, "/admin/job", `'${title}' সফলভাবে পাবলিশ হয়েছে!`, "success");
 });
 
-app.post("/admin/c/task/:taskId/delete", async (req: Request, res: Response) => {
+app.post("/admin/job/:jobId/toggle", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
-  await db.delete("ai_image_tasks", { id: Number(req.params.taskId) });
-  return redirectWithFlash(req, res, "/admin/c", "ChatGPT টাস্ক ডিলিট করা হয়েছে।", "info");
+  const jobId = Number(req.params.jobId);
+  const row = await db.select("job_posts", { filters: { id: jobId }, single: true });
+  if (row) await db.update("job_posts", { id: jobId }, { is_active: !Boolean(row.is_active) });
+  return redirectWithFlash(req, res, "/admin/job", "জব পোস্ট স্ট্যাটাস পরিবর্তন হয়েছে।", "info");
 });
 
-app.post("/admin/c/submission/:subId/:action", async (req: Request, res: Response) => {
+app.post("/admin/job/:jobId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
-  const subId = Number(req.params.subId);
-  const sub = await db.select("ai_image_submissions", { filters: { id: subId }, single: true });
-  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/c", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
-
-  if (req.params.action === "approve") {
-    await db.update("ai_image_submissions", { id: subId }, { status: "approved" });
-    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
-    if (target) {
-      const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, { balance: Number(target.balance) + reward, total_earned: Number(target.total_earned) + reward });
-    }
-    return redirectWithFlash(req, res, "/admin/c", "ইমেজ অ্যাপ্রুভ হয়েছে ও ইউজারের ব্যালেন্সে টাকা যোগ হয়েছে!", "success");
-  }
-  await db.update("ai_image_submissions", { id: subId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/admin/c", "রিজেক্ট করা হয়েছে — ইউজার কাজটি আবার করতে পারবে।", "info");
+  await db.delete("job_posts", { id: Number(req.params.jobId) });
+  return redirectWithFlash(req, res, "/admin/job", "জব পোস্টটি ডিলিট করা হয়েছে।", "info");
 });
 
-app.get("/admin/s", async (req: Request, res: Response) => {
-  const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
-
-  const [pendingSubs, allUsers] = await Promise.all([
-    db.select("survey_submissions", { filters: { status: "pending" }, order: "created_at.asc,id.asc", limit: 200 }),
-    safeSelect("users"),
-  ]);
-  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
-  for (const s of pendingSubs) {
-    const u = userMap[s.user_id] || {};
-    s.user_name = u.name || `User #${s.user_id}`;
-    s.user_email = u.email || "";
-  }
-  res.render("admin_survey", { ...baseCtx(req, res, user, "admin"), submissions: pendingSubs });
-});
-
-app.post("/admin/s/:subId/:action", async (req: Request, res: Response) => {
+app.post("/admin/job/submission/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
   const subId = Number(req.params.subId);
-  const sub = await db.select("survey_submissions", { filters: { id: subId }, single: true });
-  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/s", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+  const sub = await db.select("job_submissions", { filters: { id: subId }, single: true });
+  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/job", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
 
   if (req.params.action === "approve") {
-    await db.update("survey_submissions", { id: subId }, { status: "approved" });
+    await db.update("job_submissions", { id: subId }, { status: "approved" });
     const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
     if (target) {
       const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, { balance: Number(target.balance) + reward, total_earned: Number(target.total_earned) + reward });
+      await db.update("users", { id: target.id }, { balance: Number(target.balance || 0) + reward, total_earned: Number(target.total_earned || 0) + reward });
+      await db.insert("work_logs", { user_id: target.id, work_type: "Job Poster", details: `Job #${sub.job_id} Approved`, reward, status: "completed" });
     }
-    return redirectWithFlash(req, res, "/admin/s", `সার্ভে অ্যাপ্রুভ হয়েছে ও ৳${sub.reward} যোগ হয়েছে!`, "success");
+    return redirectWithFlash(req, res, "/admin/job", `Job Poster অ্যাপ্রুভ হয়েছে ও ৳${sub.reward} যোগ হয়েছে!`, "success");
   }
-  await db.update("survey_submissions", { id: subId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/admin/s", "সার্ভে রিজেক্ট করা হয়েছে।", "info");
+
+  await db.update("job_submissions", { id: subId }, { status: "rejected" });
+  return redirectWithFlash(req, res, "/admin/job", "Job Poster সাবমিশন রিজেক্ট করা হয়েছে — ইউজার আবার জমা দিতে পারবে।", "info");
 });
 
 app.get("/admin/n", async (req: Request, res: Response) => {
