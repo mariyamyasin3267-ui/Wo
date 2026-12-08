@@ -1,209 +1,319 @@
-<%- include("partials/base_app_top", { pageTitle: "কাজের তালিকা - EverWork" }) %>
-<style>
-  .work-tile {
-    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.2s ease;
-  }
-  .work-tile:hover {
-    transform: translateY(-2px);
-    border-color: rgba(225, 29, 72, 0.35);
-    box-shadow: 0 10px 24px -10px rgba(225, 29, 72, 0.22);
-  }
-</style>
+<%- include("partials/base_app_top", { pageTitle: "কাজের হাব - EverWork" }) %>
 
-<div class="space-y-6">
-  <!-- 1. WORK HUB HERO WITH NEW CHECKLIST BOARD SVG -->
-  <section class="soft-card rounded-3xl p-6 bg-gradient-to-br from-white via-rose-50/60 to-red-50/40 flex items-center justify-between gap-6">
-    <div class="space-y-3">
-      <div class="text-xs font-bold text-rose-600">কাজের কেন্দ্র · সক্রিয় প্রজেক্ট</div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight">পছন্দমতো কাজ বেছে আয় শুরু করুন</h1>
-      <p class="text-xs sm:text-sm text-rose-800/80 max-w-lg">
-        প্রতিটি সম্পন্ন কাজের রিওয়ার্ড যাচাইয়ের পর সরাসরি আপনার মূল ব্যালেন্সে যোগ হবে।
-      </p>
+<div class="space-y-5 sm:space-y-6 w-full max-w-full min-w-0">
+  <!-- 1. MODERN SLEEK WORK HUB HERO BANNER -->
+  <section class="rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-5 sm:p-7 relative overflow-hidden shadow-[0_16px_36px_-16px_rgba(159,18,57,0.5)] min-w-0">
+    <div class="pointer-events-none absolute -top-14 -right-12 w-44 h-44 rounded-full bg-white/[0.08]"></div>
+    <div class="pointer-events-none absolute -bottom-16 -left-10 w-40 h-40 rounded-full border border-white/10"></div>
 
-      <div class="flex flex-wrap gap-2.5 pt-1">
-        <a href="/history" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
-          <i class="fa-solid fa-clock-rotate-left mr-1"></i> আয়ের হিসাব
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-2 min-w-0 flex-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-yellow-300 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider">
+          <i class="fa-solid fa-bolt-lightning text-yellow-300"></i> লাইভ টাস্ক মার্কেটপ্লেস
+        </div>
+        <h1 class="text-xl sm:text-2xl sm:text-3xl font-extrabold leading-tight text-white">
+          পছন্দমতো কাজ করে সরাসরি আয় শুরু করুন
+        </h1>
+        <p class="text-xs sm:text-sm text-rose-100/90 leading-relaxed max-w-xl font-medium">
+          ১০০% ফ্রিতে কাজ করুন — প্রতিটি অনুমোদিত কাজের রিওয়ার্ড যাচাইয়ের পর সরাসরি আপনার মূল ওয়ালেটে জমা হবে।
+        </p>
+
+        <!-- Quick Trust Badges -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="inline-flex items-center gap-1.5 bg-rose-950/40 border border-white/15 px-3 py-1 rounded-xl text-[11px] font-semibold text-rose-100">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i> কোনো ডিপোজিট ছাড়াই কাজ
+          </span>
+          <span class="inline-flex items-center gap-1.5 bg-rose-950/40 border border-white/15 px-3 py-1 rounded-xl text-[11px] font-semibold text-rose-100">
+            <i class="fa-solid fa-wallet text-yellow-300"></i> ০% ফিতে ক্যাশআউট
+          </span>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex sm:flex-col gap-2 shrink-0 pt-1 sm:pt-0">
+        <a href="/history" class="flex-1 sm:flex-none justify-center bg-white text-rose-950 px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-clock-rotate-left text-rose-600"></i> আয়ের হিসাব
         </a>
-        <a href="/refer" class="bg-white border border-rose-200 hover:bg-rose-50 text-rose-950 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
-          <i class="fa-solid fa-users text-rose-600 mr-1"></i> রেফার ও বোনাস
+        <a href="/payout" class="flex-1 sm:flex-none justify-center bg-rose-900/80 border border-white/20 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-wallet text-yellow-300"></i> উইথড্র পেজ
         </a>
       </div>
     </div>
-
-    <!-- Custom Clipboard & Coin SVG -->
-    <div class="hidden sm:flex shrink-0">
-      <svg viewBox="0 0 130 130" class="w-28 h-28" xmlns="http://www.w3.org/2000/svg">
-        <rect x="10" y="10" width="110" height="110" rx="28" fill="#ffe4e6" />
-        <rect x="28" y="24" width="68" height="84" rx="12" fill="#ffffff" stroke="#fecdd3" stroke-width="2.5" />
-        <rect x="46" y="18" width="32" height="12" rx="6" fill="#e11d48" />
-        <path d="M40 50l5 5 9-9" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="60" y="48" width="24" height="5" rx="2.5" fill="#881337" />
-        <path d="M40 70l5 5 9-9" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="60" y="68" width="20" height="5" rx="2.5" fill="#881337" />
-        <circle cx="96" cy="92" r="20" fill="#fbbf24" stroke="#ffffff" stroke-width="3" />
-        <text x="96" y="98" text-anchor="middle" fill="#881337" font-size="17" font-weight="800" font-family="sans-serif">৳</text>
-      </svg>
-    </div>
   </section>
 
-  <!-- 2. ACTIVE WORKS GRID -->
-  <section class="space-y-3">
-    <div class="flex items-center justify-between px-0.5">
-      <h2 class="font-extrabold text-base text-rose-950">চলমান কাজসমূহ</h2>
-      <span class="text-xs font-semibold text-rose-600 tabular-nums">৬টি বিভাগ চালু আছে</span>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-      <a href="/task" class="work-tile rounded-2xl p-5 flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-            <i class="fa-solid fa-list-check"></i>
+  <!-- 2. SPECIAL TASK (স্পেশাল টাস্ক) PROMINENT FEATURE CARD -->
+  <section class="w-full min-w-0">
+    <a href="/premium" class="block rounded-3xl bg-gradient-to-r from-amber-500 via-rose-600 to-rose-900 text-white p-5 sm:p-6 shadow-md hover:opacity-95 transition-all overflow-hidden relative group border border-amber-300/30">
+      <div class="pointer-events-none absolute -right-6 -bottom-8 text-white/10 text-9xl group-hover:scale-105 transition-transform">
+        <i class="fa-solid fa-star"></i>
+      </div>
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+          <div class="w-12 h-12 rounded-2xl bg-yellow-300 text-rose-950 flex items-center justify-center text-xl shrink-0 shadow-md">
+            <i class="fa-solid fa-star text-amber-600"></i>
           </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-rose-600">জনপ্রিয় · তাৎক্ষণিক কাজ</div>
-            <h3 class="font-bold text-sm text-rose-950 truncate">মাইক্রো টাস্ক (Micro Task)</h3>
-            <p class="text-xs text-rose-800/75 truncate">ফলো, ভিজিট ও অ্যাপ রিভিউ টাস্ক</p>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-xs text-rose-400 group-hover:text-rose-700 shrink-0"></i>
-      </a>
-
-      <a href="/work/typing" class="work-tile rounded-2xl p-5 flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-lg shrink-0 group-hover:bg-sky-700 group-hover:text-white transition-colors">
-            <i class="fa-solid fa-keyboard"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-sky-700">সহজ ডাটা এন্ট্রি</div>
-            <h3 class="font-bold text-sm text-rose-950 truncate">ইমেজ টাইপিং টাস্ক</h3>
-            <p class="text-xs text-rose-800/75 truncate">ছবিতে থাকা লেখা নির্ভুলভাবে লিখুন</p>
+          <div class="space-y-1 min-w-0">
+            <div class="inline-flex items-center gap-1.5 bg-yellow-300/25 border border-yellow-200/40 text-yellow-200 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase">
+              <i class="fa-solid fa-bolt text-yellow-300"></i> স্পেশাল টাস্ক জোন (Special Task)
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold leading-snug">হাই-ভ্যালু স্পেশাল কাজসমূহ</h2>
+            <p class="text-xs text-rose-100/90 leading-relaxed">
+              ফেসবুক, ইউটিউব, প্লে-স্টোর ও গুগল ম্যাপসহ ৬৫+ স্পেশাল হাই-রিওয়ার্ড কাজ (১৫৳ – ৫০৳ প্রতি কাজ)
+            </p>
           </div>
         </div>
-        <i class="fa-solid fa-chevron-right text-xs text-rose-400 group-hover:text-sky-700 shrink-0"></i>
-      </a>
-
-      <a href="/work/job" class="work-tile rounded-2xl p-5 flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-lg shrink-0 group-hover:bg-rose-700 group-hover:text-white transition-colors">
-            <i class="fa-solid fa-bullhorn"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-rose-700">নতুন · হাই রিওয়ার্ড</div>
-            <h3 class="font-bold text-sm text-rose-950 truncate">Job Poster</h3>
-            <p class="text-xs text-rose-800/75 truncate">ক্যাপশন ও ছবি ফেসবুকে পোস্ট করে আয় করুন</p>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-xs text-rose-400 group-hover:text-rose-700 shrink-0"></i>
-      </a>
-
-      <a href="/work/fbfarm" class="work-tile rounded-2xl p-5 flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-            <i class="fa-brands fa-facebook"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-blue-600">লাইভ · অ্যাকাউন্ট সাবমিশন</div>
-            <h3 class="font-bold text-sm text-rose-950 truncate">FB Farm</h3>
-            <p class="text-xs text-rose-800/75 truncate">UID, Pass, 2FA ও Email জমা দিয়ে আয়</p>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-xs text-rose-400 group-hover:text-blue-600 shrink-0"></i>
-      </a>
-
-      <a href="/work/igfarm" class="work-tile rounded-2xl p-5 flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg shrink-0 group-hover:bg-pink-600 group-hover:text-white transition-colors">
-            <i class="fa-brands fa-instagram"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-pink-600">লাইভ · ইনস্টাগ্রাম টাস্ক</div>
-            <h3 class="font-bold text-sm text-rose-950 truncate">IG Farm</h3>
-            <p class="text-xs text-rose-800/75 truncate">IG অ্যাকাউন্ট সাবমিট করে রিওয়ার্ড পান</p>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-xs text-rose-400 group-hover:text-pink-600 shrink-0"></i>
-      </a>
-
-      <a href="/work/runner-game" class="work-tile rounded-2xl p-5 flex items-center justify-between gap-3 group">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-            <i class="fa-solid fa-person-running"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-amber-700">দৈনিক ৭ বার খেলার সুযোগ · স্পেশাল রিওয়ার্ড</div>
-            <h3 class="font-bold text-sm text-rose-950 truncate">কয়েন স্প্রিন্ট গেম (Coin Sprint)</h3>
-            <p class="text-xs text-rose-800/75 truncate">বাধা পেরিয়ে কয়েন সংগ্রহ করে প্রতিদিন ৭ বার খেলুন</p>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-xs text-rose-400 group-hover:text-amber-600 shrink-0"></i>
-      </a>
-    </div>
-  </section>
-
-  <!-- 3. PREMIUM TASKS BANNER -->
-  <a href="/premium" class="block rounded-3xl bg-gradient-to-r from-rose-700 to-rose-900 text-white p-5 sm:p-6 hover:opacity-95 transition-opacity">
-    <div class="flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-11 h-11 rounded-xl bg-yellow-300 text-rose-950 flex items-center justify-center text-lg shrink-0">
-          <i class="fa-solid fa-crown"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="text-[11px] font-semibold text-yellow-300">বড় প্রজেক্ট · ৭০৳ – ১৫০৳ প্রতি কাজ</div>
-          <div class="font-extrabold text-sm sm:text-base truncate">প্রিমিয়াম টাস্ক জোন</div>
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t border-white/15 sm:border-0">
+          <span class="text-xs font-extrabold text-yellow-300 bg-black/25 px-3 py-1.5 rounded-xl border border-white/10">
+            ১৫৳ – ৫০৳
+          </span>
+          <span class="bg-white text-rose-950 px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+            স্পেশাল টাস্ক দেখুন <i class="fa-solid fa-arrow-right text-[10px] text-rose-600"></i>
+          </span>
         </div>
       </div>
-      <span class="bg-white/15 border border-white/25 px-4 py-2 rounded-xl text-xs font-bold shrink-0">প্রবেশ করুন →</span>
-    </div>
-  </a>
+    </a>
+  </section>
 
-  <!-- 4. UPCOMING SOCIAL ACCOUNT TASKS -->
-  <section class="space-y-3">
-    <h2 class="font-extrabold text-sm text-rose-950">আসন্ন ডিজিটাল অ্যাকাউন্ট টাস্ক (শীঘ্রই চালু হবে)</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <a href="/work/gmail-sell" class="work-tile rounded-2xl p-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-base shrink-0">
+  <!-- 3. ACTIVE TASKS SECTION -->
+  <section class="space-y-3.5 w-full min-w-0">
+    <div class="flex items-center justify-between px-1">
+      <div>
+        <h2 class="font-extrabold text-base sm:text-lg text-rose-950">চলমান কাজের তালিকা</h2>
+        <p class="text-[11px] text-rose-600/85 font-medium">আপনার পছন্দসই ক্যাটাগরি বেছে নিয়ে কাজ শুরু করুন</p>
+      </div>
+      <span class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-xl">
+        ৬টি মাধ্যম চালু
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full min-w-0">
+      <!-- 1. Micro Task -->
+      <a href="/task" class="soft-card rounded-3xl p-5 flex flex-col justify-between gap-4 border border-rose-200/80 hover:border-rose-400 hover:shadow-md transition-all group bg-white">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100">ইনস্ট্যান্ট কাজ</span>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate">মাইক্রো টাস্ক (Micro Task)</h3>
+              <p class="text-xs text-rose-700/80 leading-snug">সোশ্যাল মিডিয়া পেজ ফলো, চ্যানেল সাবস্ক্রাইব ও অ্যাপ ভিজিট</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-rose-100 text-xs">
+          <span class="font-extrabold text-rose-900 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-100">
+            ৳১ – ৳৫ / কাজ
+          </span>
+          <span class="text-rose-600 font-extrabold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            কাজ শুরু করুন <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- 2. Typing Task (Clean Bengali Title: টাইপিং টাস্ক) -->
+      <a href="/work/typing" class="soft-card rounded-3xl p-5 flex flex-col justify-between gap-4 border border-sky-200/80 hover:border-sky-400 hover:shadow-md transition-all group bg-white">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-keyboard"></i>
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-100">সহজ কাজ</span>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate">টাইপিং টাস্ক (Typing Task)</h3>
+              <p class="text-xs text-sky-800/80 leading-snug">দেখে দেখে সহজ লেখা নির্ভুল টাইপ করে দ্রুত রিওয়ার্ড অর্জন</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-sky-100 text-xs">
+          <span class="font-extrabold text-sky-900 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-100">
+            ৳০.৫০ – ৳২ / টাইপ
+          </span>
+          <span class="text-sky-700 font-extrabold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            টাইপ করুন <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- 3. Job Poster -->
+      <a href="/work/job" class="soft-card rounded-3xl p-5 flex flex-col justify-between gap-4 border border-red-200/80 hover:border-red-400 hover:shadow-md transition-all group bg-white">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-bullhorn"></i>
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-100">হাই রিওয়ার্ড</span>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate">Job Poster</h3>
+              <p class="text-xs text-red-800/80 leading-snug">ক্যাপশন ও ছবি ফেসবুকে পোস্ট করে স্ক্রিনশট প্রুফ জমা দিন</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-red-100 text-xs">
+          <span class="font-extrabold text-red-900 bg-red-50 px-2.5 py-1 rounded-lg border border-red-100">
+            ৳৫ – ৳১৫ / পোস্ট
+          </span>
+          <span class="text-red-600 font-extrabold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            পোস্ট জব দেখুন <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- 4. FB Farm -->
+      <a href="/work/fbfarm" class="soft-card rounded-3xl p-5 flex flex-col justify-between gap-4 border border-blue-200/80 hover:border-blue-400 hover:shadow-md transition-all group bg-white">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <i class="fa-brands fa-facebook"></i>
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">অ্যাকাউন্ট জমা</span>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate">FB Farm</h3>
+              <p class="text-xs text-blue-800/80 leading-snug">UID, পাসওয়ার্ড, 2FA কী ও ইমেইল সাবমিট করে আয় করুন</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-blue-100 text-xs">
+          <span class="font-extrabold text-blue-900 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">
+            ৳১০ – ৳২৫ / আইডি
+          </span>
+          <span class="text-blue-600 font-extrabold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            সাবমিট করুন <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- 5. IG Farm -->
+      <a href="/work/igfarm" class="soft-card rounded-3xl p-5 flex flex-col justify-between gap-4 border border-pink-200/80 hover:border-pink-400 hover:shadow-md transition-all group bg-white">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <i class="fa-brands fa-instagram"></i>
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-pink-50 text-pink-700 border border-pink-100">ইনস্টাগ্রাম ফার্ম</span>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate">IG Farm</h3>
+              <p class="text-xs text-pink-800/80 leading-snug">ইনস্টাগ্রাম অ্যাকাউন্ট সাবমিট করে দ্রুত ভেরিফাইড রিওয়ার্ড পান</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-pink-100 text-xs">
+          <span class="font-extrabold text-pink-900 bg-pink-50 px-2.5 py-1 rounded-lg border border-pink-100">
+            ৳৮ – ৳২০ / আইডি
+          </span>
+          <span class="text-pink-600 font-extrabold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            সাবমিট করুন <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </span>
+        </div>
+      </a>
+
+      <!-- 6. Coin Sprint Game -->
+      <a href="/work/runner-game" class="soft-card rounded-3xl p-5 flex flex-col justify-between gap-4 border border-amber-200/80 hover:border-amber-400 hover:shadow-md transition-all group bg-white">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-person-running"></i>
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-100">দৈনিক ৭ বার সুযোগ</span>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate">কয়েন স্প্রিন্ট গেম (Coin Sprint)</h3>
+              <p class="text-xs text-amber-800/80 leading-snug">বাধা পেরিয়ে কয়েন তুলুন এবং দৈনিক হাই স্কোর বোনাস পান</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-amber-100 text-xs">
+          <span class="font-extrabold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-100">
+            দৈনিক বোনাস রিওয়ার্ড
+          </span>
+          <span class="text-amber-700 font-extrabold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            খেলুন ও জিতুন <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. UPCOMING DIGITAL ASSETS SECTION -->
+  <section class="space-y-3 w-full min-w-0">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">আসন্ন ডিজিটাল অ্যাকাউন্ট টাস্ক</h2>
+      <span class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+        শীঘ্রই চালু হবে
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full min-w-0">
+      <a href="/work/gmail-sell" class="soft-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 border border-red-100/80 hover:border-red-300 transition-colors bg-white">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-lg shrink-0 border border-red-100">
             <i class="fa-solid fa-envelope"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-xs text-rose-950 truncate">Gmail Account Sell</div>
-            <div class="text-[11px] text-rose-600">শীঘ্রই আসছে · Coming Soon</div>
+            <div class="font-extrabold text-sm text-rose-950 truncate">Gmail Account Sell</div>
+            <p class="text-xs text-rose-600/80 font-medium truncate mt-0.5">নতুন জিমেইল অ্যাকাউন্ট তৈরি করে বিক্রয় ব্যবস্থা</p>
           </div>
         </div>
-        <i class="fa-solid fa-hourglass-half text-xs text-rose-400 shrink-0"></i>
+        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 shrink-0">
+          Coming Soon
+        </span>
       </a>
-      <a href="/work/github-sell" class="work-tile rounded-2xl p-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center text-base shrink-0">
+
+      <a href="/work/github-sell" class="soft-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 border border-slate-200/80 hover:border-slate-400 transition-colors bg-white">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg shrink-0 border border-slate-200">
             <i class="fa-brands fa-github"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-xs text-rose-950 truncate">GitHub Account Sell</div>
-            <div class="text-[11px] text-rose-600">শীঘ্রই আসছে · Coming Soon</div>
+            <div class="font-extrabold text-sm text-rose-950 truncate">GitHub Account Sell</div>
+            <p class="text-xs text-slate-600 font-medium truncate mt-0.5">ভেরিফাইড গিটহাব অ্যাকাউন্ট জমা ও বিক্রয়</p>
           </div>
         </div>
-        <i class="fa-solid fa-hourglass-half text-xs text-rose-400 shrink-0"></i>
+        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 shrink-0">
+          Coming Soon
+        </span>
       </a>
     </div>
   </section>
 
-  <!-- 5. REFERRAL LINK COPY CARD -->
-  <section class="soft-card rounded-3xl p-5 space-y-3">
+  <!-- 5. REFERRAL QUICK ACTION CARD -->
+  <section class="soft-card rounded-3xl p-5 sm:p-6 space-y-3.5 bg-gradient-to-r from-rose-50/70 via-white to-red-50/50 border border-rose-200/80 w-full min-w-0">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 class="font-extrabold text-sm text-rose-950">রেফার করে আয় বাড়ান</h2>
-        <p class="text-xs text-rose-600">প্রতি সফল রেফারে আপনি ৳৮ ও বন্ধু পাবে ৳১০ ওয়েলকাম বোনাস</p>
+        <h2 class="font-extrabold text-base text-rose-950">বন্ধুকে ইনভাইট করে বাড়তি আয়</h2>
+        <p class="text-xs text-rose-700/80 font-medium mt-0.5">প্রতি সফল রেফারে আপনি পাবেন ৳৮ এবং বন্ধু পাবে ৳১০ ওয়েলকাম বোনাস</p>
       </div>
-      <a href="/refer" class="text-xs font-bold text-rose-700 hover:underline">বিস্তারিত →</a>
+      <a href="/refer" class="text-xs font-extrabold text-rose-600 hover:underline">
+        রেফার পেজ →
+      </a>
     </div>
+
     <div class="flex flex-col sm:flex-row gap-2">
       <input id="work-ref-link-input" type="text" readonly value="<%= baseUrl %>signup?ref=<%= user.referral_code %>"
-             class="flex-1 bg-rose-50/70 border border-rose-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-rose-950 focus:outline-none" />
+             class="flex-1 bg-white border border-rose-200 rounded-2xl px-4 py-3 text-xs font-semibold text-rose-950 focus:outline-none" />
       <button id="work-copy-ref" onclick="copyText(document.getElementById('work-ref-link-input').value, 'work-copy-ref')"
-              class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shrink-0 transition-colors">
-        <i class="fa-solid fa-copy mr-1"></i> লিংক কপি
+              class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-3 rounded-2xl text-xs font-extrabold shrink-0 transition-colors shadow-xs">
+        <i class="fa-solid fa-copy mr-1.5"></i> লিংক কপি করুন
       </button>
     </div>
   </section>
 </div>
+
 <%- include("partials/base_app_bottom") %>

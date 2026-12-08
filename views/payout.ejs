@@ -4,54 +4,124 @@
 <% const min_ref = 4; %>
 <% const can_withdraw = bal >= min_wd && (typeof referral_count !== 'undefined' ? referral_count : 0) >= min_ref; %>
 
-<div class="max-w-3xl mx-auto space-y-6">
-  <!-- Gorgeous Redesigned Wallet Banner with Clear Text -->
-  <div class="rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-6 sm:p-7 relative overflow-hidden shadow-[0_18px_40px_-18px_rgba(159,18,57,0.55)] space-y-5">
+<div class="max-w-3xl mx-auto space-y-4 sm:space-y-5">
+  <!-- Compact & Sleek Wallet Banner -->
+  <div class="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-4 sm:p-5 relative overflow-hidden shadow-md space-y-3">
     <!-- Geometric Accents -->
-    <div class="pointer-events-none absolute -top-16 -right-14 w-56 h-56 rounded-full bg-white/[0.07]"></div>
+    <div class="pointer-events-none absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/[0.07]"></div>
     
-    <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-yellow-300 text-[11px] font-extrabold uppercase tracking-wider mb-2">
-          <i class="fa-solid fa-shield-halved"></i> ০% ফি উইথড্রয়াল সিস্টেম
+    <div class="relative z-10 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-yellow-300 text-[10px] font-extrabold uppercase tracking-wider mb-1">
+          <i class="fa-solid fa-shield-halved text-[9px]"></i> ০% ফি উইথড্রয়াল
         </div>
-        <div class="text-xs font-medium text-rose-200">উত্তোলনযোগ্য ব্যালেন্স</div>
-        <div class="text-4xl sm:text-[42px] font-extrabold mt-1 tracking-tight tabular-nums">৳<%= Number(bal).toFixed(2) %></div>
+        <div class="text-[11px] font-medium text-rose-200">উত্তোলনযোগ্য ব্যালেন্স</div>
+        <div class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums mt-0.5 leading-none">
+          ৳<%= Number(bal).toFixed(2) %>
+        </div>
       </div>
 
-      <div class="bg-rose-950/40 border border-white/15 rounded-2xl p-4 text-center tabular-nums min-w-[150px]">
-        <div class="text-[11px] text-rose-200 font-semibold">শর্ত পূরণ</div>
-        <div class="text-lg font-extrabold text-yellow-300 mt-0.5"><%= referral_count %> / <%= min_ref %> রেফার</div>
-        <div class="text-[10px] text-rose-100/80 mt-0.5">মিনিমাম উইথড্র: ৩০০৳</div>
+      <div class="bg-rose-950/50 border border-white/15 rounded-xl px-3.5 py-2 text-right tabular-nums shrink-0">
+        <div class="text-[10px] text-rose-200 font-medium">শর্ত: <%= min_ref %>টি রেফার</div>
+        <div class="text-sm sm:text-base font-extrabold text-yellow-300"><%= referral_count %> / <%= min_ref %> সম্পন্ন</div>
+        <div class="text-[9px] text-rose-100/70">মিনিমাম ৳<%= min_wd %></div>
       </div>
     </div>
 
-    <!-- Clear Required Notice Box -->
-    <div class="relative z-10 bg-white/10 border border-white/20 rounded-2xl p-4 flex items-center gap-3 backdrop-blur-xs">
-      <div class="w-9 h-9 rounded-xl bg-yellow-300 text-rose-950 flex items-center justify-center shrink-0 font-extrabold text-sm shadow-inner">
-        <i class="fa-solid fa-bullhorn"></i>
-      </div>
-      <div class="text-xs sm:text-sm font-extrabold text-white leading-relaxed">
+    <!-- Clear Required Notice Box (Compact) -->
+    <div class="relative z-10 bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2.5 backdrop-blur-xs">
+      <span class="w-6 h-6 rounded-lg bg-yellow-300 text-rose-950 flex items-center justify-center shrink-0 text-xs font-bold shadow-xs">
+        <i class="fa-solid fa-bullhorn text-[11px]"></i>
+      </span>
+      <p class="text-xs font-bold text-white leading-snug">
         আপনি ১০০% ফ্রি তে কাজ করে টাকা তুলতে পারবেন, কোনো ডিপোজিট করতে হবে না!
-      </div>
+      </p>
     </div>
   </div>
 
-  <!-- Progress Bar Card -->
-  <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-3 shadow-sm bg-white border border-rose-100">
-    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
-      <span class="text-rose-950">
-        <% if (can_withdraw) { %>
-        <span class="text-green-600 inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> উইথড্র রিকুয়েস্ট করার জন্য প্রস্তুত!</span>
-        <% } else { %>
-        <span class="text-amber-700 inline-flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> ৩০০৳ ও ৪টি সফল রেফার প্রয়োজন (বর্তমান: <%= referral_count %> রেফার)</span>
-        <% } %>
-      </span>
-      <span class="text-rose-600 font-extrabold">৳<%= Number(bal).toFixed(0) %> / ৳<%= min_wd %></span>
+  <!-- Redesigned Modern Dual-Milestone Progress Tracker -->
+  <% 
+    const bal_pct = Math.min(Math.round((bal / min_wd) * 100), 100); 
+    const ref_pct = Math.min(Math.round((referral_count / min_ref) * 100), 100);
+    const overall_pct = Math.round((bal_pct + ref_pct) / 2);
+  %>
+  <div class="soft-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-sm bg-white border border-rose-200/80">
+    <div class="flex items-center justify-between gap-2 border-b border-rose-100/80 pb-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs shrink-0">
+          <i class="fa-solid fa-chart-line"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="text-xs sm:text-sm font-extrabold text-rose-950 leading-tight truncate">উইথড্র অগ্রগতি ট্র্যাকার</h3>
+          <p class="text-[10px] text-rose-600/80 font-medium truncate">শর্ত পূরণ হলেই স্বয়ংক্রিয়ভাবে উইথড্র আনলক হবে</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="text-xs sm:text-sm font-extrabold <%= can_withdraw ? 'text-green-600' : 'text-rose-600' %> tabular-nums">
+          <%= overall_pct %>%
+        </span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full <%= can_withdraw ? 'bg-green-100 text-green-700' : 'bg-rose-100 text-rose-700' %>">
+          <%= can_withdraw ? 'প্রস্তুত' : 'চলমান' %>
+        </span>
+      </div>
     </div>
-    <div class="w-full h-3 bg-rose-100/80 rounded-full overflow-hidden p-0.5 border border-rose-200/50">
-      <% const bal_pct = Math.min(Math.round((bal / min_wd) * 100), 100); %>
-      <div class="h-full bg-gradient-to-r from-rose-500 to-rose-700 rounded-full transition-all" style="width: <%= bal_pct %>%"></div>
+
+    <!-- Dual Metric Cards -->
+    <div class="grid grid-cols-2 gap-2.5 text-xs">
+      <!-- Metric 1: Balance -->
+      <div class="rounded-xl p-2.5 sm:p-3 bg-gradient-to-br from-rose-50/60 to-white border border-rose-100 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-bold">
+          <span class="text-rose-900 inline-flex items-center gap-1">
+            <i class="fa-solid fa-coins text-amber-500 text-[10px]"></i> ব্যালেন্স
+          </span>
+          <span class="<%= bal >= min_wd ? 'text-green-600' : 'text-rose-600' %> font-extrabold tabular-nums">
+            <%= bal_pct %>%
+          </span>
+        </div>
+        <div class="w-full h-2 bg-rose-100 rounded-full overflow-hidden p-[1px]">
+          <div class="h-full bg-gradient-to-r from-rose-500 to-rose-700 rounded-full transition-all" style="width: <%= bal_pct %>%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-rose-700/80 font-semibold tabular-nums">
+          <span>৳<%= Number(bal).toFixed(0) %></span>
+          <span>লক্ষ্য ৳<%= min_wd %></span>
+        </div>
+      </div>
+
+      <!-- Metric 2: Referral -->
+      <div class="rounded-xl p-2.5 sm:p-3 bg-gradient-to-br from-rose-50/60 to-white border border-rose-100 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-bold">
+          <span class="text-rose-900 inline-flex items-center gap-1">
+            <i class="fa-solid fa-users text-rose-500 text-[10px]"></i> রেফারেল
+          </span>
+          <span class="<%= referral_count >= min_ref ? 'text-green-600' : 'text-rose-600' %> font-extrabold tabular-nums">
+            <%= ref_pct %>%
+          </span>
+        </div>
+        <div class="w-full h-2 bg-rose-100 rounded-full overflow-hidden p-[1px]">
+          <div class="h-full bg-gradient-to-r from-amber-500 to-rose-600 rounded-full transition-all" style="width: <%= ref_pct %>%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-rose-700/80 font-semibold tabular-nums">
+          <span><%= referral_count %> জন</span>
+          <span>লক্ষ্য <%= min_ref %> জন</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Overall Master Progress Track -->
+    <div class="space-y-1.5 pt-0.5">
+      <div class="w-full h-2.5 bg-rose-100/90 rounded-full overflow-hidden p-0.5 border border-rose-200/50">
+        <div class="h-full <%= can_withdraw ? 'bg-gradient-to-r from-green-500 to-emerald-600' : 'bg-gradient-to-r from-rose-500 via-amber-500 to-rose-700' %> rounded-full transition-all" style="width: <%= overall_pct %>%"></div>
+      </div>
+      <div class="flex items-center justify-between text-[10px] font-bold text-rose-800">
+        <span>
+          <% if (can_withdraw) { %>
+          <i class="fa-solid fa-circle-check text-green-600 mr-1"></i> উইথড্র রিকুয়েস্ট করার সকল শর্ত পূরণ হয়েছে!
+          <% } else { %>
+          <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> ন্যূনতম ৩০০৳ এবং ৪টি সফল রেফার প্রয়োজন
+          <% } %>
+        </span>
+        <span class="text-rose-600 font-extrabold tabular-nums"><%= overall_pct %>/১০০%</span>
+      </div>
     </div>
   </div>
 
