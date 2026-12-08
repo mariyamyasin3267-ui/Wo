@@ -4,125 +4,172 @@
 <% const min_ref = 4; %>
 <% const can_withdraw = bal >= min_wd && (typeof referral_count !== 'undefined' ? referral_count : 0) >= min_ref; %>
 
-<div class="max-w-3xl mx-auto space-y-5">
-  <!-- Wallet Header -->
-  <div class="rounded-3xl bg-gradient-to-br from-rose-600 to-rose-900 text-white p-6 flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <div class="text-xs font-medium text-rose-200">০% চার্জ · শর্ত: ৩০০৳ ও ৪টি সফল রেফার</div>
-      <div class="text-xs text-rose-100 mt-2">উত্তোলনযোগ্য ব্যালেন্স</div>
-      <div class="text-3xl font-extrabold mt-0.5 tabular-nums">৳<%= Number((bal) || 0).toFixed(2) %></div>
+<div class="max-w-3xl mx-auto space-y-6">
+  <!-- Gorgeous Redesigned Wallet Banner with Clear Text -->
+  <div class="rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-6 sm:p-7 relative overflow-hidden shadow-[0_18px_40px_-18px_rgba(159,18,57,0.55)] space-y-5">
+    <!-- Geometric Accents -->
+    <div class="pointer-events-none absolute -top-16 -right-14 w-56 h-56 rounded-full bg-white/[0.07]"></div>
+    
+    <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-yellow-300 text-[11px] font-extrabold uppercase tracking-wider mb-2">
+          <i class="fa-solid fa-shield-halved"></i> ০% ফি উইথড্রয়াল সিস্টেম
+        </div>
+        <div class="text-xs font-medium text-rose-200">উত্তোলনযোগ্য ব্যালেন্স</div>
+        <div class="text-4xl sm:text-[42px] font-extrabold mt-1 tracking-tight tabular-nums">৳<%= Number(bal).toFixed(2) %></div>
+      </div>
+
+      <div class="bg-rose-950/40 border border-white/15 rounded-2xl p-4 text-center tabular-nums min-w-[150px]">
+        <div class="text-[11px] text-rose-200 font-semibold">শর্ত পূরণ</div>
+        <div class="text-lg font-extrabold text-yellow-300 mt-0.5"><%= referral_count %> / <%= min_ref %> রেফার</div>
+        <div class="text-[10px] text-rose-100/80 mt-0.5">মিনিমাম উইথড্র: ৩০০৳</div>
+      </div>
     </div>
-    <div class="bg-white/15 border border-white/20 rounded-2xl px-5 py-3 text-center tabular-nums">
-      <div class="text-[11px] text-rose-100 font-medium">শর্ত পূরণ</div>
-      <div class="text-sm font-extrabold text-yellow-300"><%= referral_count %> / <%= min_ref %> রেফার</div>
+
+    <!-- Clear Required Notice Box -->
+    <div class="relative z-10 bg-white/10 border border-white/20 rounded-2xl p-4 flex items-center gap-3 backdrop-blur-xs">
+      <div class="w-9 h-9 rounded-xl bg-yellow-300 text-rose-950 flex items-center justify-center shrink-0 font-extrabold text-sm shadow-inner">
+        <i class="fa-solid fa-bullhorn"></i>
+      </div>
+      <div class="text-xs sm:text-sm font-extrabold text-white leading-relaxed">
+        আপনি ১০০% ফ্রি তে কাজ করে টাকা তুলতে পারবেন, কোনো ডিপোজিট করতে হবে না!
+      </div>
     </div>
   </div>
 
-  <!-- Progress Bar -->
-  <div class="soft-card rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs tabular-nums">
-    <div class="flex items-center justify-between font-bold">
+  <!-- Progress Bar Card -->
+  <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-3 shadow-sm bg-white border border-rose-100">
+    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
       <span class="text-rose-950">
         <% if (can_withdraw) { %>
-        <i class="fa-solid fa-circle-check text-green-600 mr-1"></i> উইথড্র রিকুয়েস্ট করার জন্য প্রস্তুত
+        <span class="text-green-600 inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> উইথড্র রিকুয়েস্ট করার জন্য প্রস্তুত!</span>
         <% } else { %>
-        <i class="fa-solid fa-lock text-amber-600 mr-1"></i> উইথড্র করতে ৩০০৳ এবং ৪টি রেফার প্রয়োজন (আপনার আছে <%= referral_count %>টি)
+        <span class="text-amber-700 inline-flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> ৩০০৳ ও ৪টি সফল রেফার প্রয়োজন (বর্তমান: <%= referral_count %> রেফার)</span>
         <% } %>
       </span>
-      <span class="text-rose-700 font-extrabold">৳<%= Number((bal) || 0).toFixed(2) %> / ৳<%= Number((min_wd) || 0).toFixed(0) %></span>
+      <span class="text-rose-600 font-extrabold">৳<%= Number(bal).toFixed(0) %> / ৳<%= min_wd %></span>
     </div>
-    <div class="w-full h-2 bg-rose-100 rounded-full overflow-hidden">
+    <div class="w-full h-3 bg-rose-100/80 rounded-full overflow-hidden p-0.5 border border-rose-200/50">
       <% const bal_pct = Math.min(Math.round((bal / min_wd) * 100), 100); %>
-      <div class="h-full bg-rose-600 rounded-full transition-all" style="width: <%= bal_pct %>%"></div>
+      <div class="h-full bg-gradient-to-r from-rose-500 to-rose-700 rounded-full transition-all" style="width: <%= bal_pct %>%"></div>
     </div>
   </div>
 
-  <!-- Withdraw Form -->
-  <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-4">
-    <h2 class="font-extrabold text-base text-rose-950">পেমেন্ট রিকুয়েস্ট ফর্ম</h2>
-
-    <form action="/payout" method="POST" class="space-y-4">
+  <!-- Redesigned Withdrawal Form with ImgBB Icons -->
+  <div class="soft-card rounded-3xl p-6 sm:p-7 space-y-6 shadow-md bg-white border border-rose-200/80">
+    <div class="flex items-center justify-between border-b border-rose-100 pb-4">
       <div>
-        <label class="text-xs font-bold block mb-2 text-rose-900">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
+        <h2 class="font-extrabold text-base sm:text-lg text-rose-950">পেমেন্ট রিকুয়েস্ট ফর্ম</h2>
+        <p class="text-xs text-rose-600/80 font-medium">আপনার সঠিক পার্সোনাল অ্যাকাউন্ট নম্বর দিয়ে উইথড্র পাঠান</p>
+      </div>
+      <span class="text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl">
+        ফি: ০% (সম্পূর্ণ ফ্রি)
+      </span>
+    </div>
+
+    <form action="/payout" method="POST" class="space-y-5">
+      <div>
+        <label class="text-xs font-extrabold block mb-2.5 text-rose-950">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
         <input type="hidden" name="method" id="selected-method" value="bKash" />
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-3 gap-3">
+          <!-- bKash -->
           <button type="button" onclick="selectMethod('bKash', this)"
-                  class="method-btn py-3 px-2 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-950 font-bold text-xs flex flex-col items-center gap-1 transition">
-            <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg"><path d="M8 10l12 6 10-8-4 14 6 6-14-2-8 6 2-12z" fill="#e2136e"/><path d="M20 16l10-8-4 14z" fill="#b80b57"/></svg>
-            <span>bKash</span>
+                  class="method-btn py-3.5 px-3 rounded-2xl border-2 border-rose-600 bg-rose-50/80 text-rose-950 font-extrabold text-xs flex flex-col items-center gap-2 transition shadow-xs">
+            <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-9 h-9 object-contain rounded-xl border border-rose-200 bg-white p-1" />
+            <span>বিকাশ (bKash)</span>
           </button>
 
+          <!-- Nagad -->
           <button type="button" onclick="selectMethod('Nagad', this)"
-                  class="method-btn py-3 px-2 rounded-xl border border-rose-200 bg-white text-rose-900 font-bold text-xs flex flex-col items-center gap-1 transition">
-            <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#f26522"/><path d="M13 24c2-8 9-12 15-10-4 2-6 5-7 10z" fill="#ffffff"/><circle cx="25" cy="24" r="3" fill="#ffd200"/></svg>
-            <span>Nagad</span>
+                  class="method-btn py-3.5 px-3 rounded-2xl border border-rose-200 bg-white text-rose-900 font-extrabold text-xs flex flex-col items-center gap-2 transition hover:bg-rose-50/40">
+            <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-9 h-9 object-contain rounded-xl border border-rose-200 bg-white p-1" />
+            <span>নগদ (Nagad)</span>
           </button>
 
+          <!-- Rocket -->
           <button type="button" onclick="selectMethod('Rocket', this)"
-                  class="method-btn py-3 px-2 rounded-xl border border-rose-200 bg-white text-rose-900 font-bold text-xs flex flex-col items-center gap-1 transition">
-            <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#8c3494"/><path d="M20 9c4 4 6 9 6 14l-6 4-6-4c0-5 2-10 6-14z" fill="#ffffff"/><circle cx="20" cy="18" r="2.5" fill="#8c3494"/></svg>
-            <span>Rocket</span>
+                  class="method-btn py-3.5 px-3 rounded-2xl border border-rose-200 bg-white text-rose-900 font-extrabold text-xs flex flex-col items-center gap-2 transition hover:bg-rose-50/40">
+            <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-9 h-9 object-contain rounded-xl border border-rose-200 bg-white p-1" />
+            <span>রকেট (Rocket)</span>
           </button>
         </div>
       </div>
 
-      <div>
-        <label id="account-label" class="text-xs font-bold block mb-1 text-rose-900">bKash নম্বর</label>
-        <input id="account-input" type="text" name="account_number" required placeholder="01XXXXXXXXX (Personal)"
-               class="w-full px-4 py-3 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      <div class="space-y-1.5">
+        <label id="account-label" class="text-xs font-extrabold block text-rose-950">bKash পার্সোনাল নম্বর</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-rose-400"><i class="fa-solid fa-phone"></i></span>
+          <input id="account-input" type="text" name="account_number" required placeholder="01XXXXXXXXX"
+                 class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-rose-200 bg-rose-50/30 text-sm font-semibold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-colors" />
+        </div>
       </div>
 
-      <div>
-        <label class="text-xs font-bold block mb-1 text-rose-900">টাকার পরিমাণ (সর্বনিম্ন <%= Number((min_wd) || 0).toFixed(0) %>৳)</label>
-        <input type="number" name="amount" min="<%= Number((min_wd) || 0).toFixed(0) %>" step="1" required placeholder="<%= Number((min_wd) || 0).toFixed(0) %>"
-               class="w-full px-4 py-3 rounded-xl border border-rose-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      <div class="space-y-1.5">
+        <label class="text-xs font-extrabold block text-rose-950">টাকার পরিমাণ (সর্বনিম্ন <%= min_wd %>৳)</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-rose-500 font-extrabold">৳</span>
+          <input type="number" name="amount" min="<%= min_wd %>" step="1" required placeholder="<%= min_wd %>"
+                 class="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-rose-200 bg-rose-50/30 text-sm font-semibold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-colors" />
+        </div>
       </div>
 
       <button type="submit" <% if (!can_withdraw) { %>disabled<% } %>
-              class="w-full py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2
-              <% if (can_withdraw) { %>bg-rose-600 hover:bg-rose-700 text-white<% } else { %>bg-slate-200 text-slate-500 cursor-not-allowed<% } %>">
+              class="w-full py-4 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-md
+              <% if (can_withdraw) { %>bg-gradient-to-r from-rose-600 to-rose-800 hover:from-rose-700 hover:to-rose-900 text-white shadow-rose-600/30 cursor-pointer<% } else { %>bg-slate-200 text-slate-500 cursor-not-allowed<% } %>">
         <% if (can_withdraw) { %>
-        <i class="fa-solid fa-paper-plane"></i> পেমেন্ট রিকুয়েস্ট পাঠান
+        <i class="fa-solid fa-paper-plane"></i> পেমেন্ট রিকুয়েস্ট পাঠান (Instant)
         <% } else { %>
-        <i class="fa-solid fa-lock"></i> ৳<%= Number((min_wd) || 0).toFixed(0) %> পূর্ণ হলেই উইথড্র চালু হবে
+        <i class="fa-solid fa-lock"></i> ন্যূনতম ৳<%= min_wd %> ও ৪টি রেফার প্রয়োজন
         <% } %>
       </button>
     </form>
   </div>
 
-  <!-- Payout History -->
-  <div class="space-y-3">
-    <div class="flex items-center justify-between px-0.5">
-      <h2 class="font-extrabold text-sm text-rose-950">সাম্প্রতিক উইথড্র তালিকা</h2>
-      <a href="/history/v2" class="text-xs font-bold text-rose-600 hover:underline">সব দেখুন →</a>
+  <!-- Payout History Section -->
+  <div class="space-y-3 pt-2">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="font-extrabold text-base text-rose-950">সাম্প্রতিক উইথড্র তালিকা</h2>
+      <a href="/history/v2" class="text-xs font-extrabold text-rose-600 hover:underline">সব দেখুন →</a>
     </div>
 
     <% if (payouts && payouts.length > 0) { %>
-    <div class="soft-card rounded-3xl divide-y divide-rose-100">
+    <div class="soft-card rounded-3xl divide-y divide-rose-100 overflow-hidden shadow-sm bg-white border border-rose-200/80">
       <% for (const p of payouts) { %>
-      <div class="p-4 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 text-xs">
-            <span class="font-extrabold text-sm text-rose-950"><%= p.method %></span>
-            <span class="font-bold <% if (p.status == 'paid') { %>text-green-700<% } else if (p.status == 'rejected') { %>text-red-600<% } else { %>text-amber-700<% } %>">
-              · <%= p.status.toUpperCase() %>
-            </span>
+      <div class="p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-rose-50/30 transition-colors">
+        <div class="min-w-0 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+            <% if (p.method == 'bKash') { %>
+            <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-6 h-6 object-contain" />
+            <% } else if (p.method == 'Nagad') { %>
+            <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-6 h-6 object-contain" />
+            <% } else { %>
+            <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-6 h-6 object-contain" />
+            <% } %>
           </div>
-          <div class="text-xs font-mono text-rose-600 truncate mt-0.5">
-            <%= (p.masked_account ?? p.account_number) %> · <%= (p.formatted_date ?? ((p.created_at || '').slice(0, 16).replace('T', ' '))) %>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-extrabold text-sm text-rose-950"><%= p.method %></span>
+              <span class="font-extrabold px-2 py-0.5 rounded-md text-[10px] uppercase <% if (p.status == 'paid') { %>bg-green-100 text-green-800 border border-green-200<% } else if (p.status == 'rejected') { %>bg-red-100 text-red-800 border border-red-200<% } else { %>bg-amber-100 text-amber-800 border border-amber-200<% } %>">
+                <%= p.status %>
+              </span>
+            </div>
+            <div class="text-xs font-mono text-rose-600/90 truncate mt-0.5">
+              <%= (p.masked_account ?? p.account_number) %> · <%= (p.formatted_date ?? ((p.created_at || '').slice(0, 16).replace('T', ' '))) %>
+            </div>
           </div>
         </div>
 
         <div class="flex items-center gap-3 shrink-0 tabular-nums">
-          <div class="font-extrabold text-sm text-rose-950">৳<%= Number((p.amount) || 0).toFixed(2) %></div>
+          <div class="font-extrabold text-base text-rose-950">৳<%= Number(p.amount || 0).toFixed(2) %></div>
           <button type="button"
                   data-id="<%= p.id %>"
                   data-method="<%= p.method %>"
                   data-account="<%= p.account_number %>"
-                  data-amount="<%= Number((p.amount) || 0).toFixed(2) %>"
+                  data-amount="<%= Number(p.amount || 0).toFixed(2) %>"
                   data-status="<%= p.status.toUpperCase() %>"
                   data-date="<%= (p.formatted_date ?? ((p.created_at || '').slice(0, 16).replace('T', ' '))) %>"
                   onclick="openPayoutDetailModal(this)"
-                  class="bg-rose-50 hover:bg-rose-600 text-rose-900 hover:text-white border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                  class="bg-rose-50 hover:bg-rose-600 text-rose-900 hover:text-white border border-rose-200 px-3 py-2 rounded-xl text-xs font-extrabold transition-colors shadow-xs">
             রসিদ
           </button>
         </div>
@@ -130,40 +177,44 @@
       <% } %>
     </div>
     <% } else { %>
-    <div class="soft-card rounded-2xl p-6 text-center text-xs font-semibold text-rose-600">
-      এখনো কোনো উইথড্র রিকুয়েস্ট পাঠানো হয়নি।
+    <div class="soft-card rounded-3xl p-8 text-center space-y-2 bg-white border border-rose-200/80">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+      <div class="text-xs font-extrabold text-rose-950">এখনো কোনো উইথড্র রিকুয়েস্ট পাঠানো হয়নি</div>
+      <p class="text-[11px] text-rose-600/80">ন্যূনতম ৩০০৳ ও ৪টি রেফার সম্পন্ন করে উইথড্র পাঠান</p>
     </div>
     <% } %>
   </div>
 </div>
 
 <!-- Receipt Modal -->
-<div id="payout-detail-modal" onclick="closePayoutModal()" class="hidden fixed inset-0 z-50 bg-rose-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+<div id="payout-detail-modal" onclick="closePayoutModal()" class="hidden fixed inset-0 z-50 bg-rose-950/60 backdrop-blur-xs flex items-center justify-center p-4">
   <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-rose-100">
-    <div class="bg-rose-600 text-white p-5 flex items-center justify-between">
+    <div class="bg-gradient-to-r from-rose-600 to-rose-800 text-white p-5 flex items-center justify-between">
       <div>
-        <div class="text-[11px] font-medium text-rose-100">উত্তোলন রসিদ</div>
+        <div class="text-[11px] font-medium text-rose-100">উত্তোলন রসিদ (Receipt)</div>
         <h2 id="po-m-title" class="text-lg font-extrabold mt-0.5">bKash Payout</h2>
       </div>
-      <button onclick="closePayoutModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm">✕</button>
+      <button onclick="closePayoutModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center">✕</button>
     </div>
 
-    <div class="p-5 space-y-3 text-xs tabular-nums">
-      <div class="text-center py-2.5 bg-rose-50 border border-rose-100 rounded-xl">
+    <div class="p-5 space-y-4 text-xs tabular-nums">
+      <div class="text-center py-3 bg-rose-50 border border-rose-100 rounded-2xl">
         <div class="text-[11px] font-semibold text-rose-600">উত্তোলনের পরিমাণ</div>
         <div id="po-m-amount" class="text-3xl font-extrabold text-rose-950 mt-0.5">৳0.00</div>
       </div>
 
-      <div class="divide-y divide-rose-100 bg-white border border-rose-100 rounded-xl px-4">
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600">রসিদ আইডি</span><span id="po-m-txid" class="font-mono font-bold text-rose-950">#EW-PAY-0</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600">পেমেন্ট মাধ্যম</span><span id="po-m-method" class="font-bold text-rose-950">bKash</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600">অ্যাকাউন্ট নম্বর</span><span id="po-m-account" class="font-mono font-bold text-rose-950">-</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600">উইথড্র ফি</span><span class="font-bold text-green-700">৳0.00 (ফ্রি)</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600">অবস্থা</span><span id="po-m-status" class="font-bold">PENDING</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600">তারিখ ও সময়</span><span id="po-m-date" class="font-bold text-rose-950">-</span></div>
+      <div class="divide-y divide-rose-100 bg-white border border-rose-100 rounded-2xl px-4">
+        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">রসিদ আইডি</span><span id="po-m-txid" class="font-mono font-bold text-rose-950">#EW-PAY-0</span></div>
+        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">পেমেন্ট মাধ্যম</span><span id="po-m-method" class="font-bold text-rose-950">bKash</span></div>
+        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">অ্যাকাউন্ট নম্বর</span><span id="po-m-account" class="font-mono font-bold text-rose-950">-</span></div>
+        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">উইথড্র ফি</span><span class="font-bold text-green-700">৳0.00 (০% ফ্রি)</span></div>
+        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">অবস্থা</span><span id="po-m-status" class="font-bold">PENDING</span></div>
+        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">তারিখ ও সময়</span><span id="po-m-date" class="font-bold text-rose-950">-</span></div>
       </div>
 
-      <button onclick="closePayoutModal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-bold text-xs">বন্ধ করুন</button>
+      <button onclick="closePayoutModal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-sm">বন্ধ করুন</button>
     </div>
   </div>
 </div>
@@ -172,13 +223,13 @@
 function selectMethod(method, btn) {
   document.getElementById("selected-method").value = method;
   document.querySelectorAll(".method-btn").forEach((el) => {
-    el.className = "method-btn py-3 px-2 rounded-xl border border-rose-200 bg-white text-rose-900 font-bold text-xs flex flex-col items-center gap-1 transition";
+    el.className = "method-btn py-3.5 px-3 rounded-2xl border border-rose-200 bg-white text-rose-900 font-extrabold text-xs flex flex-col items-center gap-2 transition hover:bg-rose-50/40";
   });
-  btn.className = "method-btn py-3 px-2 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-950 font-bold text-xs flex flex-col items-center gap-1 transition";
+  btn.className = "method-btn py-3.5 px-3 rounded-2xl border-2 border-rose-600 bg-rose-50/80 text-rose-950 font-extrabold text-xs flex flex-col items-center gap-2 transition shadow-xs";
   const label = document.getElementById("account-label");
   const input = document.getElementById("account-input");
-  label.innerText = `${method} নম্বর`;
-  input.placeholder = "01XXXXXXXXX (Personal)";
+  label.innerText = `${method} পার্সোনাল নম্বর`;
+  input.placeholder = "01XXXXXXXXX";
 }
 
 function openPayoutDetailModal(btn) {
