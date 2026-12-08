@@ -1,7 +1,8 @@
 <%- include("partials/base_app_top", { pageTitle: "টাকা উত্তোলন - EverWork" }) %>
+<% const bal = Number(user.balance || 0); %>
 <% const min_wd = Number((typeof min_withdraw !== 'undefined' ? min_withdraw : 300) || 300); %>
 <% const min_ref = 4; %>
-<% const can_withdraw = bal >= min_wd && referral_count >= min_ref; %>
+<% const can_withdraw = bal >= min_wd && (typeof referral_count !== 'undefined' ? referral_count : 0) >= min_ref; %>
 
 <div class="max-w-3xl mx-auto space-y-5">
   <!-- Wallet Header -->

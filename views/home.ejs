@@ -94,32 +94,15 @@
       </div>
     </div>
 
-    <!-- Right Quick Metrics Card -->
-    <div class="lg:col-span-5 soft-card rounded-3xl p-5 sm:p-6 flex flex-col justify-center gap-4">
-      <div class="grid grid-cols-2 divide-x divide-rose-100 text-center tabular-nums py-2">
-        <div class="px-2">
-          <div class="text-xl sm:text-2xl font-extrabold text-rose-950">৳<%= Number((user.total_earned) || 0).toFixed(2) %></div>
-          <div class="text-xs text-rose-600 font-semibold mt-1">মোট আয় (Total Earned)</div>
-        </div>
-        <div class="px-2">
-          <div class="text-xl sm:text-2xl font-extrabold text-rose-950"><%= referral_count %> জন</div>
-          <div class="text-xs text-rose-600 font-semibold mt-1">সফল রেফার</div>
-        </div>
-      </div>
-      <div class="bg-rose-50/80 border border-rose-200/80 rounded-2xl p-3.5 text-center text-xs font-bold text-rose-900">
-        <i class="fa-solid fa-shield-halved text-rose-600 mr-1.5"></i> ১০০% ফ্রি · কোনো ডিপোজিট ছাড়াই কাজ শুরু করুন
-      </div>
-    </div>
-  </section>
+
 
   <!-- SHORT NOTICE BANNER WITH PAYMENT BADGES & IMGBB ICONS -->
   <section class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-50/90 via-white to-red-50/80 border border-rose-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <div class="flex items-center gap-3.5 min-w-0">
-      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-800 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-rose-800 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">
         <i class="fa-solid fa-bullhorn"></i>
       </div>
-      <div class="min-w-0 space-y-0.5">
-        <div class="text-[11px] font-extrabold text-rose-600 uppercase tracking-wide">অফিশিয়াল নোটিশ ও পেমেন্ট আপডেট</div>
+      <div class="min-w-0">
         <p class="text-xs sm:text-sm font-extrabold text-rose-950 leading-snug">
           আপনি ১০০% ফ্রি তে কাজ করে টাকা তুলতে পারবেন, কোনো ডিপোজিট করতে হবে না
         </p>
@@ -128,9 +111,9 @@
 
     <!-- Payment Badges with ImgBB Links -->
     <div class="flex items-center gap-2 shrink-0">
-      <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="h-8 sm:h-9 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="bKash Payout" />
-      <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="h-8 sm:h-9 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Nagad Payout" />
-      <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="h-8 sm:h-9 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Rocket Payout" />
+      <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="bKash Payout" />
+      <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Nagad Payout" />
+      <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Rocket Payout" />
     </div>
   </section>
 
@@ -159,6 +142,21 @@
         <div>
           <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">মাইক্রো টাস্ক</div>
           <div class="text-[11px] text-rose-700/80 font-medium truncate mt-0.5">সোশ্যাল ও ওয়েব কাজ</div>
+        </div>
+      </a>
+
+      <a href="/work/typing" class="rounded-2xl bg-gradient-to-br from-white via-white to-sky-50/80 border border-sky-200/80 p-4 flex flex-col justify-between gap-3 shadow-[0_6px_18px_-12px_rgba(3,105,161,0.12)]">
+        <div class="flex items-center justify-between gap-2">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-base shadow-xs">
+            <i class="fa-solid fa-keyboard"></i>
+          </div>
+          <span class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </div>
+        <div>
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">টাইপিং টাস্ক</div>
+          <div class="text-[11px] text-sky-700/85 font-medium truncate mt-0.5">দেখে দেখে সহজ টাইপ</div>
         </div>
       </a>
 
@@ -207,21 +205,6 @@
         </div>
       </a>
 
-      <a href="/work/typing" class="rounded-2xl bg-gradient-to-br from-white via-white to-sky-50/80 border border-sky-200/80 p-4 flex flex-col justify-between gap-3 shadow-[0_6px_18px_-12px_rgba(3,105,161,0.12)]">
-        <div class="flex items-center justify-between gap-2">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-base shadow-xs">
-            <i class="fa-solid fa-keyboard"></i>
-          </div>
-          <span class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center text-xs">
-            <i class="fa-solid fa-arrow-right"></i>
-          </span>
-        </div>
-        <div>
-          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">টাইপিং টাস্ক</div>
-          <div class="text-[11px] text-sky-700/85 font-medium truncate mt-0.5">দেখে দেখে সহজ টাইপ</div>
-        </div>
-      </a>
-
       <a href="/work/runner-game" class="rounded-2xl bg-gradient-to-br from-white via-white to-amber-50/85 border border-amber-200/85 p-4 flex flex-col justify-between gap-3 shadow-[0_6px_18px_-12px_rgba(180,83,9,0.12)]">
         <div class="flex items-center justify-between gap-2">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-base shadow-xs">
@@ -266,6 +249,27 @@
           <div class="text-[11px] text-amber-800/85 font-medium truncate mt-0.5">শীর্ষ আয়কারী তালিকা</div>
         </div>
       </a>
+    </div>
+  </section>
+
+  <!-- SHORT NOTICE BANNER WITH PAYMENT BADGES & IMGBB ICONS -->
+  <section class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-50/90 via-white to-red-50/80 border border-rose-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-rose-800 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">
+        <i class="fa-solid fa-bullhorn"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs sm:text-sm font-extrabold text-rose-950 leading-snug">
+          আপনি ১০০% ফ্রি তে কাজ করে টাকা তুলতে পারবেন, কোনো ডিপোজিট করতে হবে না
+        </p>
+      </div>
+    </div>
+
+    <!-- Payment Badges with ImgBB Links -->
+    <div class="flex items-center gap-2 shrink-0">
+      <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="bKash Payout" />
+      <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Nagad Payout" />
+      <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="h-7 sm:h-8 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Rocket Payout" />
     </div>
   </section>
 
