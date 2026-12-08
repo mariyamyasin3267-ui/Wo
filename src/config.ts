@@ -11,8 +11,8 @@ export const VIEWS_DIR = path.join(BASE_DIR, "views");
 export const STATIC_DIR = path.join(BASE_DIR, "static");
 
 export const PORT = Number(process.env.PORT) || 3000;
-export const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-export const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || "";
+export const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+export const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || "").trim();
 export const SECRET_KEY = process.env.SECRET_KEY || "everwork-super-secret-key-2026";
 export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "admin@infinitywork.com").toLowerCase();
 

@@ -235,8 +235,14 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
 );
 
 -- =============================================================================
--- ROW LEVEL SECURITY (Disable for server-side SUPABASE_SERVICE_KEY access)
+-- PERMISSIONS & ROW LEVEL SECURITY (Fixes 403 permission denied errors)
 -- =============================================================================
+GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO postgres, anon, authenticated, service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO postgres, anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO postgres, anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres, anon, authenticated, service_role;
+
 ALTER TABLE public.users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tasks DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.task_submissions DISABLE ROW LEVEL SECURITY;
@@ -254,6 +260,8 @@ ALTER TABLE public.reviews DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.imgbb_keys DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings DISABLE ROW LEVEL SECURITY;
+
+NOTIFY pgrst, 'reload schema';
 
 -- =============================================================================
 -- SEED INITIAL DATA

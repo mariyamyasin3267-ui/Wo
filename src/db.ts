@@ -479,12 +479,23 @@ class SupabaseRestDB {
   constructor(private url: string, private key: string) {}
 
   private headers(extra: Record<string, string> = {}): Record<string, string> {
-    return {
+    const base: Record<string, string> = {
       apikey: this.key,
-      Authorization: `Bearer ${this.key}`,
       "Content-Type": "application/json",
       ...extra,
     };
+    if (this.key.startsWith("eyJ")) {
+      base.Authorization = `Bearer ${this.key}`;
+    }
+    return base;
+  }
+
+  private async throwRestError(op: string, table: string, res: Response): Promise<never> {
+    let body = "";
+    try {
+      body = await res.text();
+    } catch {}
+    throw new Error(`Supabase ${op} failed (${table}): ${res.status}${body ? ` - ${body}` : ""}`);
   }
 
   private buildFilterParams(filters?: Record<string, any>): URLSearchParams {
@@ -506,7 +517,7 @@ class SupabaseRestDB {
       method: "GET",
       headers: this.headers({ Prefer: "count=exact" }),
     });
-    if (!res.ok) throw new Error(`Supabase count failed (${table}): ${res.status}`);
+    if (!res.ok) await this.throwRestError("count", table, res);
     const range = res.headers.get("content-range") || "";
     const total = Number(range.split("/")[1]);
     return Number.isFinite(total) ? total : 0;
@@ -523,7 +534,7 @@ class SupabaseRestDB {
       method: "GET",
       headers: this.headers(),
     });
-    if (!res.ok) throw new Error(`Supabase select failed (${table}): ${res.status}`);
+    if (!res.ok) await this.throwRestError("select", table, res);
     const data = (await res.json()) as Row[];
     if (opts.single) return data.length > 0 ? data[0] : null;
     return data;
@@ -535,7 +546,7 @@ class SupabaseRestDB {
       headers: this.headers({ Prefer: "return=representation" }),
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error(`Supabase insert failed (${table}): ${res.status}`);
+    if (!res.ok) await this.throwRestError("insert", table, res);
     const data = (await res.json()) as Row[];
     return Array.isArray(data) && data.length > 0 ? data[0] : payload;
   }
@@ -547,7 +558,7 @@ class SupabaseRestDB {
       headers: this.headers({ Prefer: "return=representation" }),
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error(`Supabase update failed (${table}): ${res.status}`);
+    if (!res.ok) await this.throwRestError("update", table, res);
     return (await res.json()) as Row[];
   }
 
@@ -560,7 +571,7 @@ class SupabaseRestDB {
       headers: this.headers({ Prefer: "return=representation" }),
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error(`Supabase updateWhereIn failed (${table}): ${res.status}`);
+    if (!res.ok) await this.throwRestError("updateWhereIn", table, res);
     return (await res.json()) as Row[];
   }
 
@@ -570,7 +581,7 @@ class SupabaseRestDB {
       method: "DELETE",
       headers: this.headers(),
     });
-    if (!res.ok) throw new Error(`Supabase delete failed (${table}): ${res.status}`);
+    if (!res.ok) await this.throwRestError("delete", table, res);
   }
 }
 
