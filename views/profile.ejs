@@ -1,104 +1,289 @@
 <%- include("partials/base_app_top", { pageTitle: "প্রোফাইল - EverWork" }) %>
 
-<div class="space-y-5">
-  <!-- Main Profile Hero Card -->
-  <div class="soft-card rounded-3xl overflow-hidden shadow-xl">
-    <!-- Clean Crimson-Rose Gradient Cover Banner -->
-    <div class="h-32 relative overflow-hidden bg-gradient-to-br from-rose-600 via-rose-700 to-rose-900">
-      <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 pointer-events-none"></div>
-      <div class="absolute left-12 -bottom-10 w-32 h-32 rounded-full bg-rose-400/20 pointer-events-none"></div>
-      <div class="absolute top-3.5 right-4 z-10 bg-white/15 backdrop-blur-md text-white px-3.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1.5 border border-white/25">
-        <i class="fa-solid fa-shield-check text-emerald-300"></i>
-        <span>ভেরিফায়েড অ্যাকাউন্ট</span>
-      </div>
-    </div>
+<div class="space-y-4 sm:space-y-5 w-full max-w-full min-w-0">
+  <!-- 1. REDESIGNED USER IDENTITY & WALLET OVERVIEW HERO -->
+  <section class="rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-5 sm:p-7 relative overflow-hidden shadow-[0_16px_36px_-16px_rgba(159,18,57,0.5)] border border-rose-400/30 min-w-0">
+    <!-- Subtle Background Ambient Rings -->
+    <div class="pointer-events-none absolute -top-14 -right-12 w-44 h-44 rounded-full bg-white/[0.08]"></div>
+    <div class="pointer-events-none absolute -bottom-16 -left-10 w-40 h-40 rounded-full border border-white/10"></div>
 
-    <!-- Profile Body -->
-    <div class="px-5 sm:px-6 pb-6">
-      <div class="flex items-end justify-between -mt-14 relative z-10">
-        <!-- Beautiful Gradient-Framed Avatar + Upload Trigger -->
-        <div class="relative inline-block">
-          <div class="w-28 h-28 rounded-full p-1 bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 ring-4 ring-white shadow-lg">
-            <div class="w-full h-full rounded-full bg-white p-0.5 overflow-hidden">
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+        <!-- Avatar with Camera Upload Badge -->
+        <div class="relative shrink-0">
+          <div class="w-20 h-20 sm:w-22 sm:h-22 rounded-full p-[2.5px] bg-gradient-to-tr from-amber-300 via-yellow-200 to-amber-500 shadow-md">
+            <div class="w-full h-full rounded-full overflow-hidden bg-rose-950 border-2 border-white/40 flex items-center justify-center font-extrabold text-2xl text-white">
               <% if (user.avatar_url) { %>
-              <img src="<%= user.avatar_url %>" alt="<%= user.name %>" class="w-full h-full rounded-full object-cover" />
+              <img src="<%= user.avatar_url %>" alt="<%= user.name %>" class="w-full h-full object-cover" />
               <% } else { %>
-              <div class="w-full h-full rounded-full bg-gradient-to-br from-rose-500 to-rose-800 text-white flex items-center justify-center text-3xl font-extrabold">
-                <%= String(user.name || "U")[0].toUpperCase() %>
-              </div>
+              <%= String(user.name || "U")[0].toUpperCase() %>
               <% } %>
             </div>
           </div>
 
-          <!-- ImgBB Camera Upload Form -->
+          <!-- Avatar Upload Form -->
           <form id="avatar-upload-form" action="/profile/avatar" method="POST" enctype="multipart/form-data">
             <label for="avatar-file-input" title="প্রোফাইল ছবি পরিবর্তন করুন"
-                   class="absolute bottom-0.5 right-0.5 z-20 w-9 h-9 rounded-full bg-gradient-to-br from-rose-600 to-rose-800 hover:opacity-95 text-white border-2 border-white shadow-lg flex items-center justify-center cursor-pointer transition-transform hover:scale-105">
+                   class="absolute -bottom-1 -right-1 z-20 w-8 h-8 rounded-full bg-white text-rose-700 hover:bg-rose-50 border-2 border-rose-700 shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-110 active:scale-95">
               <i id="avatar-cam-icon" class="fa-solid fa-camera text-xs"></i>
             </label>
             <input id="avatar-file-input" type="file" name="avatar" accept="image/*" class="hidden" onchange="submitAvatarForm()" />
           </form>
         </div>
 
-        <a href="/history" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-rose-700 hover:opacity-95 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow transition-opacity mb-1">
-          <i class="fa-solid fa-clock-rotate-left"></i> আয়ের হিস্টোরি
+        <div class="space-y-1 min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-tight truncate"><%= user.name %></h1>
+            <span class="inline-flex items-center gap-1 bg-white/20 text-yellow-300 border border-white/25 px-2 py-0.5 rounded-full text-[10px] font-bold">
+              <i class="fa-solid fa-circle-check text-emerald-400"></i> ভেরিফাইড
+            </span>
+          </div>
+          <p class="text-xs text-rose-100/90 font-medium truncate">
+            <i class="fa-solid fa-envelope mr-1 text-rose-300"></i><%= user.email %>
+          </p>
+          <div class="text-[11px] text-amber-200/90 font-semibold pt-0.5">
+            EverWork ওয়ালেট সদস্য · <%= user.referral_code %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons on Hero -->
+      <div class="flex sm:flex-col gap-2 shrink-0 pt-2 sm:pt-0 border-t border-white/15 sm:border-0">
+        <a href="/payout" class="flex-1 sm:flex-none justify-center bg-white text-rose-950 px-4 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-wallet text-rose-600"></i> টাকা উত্তোলন
+        </a>
+        <a href="/history" class="flex-1 sm:flex-none justify-center bg-rose-950/50 border border-white/20 text-rose-100 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-clock-rotate-left text-yellow-300"></i> আয়ের হিস্টোরি
         </a>
       </div>
+    </div>
 
-      <!-- User Name & Email -->
-      <div class="mt-3.5 space-y-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-2xl font-extrabold text-rose-950 leading-tight"><%= user.name %></h1>
-          <i class="fa-solid fa-circle-check text-rose-500 text-base" title="Verified User"></i>
+    <!-- 3 Metrics Summary Cards -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-3 mt-5 pt-4 border-t border-white/15 text-center">
+      <div class="bg-white/10 border border-white/15 rounded-2xl p-2.5 sm:p-3">
+        <div class="text-[11px] font-medium text-rose-200">উত্তোলনযোগ্য</div>
+        <div class="text-base sm:text-xl font-extrabold text-white tabular-nums mt-0.5">
+          ৳<%= Number((user.balance) || 0).toFixed(2) %>
         </div>
-        <p class="text-xs text-rose-600 font-medium">
-          <i class="fa-solid fa-envelope mr-1"></i><%= user.email %>
-        </p>
       </div>
-
-      <!-- 3 Stats Cards -->
-      <div class="grid grid-cols-3 gap-2.5 mt-5">
-        <div class="bg-gradient-to-b from-white to-rose-50/70 border border-rose-100 rounded-2xl p-3.5 text-center shadow-xs">
-          <div class="text-rose-500 text-base mb-1"><i class="fa-solid fa-wallet"></i></div>
-          <div class="text-[11px] font-bold text-rose-600">বর্তমান ব্যালেন্স</div>
-          <div class="font-extrabold text-base text-rose-950 tabular-nums">৳<%= Number((user.balance) || 0).toFixed(2) %></div>
+      <div class="bg-white/10 border border-white/15 rounded-2xl p-2.5 sm:p-3">
+        <div class="text-[11px] font-medium text-amber-200">মোট অর্জিত আয়</div>
+        <div class="text-base sm:text-xl font-extrabold text-yellow-300 tabular-nums mt-0.5">
+          ৳<%= Number((total_earned) || 0).toFixed(2) %>
         </div>
-        <div class="bg-gradient-to-b from-white to-amber-50/60 border border-rose-100 rounded-2xl p-3.5 text-center shadow-xs">
-          <div class="text-amber-500 text-base mb-1"><i class="fa-solid fa-coins"></i></div>
-          <div class="text-[11px] font-bold text-rose-600">মোট আয়</div>
-          <div class="font-extrabold text-base text-rose-950 tabular-nums">৳<%= Number((total_earned) || 0).toFixed(2) %></div>
-        </div>
-        <div class="bg-gradient-to-b from-white to-rose-50/70 border border-rose-100 rounded-2xl p-3.5 text-center shadow-xs">
-          <div class="text-rose-500 text-base mb-1"><i class="fa-solid fa-users"></i></div>
-          <div class="text-[11px] font-bold text-rose-600">মোট রেফার</div>
-          <div class="font-extrabold text-base text-rose-950 tabular-nums"><%= referrals.length %></div>
+      </div>
+      <div class="bg-white/10 border border-white/15 rounded-2xl p-2.5 sm:p-3">
+        <div class="text-[11px] font-medium text-rose-200">সফল রেফারেল</div>
+        <div class="text-base sm:text-xl font-extrabold text-white tabular-nums mt-0.5">
+          <%= referrals.length %> জন
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Referral & Account Security Card -->
-  <div class="soft-card rounded-3xl p-5 space-y-3">
-    <h2 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
-      <i class="fa-solid fa-shield-halved text-rose-600"></i> রেফারেল ও ডিভাইস নিরাপত্তা
-    </h2>
-
-    <div class="flex items-center justify-between bg-rose-50/80 border border-rose-100 rounded-2xl p-3 text-xs">
-      <div>
-        <div class="text-rose-600 font-semibold">আপনার রেফারেল কোড</div>
-        <div class="font-extrabold text-sm text-rose-950 tracking-wider"><%= user.referral_code %></div>
+  <!-- 2. FULL REFERRAL LINK & CODE SECTION (NO DEVICE ID) -->
+  <section class="soft-card rounded-3xl p-5 sm:p-6 space-y-4 bg-white border border-rose-200/80 shadow-xs min-w-0">
+    <div class="flex items-center justify-between border-b border-rose-100/80 pb-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">
+          <i class="fa-solid fa-share-nodes"></i>
+        </div>
+        <div>
+          <h2 class="font-extrabold text-sm sm:text-base text-rose-950 leading-tight">আপনার রেফারেল লিংক</h2>
+          <p class="text-[11px] text-rose-600 font-medium">বন্ধুদের ইনভাইট করে প্রতি সফল রেফারে ৳৮ নিশ্চিত বোনাস পান</p>
+        </div>
       </div>
-      <button id="profile-copy-btn" onclick="copyText('<%= baseUrl %>signup?ref=<%= user.referral_code %>', 'profile-copy-btn')"
-              class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-        <i class="fa-solid fa-copy"></i> লিংক কপি
+      <a href="/refer" class="text-xs font-bold text-rose-600 hover:underline shrink-0">
+        বিস্তারিত →
+      </a>
+    </div>
+
+    <!-- Referral Code Badge & Copy -->
+    <div class="flex items-center justify-between bg-rose-50/80 border border-rose-200/80 rounded-2xl px-4 py-3">
+      <div>
+        <div class="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider">রেফারেল কোড</div>
+        <div class="text-base sm:text-lg font-mono font-extrabold text-rose-950 tracking-wider">
+          <%= user.referral_code %>
+        </div>
+      </div>
+      <button id="copy-code-btn" onclick="copyText('<%= user.referral_code %>', 'copy-code-btn')"
+              class="bg-white hover:bg-rose-100 border border-rose-200 text-rose-900 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-xs">
+        <i class="fa-solid fa-copy mr-1 text-rose-600"></i> কোড কপি
       </button>
     </div>
 
-    <div class="flex items-center justify-between text-xs px-1">
-      <span class="text-rose-800 font-semibold"><i class="fa-solid fa-mobile-screen-button mr-1.5 text-rose-600"></i>ভেরিফায়েড ডিভাইস আইডি</span>
-      <span class="font-mono text-[11px] bg-rose-100 text-rose-900 px-2.5 py-1 rounded-lg"><%= user.device_id.slice(0, 14) %>...</span>
+    <!-- FULL REFERRAL LINK INPUT WITH COPY & SHARE -->
+    <div class="space-y-1.5">
+      <label class="text-xs font-bold text-rose-950 block">সম্পূর্ণ রেফারেল লিংক (Full Referral URL)</label>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="profile-ref-url" type="text" readonly
+               value="<%= baseUrl %>signup?ref=<%= user.referral_code %>"
+               class="flex-1 bg-rose-50/40 border border-rose-200 rounded-2xl px-4 py-3 text-xs font-mono font-semibold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500 truncate" />
+        <div class="flex gap-2">
+          <button id="copy-url-btn" onclick="copyText(document.getElementById('profile-ref-url').value, 'copy-url-btn')"
+                  class="flex-1 sm:flex-none justify-center bg-rose-600 hover:bg-rose-700 text-white px-5 py-3 rounded-2xl text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors shadow-xs whitespace-nowrap">
+            <i class="fa-solid fa-copy"></i> লিংক কপি করুন
+          </button>
+          <button onclick="shareReferralLink()" title="শেয়ার করুন"
+                  class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 px-3.5 py-3 rounded-2xl text-xs font-bold inline-flex items-center justify-center transition-colors shadow-xs shrink-0">
+            <i class="fa-solid fa-share-nodes"></i>
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- 3. QUICK NAVIGATION (কুইক নেভিগেশন শর্টকাট) -->
+  <section class="space-y-3 w-full min-w-0">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">কুইক নেভিগেশন (Quick Actions)</h2>
+      <span class="text-[11px] font-semibold text-rose-600">প্রয়োজনীয় পেজসমূহ</span>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full min-w-0">
+      <!-- 1. Work Hub -->
+      <a href="/work" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-list-check"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">সকল কাজ</div>
+          <div class="text-[10px] text-rose-600 font-medium truncate">টাস্ক হাব দেখুন</div>
+        </div>
+      </a>
+
+      <!-- 2. Withdraw -->
+      <a href="/payout" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">টাকা উত্তোলন</div>
+          <div class="text-[10px] text-emerald-700 font-medium truncate">০% ফি ক্যাশআউট</div>
+        </div>
+      </a>
+
+      <!-- 3. Earnings History -->
+      <a href="/history" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">আয়ের হিস্টোরি</div>
+          <div class="text-[10px] text-sky-700 font-medium truncate">কাজের ট্র্যাকিং</div>
+        </div>
+      </a>
+
+      <!-- 4. Special Task -->
+      <a href="/premium" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-rose-950 flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">স্পেশাল টাস্ক</div>
+          <div class="text-[10px] text-amber-700 font-medium truncate">১৫৳ – ৫০৳ কাজ</div>
+        </div>
+      </a>
+
+      <!-- 5. Leaderboard -->
+      <a href="/leaderboard" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-amber-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">লিডারবোর্ড</div>
+          <div class="text-[10px] text-amber-800 font-medium truncate">শীর্ষ আয়কারী</div>
+        </div>
+      </a>
+
+      <!-- 6. Official Notice -->
+      <a href="/notice" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">অফিশিয়াল নোটিশ</div>
+          <div class="text-[10px] text-rose-600 font-medium truncate">আপডেট ও নিয়ম</div>
+        </div>
+      </a>
+
+      <!-- 7. Reviews & Proof -->
+      <a href="/review" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-comments"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">রিভিউ ও প্রুফ</div>
+          <div class="text-[10px] text-purple-700 font-medium truncate">সদস্যদের মতামত</div>
+        </div>
+      </a>
+
+      <!-- 8. About Model -->
+      <a href="/about" class="group rounded-2xl p-3.5 bg-white border border-rose-200/80 hover:border-rose-400 shadow-xs flex items-center gap-3 transition-all min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 text-white flex items-center justify-center text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">আমাদের সম্পর্কে</div>
+          <div class="text-[10px] text-slate-600 font-medium truncate">আয়ের স্বচ্ছ মডেল</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. DEDICATED SUPPORT & HELP CARD (সাপোর্ট ও সহায়তা লিংক) -->
+  <section class="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-sky-50 via-white to-blue-50 border border-sky-200 shadow-xs space-y-4 min-w-0">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+          <i class="fa-brands fa-telegram"></i>
+        </div>
+        <div>
+          <h2 class="font-extrabold text-sm sm:text-base text-rose-950 leading-tight">সাহায্য ও অফিসিয়াল সাপোর্ট</h2>
+          <p class="text-xs text-sky-800 font-medium">যেকোনো সমস্যা বা উইথড্র বিষয়ে সরাসরি মেসেজ দিন</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <!-- 1. Direct Telegram Support -->
+      <a href="<%= support_url %>" target="_blank" rel="noopener noreferrer"
+         class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-sky-200 hover:border-sky-400 transition-colors shadow-xs group">
+        <span class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm group-hover:bg-sky-600 group-hover:text-white transition-colors">
+            <i class="fa-solid fa-headset"></i>
+          </span>
+          <span class="text-left">
+            <span class="font-extrabold text-xs text-rose-950 block">টেলিগ্রাম সাপোর্ট হেল্পলাইন</span>
+            <span class="text-[10px] text-sky-700">২৪/৭ সরাসরি মেসেজ করুন</span>
+          </span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-sky-400 group-hover:text-sky-600"></i>
+      </a>
+
+      <!-- 2. Official Channel -->
+      <a href="<%= channel_url %>" target="_blank" rel="noopener noreferrer"
+         class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-sky-200 hover:border-sky-400 transition-colors shadow-xs group">
+        <span class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm group-hover:bg-sky-600 group-hover:text-white transition-colors">
+            <i class="fa-solid fa-bullhorn"></i>
+          </span>
+          <span class="text-left">
+            <span class="font-extrabold text-xs text-rose-950 block">অফিসিয়াল টেলিগ্রাম চ্যানেল</span>
+            <span class="text-[10px] text-sky-700">নিয়মিত পেমেন্ট প্রুফ ও আপডেট</span>
+          </span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-sky-400 group-hover:text-sky-600"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. ACCOUNT LOGOUT BUTTON -->
+  <section class="pt-1 pb-4">
+    <a href="/logout" class="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-bold text-xs transition-colors shadow-xs">
+      <i class="fa-solid fa-right-from-bracket"></i> অ্যাকাউন্ট থেকে লগআউট করুন
+    </a>
+  </section>
 </div>
 
 <script>
@@ -110,5 +295,19 @@ function submitAvatarForm() {
     document.getElementById("avatar-upload-form").submit();
   }
 }
+
+function shareReferralLink() {
+  const url = document.getElementById("profile-ref-url").value;
+  if (navigator.share) {
+    navigator.share({
+      title: "EverWork - কাজ করে প্রতিদিন আয় করুন",
+      text: "EverWork-এ জয়েন করে ১০০% ফ্রিতে প্রতিদিন মোবাইলে সহজ কাজ করে টাকা তুলুন!",
+      url: url
+    }).catch(() => {});
+  } else {
+    copyText(url, "copy-url-btn");
+  }
+}
 </script>
+
 <%- include("partials/base_app_bottom") %>
