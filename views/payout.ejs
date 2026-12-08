@@ -1,19 +1,19 @@
 <%- include("partials/base_app_top", { pageTitle: "টাকা উত্তোলন - EverWork" }) %>
-<% const bal = Number(user.balance || 0); %>
-<% const min_wd = Number((typeof min_withdraw !== 'undefined' ? min_withdraw : 400) || 400); %>
-<% const can_withdraw = bal >= min_wd; %>
+<% const min_wd = Number((typeof min_withdraw !== 'undefined' ? min_withdraw : 300) || 300); %>
+<% const min_ref = 4; %>
+<% const can_withdraw = bal >= min_wd && referral_count >= min_ref; %>
 
 <div class="max-w-3xl mx-auto space-y-5">
   <!-- Wallet Header -->
   <div class="rounded-3xl bg-gradient-to-br from-rose-600 to-rose-900 text-white p-6 flex flex-wrap items-center justify-between gap-4">
     <div>
-      <div class="text-xs font-medium text-rose-200">০% চার্জ · রেফার শর্তমুক্ত উইথড্র</div>
+      <div class="text-xs font-medium text-rose-200">০% চার্জ · শর্ত: ৩০০৳ ও ৪টি সফল রেফার</div>
       <div class="text-xs text-rose-100 mt-2">উত্তোলনযোগ্য ব্যালেন্স</div>
       <div class="text-3xl font-extrabold mt-0.5 tabular-nums">৳<%= Number((bal) || 0).toFixed(2) %></div>
     </div>
     <div class="bg-white/15 border border-white/20 rounded-2xl px-5 py-3 text-center tabular-nums">
-      <div class="text-[11px] text-rose-100 font-medium">সর্বনিম্ন উইথড্র</div>
-      <div class="text-xl font-extrabold text-yellow-300">৳<%= Number((min_wd) || 0).toFixed(0) %></div>
+      <div class="text-[11px] text-rose-100 font-medium">শর্ত পূরণ</div>
+      <div class="text-sm font-extrabold text-yellow-300"><%= referral_count %> / <%= min_ref %> রেফার</div>
     </div>
   </div>
 
@@ -24,7 +24,7 @@
         <% if (can_withdraw) { %>
         <i class="fa-solid fa-circle-check text-green-600 mr-1"></i> উইথড্র রিকুয়েস্ট করার জন্য প্রস্তুত
         <% } else { %>
-        <i class="fa-solid fa-lock text-amber-600 mr-1"></i> উইথড্র করতে সর্বনিম্ন ৳<%= Number((min_wd) || 0).toFixed(0) %> প্রয়োজন
+        <i class="fa-solid fa-lock text-amber-600 mr-1"></i> উইথড্র করতে ৩০০৳ এবং ৪টি রেফার প্রয়োজন (আপনার আছে <%= referral_count %>টি)
         <% } %>
       </span>
       <span class="text-rose-700 font-extrabold">৳<%= Number((bal) || 0).toFixed(2) %> / ৳<%= Number((min_wd) || 0).toFixed(0) %></span>
@@ -60,12 +60,6 @@
                   class="method-btn py-3 px-2 rounded-xl border border-rose-200 bg-white text-rose-900 font-bold text-xs flex flex-col items-center gap-1 transition">
             <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#8c3494"/><path d="M20 9c4 4 6 9 6 14l-6 4-6-4c0-5 2-10 6-14z" fill="#ffffff"/><circle cx="20" cy="18" r="2.5" fill="#8c3494"/></svg>
             <span>Rocket</span>
-          </button>
-
-          <button type="button" onclick="selectMethod('Binance', this)"
-                  class="method-btn py-3 px-2 rounded-xl border border-rose-200 bg-white text-rose-900 font-bold text-xs flex flex-col items-center gap-1 transition">
-            <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg"><path d="M20 8l5 5-5 5-5-5zm-8 8l4 4-4 4-4-4zm16 0l4 4-4 4-4-4zm-8 6l5 5-5 5-5-5z" fill="#f3ba2f"/></svg>
-            <span>Binance</span>
           </button>
         </div>
       </div>
@@ -182,13 +176,8 @@ function selectMethod(method, btn) {
   btn.className = "method-btn py-3 px-2 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-950 font-bold text-xs flex flex-col items-center gap-1 transition";
   const label = document.getElementById("account-label");
   const input = document.getElementById("account-input");
-  if (method === "Binance") {
-    label.innerText = "Binance Pay ID / UID / Email";
-    input.placeholder = "আপনার Binance UID বা Pay Email দিন";
-  } else {
-    label.innerText = `${method} নম্বর`;
-    input.placeholder = "01XXXXXXXXX (Personal)";
-  }
+  label.innerText = `${method} নম্বর`;
+  input.placeholder = "01XXXXXXXXX (Personal)";
 }
 
 function openPayoutDetailModal(btn) {

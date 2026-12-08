@@ -1010,7 +1010,7 @@ app.get("/payout", async (req: Request, res: Response) => {
     ...baseCtx(req, res, user, "payout"),
     payouts,
     referral_count: referrals.length,
-    min_withdraw: activePro ? activePro.min_withdraw : 400,
+    min_withdraw: activePro ? activePro.min_withdraw : 300,
   });
 });
 
@@ -1021,12 +1021,17 @@ app.post("/payout", async (req: Request, res: Response) => {
   const method = String(req.body.method || "");
   const accountNumber = String(req.body.account_number || "").trim();
   const amount = Number(req.body.amount || 0);
-  if (!["bKash", "Nagad", "Rocket", "Binance"].includes(method)) {
+  if (!["bKash", "Nagad", "Rocket"].includes(method)) {
     return redirectWithFlash(req, res, "/payout", "সঠিক পেমেন্ট মেথড নির্বাচন করুন!", "error");
   }
 
+  const referrals = await db.select("users", { filters: { referred_by: user.referral_code } });
+  if (referrals.length < 4) {
+    return redirectWithFlash(req, res, "/payout", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
+  }
+
   const currentBal = Number(user.balance || 0);
-  if (amount < 400) return redirectWithFlash(req, res, "/payout", "সর্বনিম্ন উইথড্র 400৳!", "error");
+  if (amount < 300) return redirectWithFlash(req, res, "/payout", "সর্বনিম্ন উইথড্র 300৳!", "error");
   if (amount > currentBal) return redirectWithFlash(req, res, "/payout", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
 
   await db.update("users", { id: user.id }, { balance: currentBal - amount });

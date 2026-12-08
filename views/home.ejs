@@ -94,36 +94,43 @@
       </div>
     </div>
 
-    <!-- Right Quick Metrics & Referral Invite Card -->
-    <div class="lg:col-span-5 soft-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
-      <div class="grid grid-cols-3 divide-x divide-rose-100 text-center tabular-nums">
-        <div class="px-1">
-          <div class="text-sm sm:text-base font-extrabold text-rose-950">৳<%= Number((user.total_earned) || 0).toFixed(2) %></div>
-          <div class="text-[11px] text-rose-600 font-medium mt-0.5">মোট আয়</div>
+    <!-- Right Quick Metrics Card -->
+    <div class="lg:col-span-5 soft-card rounded-3xl p-5 sm:p-6 flex flex-col justify-center gap-4">
+      <div class="grid grid-cols-2 divide-x divide-rose-100 text-center tabular-nums py-2">
+        <div class="px-2">
+          <div class="text-xl sm:text-2xl font-extrabold text-rose-950">৳<%= Number((user.total_earned) || 0).toFixed(2) %></div>
+          <div class="text-xs text-rose-600 font-semibold mt-1">মোট আয় (Total Earned)</div>
         </div>
-        <div class="px-1">
-          <div class="text-sm sm:text-base font-extrabold text-rose-950"><%= referral_count %> জন</div>
-          <div class="text-[11px] text-rose-600 font-medium mt-0.5">সফল রেফার</div>
-        </div>
-        <div class="px-1">
-          <div class="text-sm sm:text-base font-extrabold text-emerald-700">১০০% ফ্রি</div>
-          <div class="text-[11px] text-rose-600 font-medium mt-0.5">ডিপোজিট ছাড়াই</div>
+        <div class="px-2">
+          <div class="text-xl sm:text-2xl font-extrabold text-rose-950"><%= referral_count %> জন</div>
+          <div class="text-xs text-rose-600 font-semibold mt-1">সফল রেফার</div>
         </div>
       </div>
+      <div class="bg-rose-50/80 border border-rose-200/80 rounded-2xl p-3.5 text-center text-xs font-bold text-rose-900">
+        <i class="fa-solid fa-shield-halved text-rose-600 mr-1.5"></i> ১০০% ফ্রি · কোনো ডিপোজিট ছাড়াই কাজ শুরু করুন
+      </div>
+    </div>
+  </section>
 
-      <div class="bg-rose-50/75 border border-rose-200/75 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between text-xs gap-2">
-          <span class="font-extrabold text-rose-950">বন্ধুকে আমন্ত্রণ জানান</span>
-          <span class="text-rose-700 font-bold bg-white border border-rose-200 px-2 py-0.5 rounded-lg">আপনি ৳৮ · বন্ধু ৳১০</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <code class="flex-1 bg-white border border-rose-200 px-3 py-2.5 rounded-xl text-xs font-extrabold text-rose-950 truncate tabular-nums"><%= user.referral_code %></code>
-          <button id="copy-ref-btn" onclick="copyText('<%= baseUrl %>signup?ref=<%= user.referral_code %>', 'copy-ref-btn')"
-                  class="bg-rose-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">
-            <i class="fa-solid fa-copy mr-1"></i> লিংক কপি
-          </button>
-        </div>
+  <!-- SHORT NOTICE BANNER WITH PAYMENT BADGES & IMGBB ICONS -->
+  <section class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-50/90 via-white to-red-50/80 border border-rose-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-800 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+        <i class="fa-solid fa-bullhorn"></i>
       </div>
+      <div class="min-w-0 space-y-0.5">
+        <div class="text-[11px] font-extrabold text-rose-600 uppercase tracking-wide">অফিশিয়াল নোটিশ ও পেমেন্ট আপডেট</div>
+        <p class="text-xs sm:text-sm font-extrabold text-rose-950 leading-snug">
+          আপনি ১০০% ফ্রি তে কাজ করে টাকা তুলতে পারবেন, কোনো ডিপোজিট করতে হবে না
+        </p>
+      </div>
+    </div>
+
+    <!-- Payment Badges with ImgBB Links -->
+    <div class="flex items-center gap-2 shrink-0">
+      <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="h-8 sm:h-9 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="bKash Payout" />
+      <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="h-8 sm:h-9 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Nagad Payout" />
+      <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="h-8 sm:h-9 w-auto rounded-xl border border-rose-200 shadow-xs bg-white p-1" title="Rocket Payout" />
     </div>
   </section>
 
@@ -313,51 +320,36 @@
   </section>
 </div>
 
-<!-- REDESIGNED GLOBAL NOTICE POPUP (HIGH-CRAFT EDITORIAL MODAL) -->
+<!-- REDESIGNED GLOBAL NOTICE POPUP (MATCHING REFERENCE UI) -->
 <div id="welcome-notice-popup" class="hidden fixed inset-0 z-[70] bg-rose-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-  <div class="relative bg-white rounded-[2rem] max-w-sm w-full overflow-hidden border border-rose-200/90 shadow-[0_28px_60px_-15px_rgba(136,19,55,0.45)]">
-    <!-- Top Header Banner with Custom Golden Announcement Emblem -->
-    <div class="bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 px-6 pt-7 pb-6 text-white text-center relative overflow-hidden">
-      <div class="pointer-events-none absolute -top-10 -left-10 w-32 h-32 rounded-full bg-white/10"></div>
-      <div class="pointer-events-none absolute -bottom-12 -right-8 w-36 h-36 rounded-full border border-white/10"></div>
-
-      <button onclick="closeWelcomePopup()" aria-label="Close" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-xl bg-white/15 border border-white/20 text-white flex items-center justify-center text-sm font-bold z-10">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <!-- Custom Decorative Announcement Badge SVG -->
-      <div class="relative z-10 w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-inner">
-        <svg viewBox="0 0 64 64" class="w-10 h-10" xmlns="http://www.w3.org/2000/svg">
-          <path d="M14 27h10l18-10v30L24 37H14a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" fill="#fde047" />
-          <path d="M46 24c4 3 4 13 0 16M51 19c7 6 7 20 0 26" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
-          <rect x="16" y="37" width="7" height="12" rx="3" fill="#fecdd3" />
-        </svg>
-      </div>
-
-      <div class="relative z-10 space-y-0.5">
-        <div class="text-[11px] font-bold text-amber-300 tracking-wide">অফিশিয়াল ঘোষণা</div>
-        <h2 class="text-xl font-extrabold leading-tight">স্বাগতম, <%= user.name %></h2>
-        <p class="text-[11px] text-rose-100/85 font-medium">প্রতিটি দিন শুরু করুন নতুন লক্ষ্যে</p>
-      </div>
+  <div class="relative bg-white rounded-[2rem] max-w-sm w-full pt-12 pb-6 px-6 text-center space-y-4 shadow-[0_28px_60px_-15px_rgba(136,19,55,0.45)] border border-rose-100">
+    <!-- Top Floating Icon Circle -->
+    <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-rose-950 text-white flex items-center justify-center shadow-lg border-4 border-white text-2xl">
+      <i class="fa-solid fa-bullhorn text-yellow-300"></i>
     </div>
 
-    <!-- Body & Actions -->
-    <div class="p-5 sm:p-6 space-y-4 bg-gradient-to-b from-white to-rose-50/40">
-      <div class="bg-white border border-rose-200/85 rounded-2xl p-4 text-xs sm:text-sm text-rose-950 font-semibold leading-relaxed whitespace-pre-line text-center shadow-[0_6px_16px_-12px_rgba(136,19,55,0.12)]">
-        <%= global_notice %>
-      </div>
+    <!-- Close X Button -->
+    <button onclick="closeWelcomePopup()" aria-label="Close" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 flex items-center justify-center text-xs font-bold transition-colors">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <a href="/notice" class="bg-gradient-to-r from-rose-600 to-rose-700 text-white py-3 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-bullhorn"></i> নোটিশ দেখুন
-        </a>
-        <a href="<%= channel_url %>" target="_blank" rel="noopener" class="bg-sky-50 border border-sky-200 text-sky-900 py-3 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
-          <i class="fa-brands fa-telegram text-sky-600"></i> চ্যানেল
-        </a>
-      </div>
+    <div class="space-y-1.5 pt-3">
+      <div class="text-xs font-extrabold text-rose-600 uppercase tracking-wider">অফিশিয়াল ঘোষণা</div>
+      <h2 class="text-xl font-extrabold text-rose-950">স্বাগতম, <%= user.name %>!</h2>
+    </div>
 
-      <button onclick="closeWelcomePopup()" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200/80 text-xs font-bold text-rose-800">
-        বন্ধ করে ড্যাশবোর্ডে থাকুন
+    <!-- Notice Text Box -->
+    <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-4 text-xs sm:text-sm text-rose-950 font-semibold leading-relaxed whitespace-pre-line">
+      <%= global_notice %>
+    </div>
+
+    <!-- Pill Action Buttons -->
+    <div class="space-y-2 pt-1">
+      <a href="/notice" class="w-full block bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-full text-xs font-extrabold shadow-sm transition-colors">
+        নোটিশ বোর্ড দেখুন
+      </a>
+      <button onclick="closeWelcomePopup()" class="w-full py-3 rounded-full bg-white hover:bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold transition-colors">
+        বন্ধ করুন (Close)
       </button>
     </div>
   </div>
