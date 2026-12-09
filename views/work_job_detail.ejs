@@ -1,0 +1,135 @@
+<%- include("partials/base_app_top", { pageTitle: (job.title || '') + " - Job Poster" }) %>
+
+<div class="max-w-xl mx-auto space-y-4 sm:space-y-5 w-full min-w-0">
+  <div class="flex items-center justify-between px-1">
+    <a href="/work/job" class="inline-flex items-center gap-2 bg-white hover:bg-rose-50 border border-rose-200 text-rose-900 px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs transition-colors">
+      <i class="fa-solid fa-arrow-left text-[11px] text-rose-600"></i> সকল জব পোস্ট
+    </a>
+    <span class="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 text-red-800 px-3 py-1 rounded-full text-xs font-extrabold">
+      <i class="fa-solid fa-bullhorn text-red-600"></i> Job Poster
+    </span>
+  </div>
+
+  <!-- Hero Card -->
+  <div class="rounded-3xl bg-gradient-to-br from-red-600 via-rose-700 to-rose-950 text-white p-5 sm:p-6 relative overflow-hidden shadow-md">
+    <div class="relative z-10 flex items-start justify-between gap-3">
+      <div class="space-y-1.5 min-w-0 flex-1">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-0.5 rounded-full text-[10px] font-extrabold text-yellow-300">
+          <i class="fa-solid fa-bolt"></i> হাই-রিওয়ার্ড জব টাস্ক
+        </span>
+        <h1 class="text-lg sm:text-2xl font-extrabold leading-snug text-white"><%= job.title %></h1>
+      </div>
+      <div class="bg-white text-rose-950 px-4 py-2.5 rounded-2xl text-center shrink-0 shadow-md">
+        <div class="text-[10px] font-extrabold text-red-600 uppercase">রিওয়ার্ড</div>
+        <div class="text-lg sm:text-2xl font-extrabold text-rose-900 tabular-nums">৳<%= Number(job.reward || 0).toFixed(2) %></div>
+      </div>
+    </div>
+  </div>
+
+  <% if (existing_sub) { %>
+  <div class="soft-card rounded-2xl p-5 bg-amber-50 border border-amber-200 text-amber-900 text-center space-y-2">
+    <div class="font-extrabold text-sm"><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> আপনি এই কাজটি ইতিমধ্যেই জমা দিয়েছেন!</div>
+    <p class="text-xs">বর্তমান স্ট্যাটাস: <span class="font-bold uppercase"><%= existing_sub.status %></span></p>
+  </div>
+  <% } else { %>
+
+  <!-- Instructions & Caption Copy Card -->
+  <div class="soft-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 bg-white border border-rose-200/80 shadow-xs space-y-4">
+    <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950 flex items-center gap-2">
+        <span class="w-8 h-8 rounded-xl bg-red-100 text-red-700 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-clipboard"></i>
+        </span>
+        ক্যাপশন কপি ও ছবি ডাউনলোড
+      </h2>
+    </div>
+
+    <% if (job.image_url) { %>
+    <div class="space-y-2">
+      <label class="text-xs font-bold text-rose-950 block">পোস্টের নির্ধারিত ছবি:</label>
+      <div class="bg-rose-50/50 border border-rose-200 rounded-2xl p-3 text-center">
+        <img src="<%= job.image_url %>" alt="<%= job.title %>" class="max-h-64 mx-auto rounded-xl object-contain shadow-2xs" />
+        <div class="mt-2.5">
+          <a href="<%= job.image_url %>" target="_blank" download="job_image.jpg"
+             class="inline-flex items-center gap-1.5 bg-white border border-rose-300 text-rose-900 px-4 py-2 rounded-xl text-xs font-bold shadow-2xs hover:bg-rose-50 transition">
+            <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="download" class="w-4 h-4 object-contain" /> ছবি ডাউনলোড করুন
+          </a>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <div class="space-y-1.5">
+      <label class="text-xs font-bold text-rose-950 block">পোস্ট ক্যাপশন:</label>
+      <div class="relative">
+        <textarea id="job-caption-box" readonly rows="4"
+                  class="w-full bg-rose-50/40 border border-rose-200 rounded-2xl p-3.5 text-xs font-mono text-rose-950 focus:outline-none"><%= job.caption %></textarea>
+      </div>
+      <button id="copy-caption-btn" onclick="copyText(document.getElementById('job-caption-box').value, 'copy-caption-btn')"
+              class="w-full bg-rose-100 hover:bg-rose-200 text-rose-950 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-copy text-rose-600"></i> ক্যাপশন কপি করুন
+      </button>
+    </div>
+
+    <div class="bg-rose-50/60 border border-rose-100 rounded-2xl p-4 text-xs text-rose-900 leading-relaxed font-medium">
+      <%= job.description %>
+    </div>
+  </div>
+
+  <!-- Proof Submission Form -->
+  <div class="soft-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 bg-white border border-rose-200/80 shadow-xs space-y-4">
+    <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950 flex items-center gap-2">
+        <span class="w-8 h-8 rounded-xl bg-red-600 text-white flex items-center justify-center text-xs">
+          <i class="fa-solid fa-camera"></i>
+        </span>
+        ফেসবুকে পোস্ট করার স্ক্রিনশট জমা দিন
+      </h2>
+    </div>
+
+    <form id="job-submit-form" action="/work/job/<%= job.id %>/submit" method="POST" enctype="multipart/form-data" class="space-y-4">
+      <label for="proof-image-input" class="block border-2 border-dashed border-rose-300 hover:border-rose-500 bg-rose-50/40 rounded-3xl p-6 text-center cursor-pointer transition">
+        <div id="upload-placeholder" class="space-y-2">
+          <div class="w-13 h-13 mx-auto rounded-2xl bg-white shadow-xs border border-rose-100 text-red-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold text-rose-950">স্ক্রিনশট ছবি সিলেক্ট করুন</div>
+        </div>
+        <div id="preview-box" class="hidden space-y-2">
+          <img id="preview-img" src="" alt="Preview" class="max-h-48 mx-auto rounded-xl object-contain border border-rose-200" />
+          <div class="text-xs font-bold text-rose-700">ছবি সিলেক্ট করা হয়েছে</div>
+        </div>
+      </label>
+      <input id="proof-image-input" type="file" name="proof_image" accept="image/*" required class="hidden" onchange="handleJobImgPreview(this)" />
+
+      <button id="job-submit-btn" type="submit"
+              class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:opacity-95 text-white py-3.5 rounded-2xl font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer">
+        <i id="job-submit-icon" class="fa-solid fa-paper-plane"></i>
+        <span id="job-submit-text">জব প্রুফ জমা দিন (৳<%= Number(job.reward || 0).toFixed(2) %>)</span>
+      </button>
+    </form>
+  </div>
+  <% } %>
+</div>
+
+<script>
+function handleJobImgPreview(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById("preview-img").src = e.target.result;
+      document.getElementById("upload-placeholder").classList.add("hidden");
+      document.getElementById("preview-box").classList.remove("hidden");
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+document.getElementById("job-submit-form")?.addEventListener("submit", function () {
+  const btn = document.getElementById("job-submit-btn");
+  btn.disabled = true;
+  document.getElementById("job-submit-icon").className = "fa-solid fa-spinner fa-spin";
+  document.getElementById("job-submit-text").innerText = "জমা হচ্ছে...";
+});
+</script>
+
+<%- include("partials/base_app_bottom") %>

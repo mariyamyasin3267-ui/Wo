@@ -1,0 +1,69 @@
+<%- include("partials/base_app_top", { pageTitle: "Job Poster - EverWork" }) %>
+
+<div class="space-y-4 sm:space-y-5 w-full max-w-full min-w-0">
+  <!-- Hero Banner -->
+  <section class="rounded-3xl bg-gradient-to-br from-red-600 via-rose-700 to-rose-950 text-white p-5 sm:p-6 relative overflow-hidden shadow-md">
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1.5 min-w-0 flex-1">
+        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 text-yellow-300 text-[10px] font-extrabold uppercase">
+          <i class="fa-solid fa-bullhorn"></i> সোশ্যাল মিডিয়া জব পোস্টার
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-tight">Job Poster Tasks</h1>
+        <p class="text-xs text-rose-100 font-medium">ক্যাপশন কপি ও ছবি ডাউনলোড করে ফেসবুকে পোস্ট করুন এবং প্রুফ জমা দিন।</p>
+      </div>
+      <a href="/work" class="bg-white/15 hover:bg-white/20 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+        <i class="fa-solid fa-arrow-left"></i> সকল কাজ
+      </a>
+    </div>
+  </section>
+
+  <!-- Jobs List -->
+  <div class="space-y-3 w-full min-w-0">
+    <% const list = (jobs) || []; if (list.length > 0) { for (const j of list) { 
+      const subStatus = submitted_ids[j.id];
+    %>
+    <div class="soft-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-rose-200/80 shadow-xs">
+      <div class="flex items-start gap-3.5 min-w-0 flex-1">
+        <% if (j.image_url) { %>
+        <img src="<%= j.image_url %>" alt="<%= j.title %>" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-rose-200 shrink-0 shadow-2xs" />
+        <% } else { %>
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl shrink-0 border border-red-100">
+          <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <% } %>
+
+        <div class="space-y-1 min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-100">Job Poster</span>
+            <% if (subStatus) { %>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md <% if (subStatus=='approved') { %>bg-emerald-100 text-emerald-800<% } else if (subStatus=='rejected') { %>bg-red-100 text-red-800<% } else { %>bg-amber-100 text-amber-800<% } %>">
+                স্ট্যাটাস: <%= subStatus.toUpperCase() %>
+              </span>
+            <% } %>
+          </div>
+          <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate"><%= j.title %></h3>
+          <p class="text-xs text-rose-800/80 line-clamp-2"><%= j.description %></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t border-rose-100 sm:border-0">
+        <div class="text-left sm:text-right">
+          <div class="text-[10px] font-semibold text-rose-600">রিওয়ার্ড</div>
+          <div class="text-base sm:text-lg font-extrabold text-rose-900 tabular-nums">৳<%= Number(j.reward || 0).toFixed(2) %></div>
+        </div>
+        <a href="/work/job/<%= j.id %>" class="bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap">
+          <span>বিস্তারিত</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+    <% } } else { %>
+    <div class="soft-card rounded-3xl p-10 text-center space-y-2 bg-white border border-rose-200">
+      <div class="text-3xl text-red-500"><i class="fa-solid fa-bullhorn"></i></div>
+      <h3 class="font-extrabold text-base text-rose-950">এই মুহূর্তে কোনো জব পোস্টার টাস্ক নেই</h3>
+      <p class="text-xs text-rose-600">শীঘ্রই নতুন জব পোস্ট যুক্ত করা হবে।</p>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include("partials/base_app_bottom") %>
