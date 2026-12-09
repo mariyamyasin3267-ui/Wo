@@ -5,170 +5,160 @@ const PRO_TIERS = [
   {
     key: "silver",
     name: "Silver Pass",
-    tag: "এন্ট্রি পাস · ৭ দিন",
+    tag: "Entry Pass · 7 Days",
     price: 100,
     days: 7,
     daily_claim: 12,
+    total_claim: 84,
     min_withdraw: 200,
+    hook: "7 দিনে ৳84 ডেইলি বোনাস + রেফার ছাড়াই উইথড্র",
     featured: false,
     dark: false,
     accent: "text-slate-700",
+    hookClass: "bg-rose-50/80 border border-rose-200/80 text-rose-900",
     btnClass: "bg-rose-600 hover:bg-rose-700 text-white",
     cardClass: "bg-white border border-rose-200/80 text-rose-950",
     features: [
-      "টাকা তুলতে কোনো রেফার শর্ত লাগবে না",
-      "সর্বনিম্ন মাত্র ৳২০০ হলেই উইথড্র সুবিধা",
-      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳১২/দিন",
-      "৭ দিনের সম্পূর্ণ Pro Pass ভ্যালিডিটি",
-      "Special Task (৩৫+ প্রজেক্ট) সম্পূর্ণ আনলক",
-      "০% চার্জে bKash, Nagad, Rocket ও Binance উইথড্র",
-      "মাইক্রো ও টাইপিং টাস্ক স্ট্যান্ডার্ড প্রায়োরিটি",
-      "কয়েন স্প্রিন্ট গেমে আনলিমিটেড প্র্যাকটিস সুযোগ",
-      "প্রোফাইলে Silver Pass ভেরিফাইড ব্যাজ",
-      "ডেডিকেটেড টেলিগ্রাম হেল্প ডেস্ক সহায়তা"
+      "0 রেফার শর্তে সরাসরি টাকা উইথড্র",
+      "মাত্র ৳200 হলেই উইথড্র রিকুয়েস্ট (Min WD)",
+      "প্রতিদিন ফ্রি বোনাস ৳12 (7 দিনে ৳84)",
+      "7 দিনের সম্পূর্ণ Silver Pass মেয়াদ",
+      "Special Task (35+ প্রজেক্ট) সম্পূর্ণ আনলক",
+      "0% ফিতে bKash, Nagad, Rocket ও Binance",
+      "টাইপিং ও কয়েন স্প্রিন্ট কাজে ফুল অ্যাক্সেস",
+      "Silver ব্যাজ ও টেলিগ্রাম সাপোর্ট সহায়তা"
     ]
   },
   {
     key: "gold",
     name: "Gold Pass",
-    tag: "পপুলার স্টার্টার · ১০ দিন",
+    tag: "Value Starter · 10 Days",
     price: 180,
     days: 10,
     daily_claim: 22,
+    total_claim: 220,
     min_withdraw: 120,
+    hook: "৳180 প্যাকেজে ৳220 ডেইলি বোনাস (+৳40 বেশি ফেরত!)",
     featured: false,
     dark: false,
     accent: "text-amber-700",
+    hookClass: "bg-amber-50 border border-amber-200 text-amber-950",
     btnClass: "bg-rose-600 hover:bg-rose-700 text-white",
     cardClass: "bg-white border border-amber-200 text-rose-950",
     features: [
-      "শূন্য রেফারে সরাসরি পেআউট নেওয়ার সুবিধা",
-      "সর্বনিম্ন মাত্র ৳১২০ হলেই উইথড্র রিকুয়েস্ট",
-      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳২২/দিন",
-      "দীর্ঘ ১০ দিনের সম্পূর্ণ মেম্বারশিপ মেয়াদ",
-      "Special Task (AI, অ্যাপ অডিট ও ভয়েস) ফুল অ্যাক্সেস",
-      "০% উইথড্র ফি সহ সম্পূর্ণ টাকা প্রাপ্তি",
-      "টাস্ক রিভিউ কিউতে অগ্রাধিকার মূল্যায়ন",
-      "জব পোস্টার ও সোশ্যাল টাস্ক ফাস্ট প্রসেসিং",
-      "ড্যাশবোর্ড পেমেন্ট রসিদ ও ইনস্ট্যান্ট লগ",
-      "প্রোফাইলে Gold Pass গোল্ডেন মেম্বার ব্যাজ",
-      "২৪/৭ লাইভ টেলিগ্রাম সাপোর্ট অগ্রাধিকার"
+      "0 রেফারে আনলিমিটেড টাকা উত্তোলন সুবিধা",
+      "সর্বনিম্ন মাত্র ৳120 হলেই পেমেন্ট রিকুয়েস্ট",
+      "প্রতিদিন ফ্রি বোনাস ৳22 (10 দিনে মোট ৳220)",
+      "10 দিনের সম্পূর্ণ Gold Pass ভ্যালিডিটি",
+      "Special Task (AI, অ্যাপ অডিট ও ভয়েস) আনলক",
+      "0% উইথড্র চার্জে সম্পূর্ণ ব্যালেন্স প্রাপ্তি",
+      "টাস্ক ও জব পোস্টার রিভিউতে অগ্রাধিকার",
+      "Gold মেম্বার ব্যাজ ও 24/7 টেলিগ্রাম সাপোর্ট"
     ]
   },
   {
     key: "platinum",
     name: "Platinum Pro",
-    tag: "সেরা ভ্যালু · ১৪ দিন",
+    tag: "Most Popular · 14 Days",
     price: 300,
     days: 14,
     daily_claim: 35,
+    total_claim: 490,
     min_withdraw: 50,
+    hook: "৳300 দিয়ে ৳490 ডেইলি বোনাস + মাত্র ৳50 Min WD",
     featured: true,
     dark: true,
     accent: "text-yellow-300",
+    hookClass: "bg-white/10 border border-yellow-300/40 text-yellow-200",
     btnClass: "bg-yellow-300 hover:bg-yellow-200 text-rose-950",
     cardClass: "bg-gradient-to-br from-rose-800 via-rose-900 to-slate-950 border-2 border-yellow-300/80 text-white shadow-xl",
     features: [
-      "কোনো রেফার ছাড়াই আনলিমিটেড উইথড্র অ্যাক্সেস",
-      "মাত্র ৳৫০ হলেই ইনস্ট্যান্ট উইথড্র রিকুয়েস্ট",
-      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳৩৫/দিন",
-      "১৪ দিনের পুরোপুরি Platinum Pro মেয়াদ",
-      "হাই-রেট Special Task (৳২২–৳৭৫) অগ্রাধিকার",
-      "১২–২৪ ঘণ্টায় এক্সপ্রেস পেমেন্ট রিভিউ গ্যারান্টি",
-      "সকল মাইক্রো ও জব পোস্টার টাস্ক দ্রুত যাচাই",
-      "০% ট্রানজেকশন ফি সকল পেমেন্ট মাধ্যমে",
-      "রেফার ছাড়াই ১০% লাইফটাইম রেফার বোনাস সুবিধা",
-      "প্রোফাইলে Platinum Pro ডুয়াল-টোন ব্যাজ",
-      "প্রায়োরিটি টেলিগ্রাম সাপোর্ট এজেন্ট সহায়তা"
+      "কোনো রেফার ছাড়াই ফাস্ট পেআউট অ্যাক্সেস",
+      "মাত্র ৳50 হলেই ইনস্ট্যান্ট উইথড্র সুবিধা",
+      "প্রতিদিন ফ্রি বোনাস ৳35 (14 দিনে মোট ৳490)",
+      "14 দিনের সম্পূর্ণ Platinum Pro মেম্বারশিপ",
+      "হাই-রেট Special Task (৳22–৳75) অগ্রাধিকার",
+      "12–24 ঘণ্টায় এক্সপ্রেস পেমেন্ট প্রসেসিং",
+      "রেফার করলে অতিরিক্ত 10% লাইফটাইম কমিশন",
+      "Platinum ব্যাজ ও প্রায়োরিটি টেলিগ্রাম সাপোর্ট"
     ]
   },
   {
     key: "diamond",
     name: "Diamond Elite",
-    tag: "প্রো ফ্রিল্যান্সার · ২১ দিন",
+    tag: "Pro Earner · 21 Days",
     price: 500,
     days: 21,
     daily_claim: 55,
+    total_claim: 1155,
     min_withdraw: 50,
+    hook: "21 দিনে ৳1,155 ডেইলি বোনাস (2x+ নিশ্চিত রিটার্ন!)",
     featured: false,
     dark: false,
     accent: "text-sky-700",
+    hookClass: "bg-sky-50 border border-sky-200 text-sky-950",
     btnClass: "bg-rose-950 hover:bg-rose-900 text-white",
     cardClass: "bg-white border border-sky-200 text-rose-950",
     features: [
-      "রেফার শর্ত ছাড়াই প্রতিদিন উইথড্র করার সুবিধা",
-      "মাত্র ৳৫০-তে দ্রুত পেমেন্ট রিকুয়েস্ট সুবিধা",
-      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳৫৫/দিন",
-      "২১ দিনের দীর্ঘ Pro Elite ভ্যালিডিটি পিরিয়ড",
-      "সবগুলো Special Task ও প্রজেক্ট ব্রিফ আনলক",
-      "ফাস্ট-ট্র্যাক এক্সপ্রেস উইথড্র (অগ্রাধিকার কিউ)",
-      "নতুন বেটা কাজ ও স্পেশাল ক্যাম্পেইনে প্রথম অ্যাক্সেস",
-      "জব পোস্টার ও ফার্মিং সাবমিশন দ্রুত অ্যাপ্রুভাল",
-      "০% উইথড্র চার্জ bKash, Nagad, Rocket ও Binance-এ",
+      "0 রেফার শর্তে প্রতিদিন যেকোনো সময় উইথড্র",
+      "মাত্র ৳50 মিনিমাম ব্যালেন্সেই পেআউট রিকুয়েস্ট",
+      "প্রতিদিন ফ্রি বোনাস ৳55 (21 দিনে ৳1,155)",
+      "21 দিনের দীর্ঘ Diamond Elite ভ্যালিডিটি",
+      "সব Special Task ও নতুন বেটা কাজে প্রথম অ্যাক্সেস",
+      "এক্সপ্রেস পেমেন্ট কিউতে দ্রুত অ্যাপ্রুভাল",
       "আসন্ন Gmail ও GitHub মার্কেটপ্লেসে অগ্রাধিকার",
-      "প্রোফাইলে Diamond Elite বিশেষ ব্যাজ",
-      "ভিআইপি টেলিগ্রাম ডিরেক্ট সাপোর্ট চ্যানেল"
+      "Diamond Elite ব্যাজ ও VIP টেলিগ্রাম সাপোর্ট"
     ]
   },
   {
     key: "royal",
     name: "Royal Sovereign",
-    tag: "মাসিক ফ্ল্যাগশিপ · ৩০ দিন",
+    tag: "VIP Flagship · 30 Days",
     price: 800,
     days: 30,
     daily_claim: 85,
+    total_claim: 2550,
     min_withdraw: 30,
+    hook: "30 দিনে ৳2,550 ডেইলি বোনাস (3x+ রিটার্ন!) + ৳30 Min WD",
     featured: false,
     dark: true,
     accent: "text-amber-300",
+    hookClass: "bg-white/10 border border-amber-300/40 text-amber-200",
     btnClass: "bg-amber-300 hover:bg-amber-200 text-slate-950",
     cardClass: "bg-gradient-to-br from-slate-900 via-rose-950 to-slate-950 border border-amber-300/60 text-white shadow-lg",
     features: [
-      "রেফার ছাড়াই সম্পূর্ণ স্বাধীন ও আনলিমিটেড উইথড্র",
-      "সর্বনিম্ন মাত্র ৳৩০ হলেই পেআউট রিকুয়েস্ট সুবিধা",
-      "সর্বোচ্চ দৈনিক ফ্রি ক্লেইম বোনাস ৳৮৫/দিন",
-      "পূর্ণ ১ মাস (৩০ দিন) প্রিমিয়াম মেম্বারশিপ",
-      "সব Special Task, Local Research ও Voice কাজ আনলক",
-      "সুপার-ফাস্ট সেম-ডে পেমেন্ট প্রসেসিং প্রায়োরিটি",
-      "মাইক্রো, টাইপিং ও জব পোস্টারে সর্বোচ্চ অগ্রাধিকার",
-      "০% চার্জ সহ বিকাশ, নগদ, রকেট ও বাইন্যান্স পেআউট",
-      "আসন্ন ডিজিটাল অ্যাকাউন্ট সেকশনে আর্লি অ্যাক্সেস",
-      "অগ্রাধিকার অ্যাকাউন্ট ভেরিফিকেশন ও পেমেন্ট রসিদ",
-      "প্রোফাইলে এক্সক্লুসিভ Royal Sovereign ক্রাউন ব্যাজ",
-      "১-অন-১ ভিআইপি টেলিগ্রাম সাপোর্ট অ্যাসিস্ট্যান্ট"
+      "রেফার ছাড়াই সম্পূর্ণ আনলিমিটেড পেআউট স্বাধীনতা",
+      "সর্বনিম্ন মাত্র ৳30 হলেই সাথে সাথে উইথড্র",
+      "সর্বোচ্চ ডেইলি বোনাস ৳85 (30 দিনে ৳2,550)",
+      "পূর্ণ 30 দিনের VIP মেম্বারশিপ মেয়াদ",
+      "সব Special Task, ভয়েস ও লোকাল রিসার্চ আনলক",
+      "সেম-ডে সর্বোচ্চ প্রায়োরিটি পেমেন্ট প্রসেসিং",
+      "আসন্ন ডিজিটাল অ্যাকাউন্ট মার্কেটে আর্লি অ্যাক্সেস",
+      "Royal Crown ব্যাজ ও 1-on-1 VIP সাপোর্ট"
     ]
   }
 ];
 %>
 
 <div class="max-w-6xl mx-auto space-y-6 pb-8 w-full min-w-0">
-  <!-- 1. EDITORIAL MEMBERSHIP HERO + CUSTOM SVG -->
+  <!-- 1. HIGH-HOOK MEMBERSHIP HERO + CUSTOM SVG -->
   <section class="bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-7 shadow-sm">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div class="space-y-3 min-w-0 flex-1">
-        <div class="text-xs font-bold text-rose-600 flex flex-wrap items-center gap-1.5 tabular-nums">
-          <span>EverWork Pro Pass</span>
-          <span aria-hidden="true">·</span>
-          <span>৫টি নতুন প্যাকেজ</span>
-          <span aria-hidden="true">·</span>
-          <span>৳১০০ – ৳৮০০</span>
-        </div>
-
         <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
-          রেফার ছাড়াই দ্রুত উইথড্র ও প্রতিদিনের প্রো সুবিধা নিন
+          রেফার ঝামেলা ছাড়াই দ্রুত উইথড্র — সাথে প্রতিদিন ৳85 পর্যন্ত ফ্রি বোনাস!
         </h1>
 
         <p class="text-xs sm:text-sm text-rose-800/85 leading-relaxed max-w-2xl">
-          <b>এটি না নিলেও আপনি আমাদের সাইটে সম্পূর্ণ ফ্রিতে কাজ করে টাকা তুলতে পারবেন।</b> আমরা চাই আপনি আগে ফ্রিতে কাজ করে পেমেন্ট পান, তারপর চাইলে নিচের ৫টি প্যাকেজের যেকোনোটি নিয়ে দৈনিক ক্লেইম, কম মিনিমাম উইথড্র (৳৩০ থেকে) ও Special Task সুবিধা উপভোগ করুন।
+          <b>ফ্রিতে কাজ করেও নিয়মিত পেমেন্ট তুলতে পারবেন।</b> তবে Pro Pass নিলে ডেইলি ক্লেইম থেকেই প্যাকেজ মূল্যের <b>2x থেকে 3x বেশি</b> টাকা ফেরত পাবেন, 0 রেফার শর্তে টাকা তুলতে পারবেন এবং মাত্র <b>৳30 থেকে Min Withdraw</b> ও সব Special Task আনলক হবে।
         </p>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1 text-xs font-bold text-rose-900 tabular-nums">
-          <span>সক্রিয় মাধ্যম:</span>
-          <% if (payment_gateways && payment_gateways.length > 0) { %>
-          <span class="text-emerald-700"><%= payment_gateways.map(g => g.label).join(' · ') %></span>
-          <% } else { %>
-          <span class="text-amber-700">অ্যাডমিন প্যানেল থেকে গেটওয়ে চালু হবে</span>
-          <% } %>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-bold text-rose-900 tabular-nums">
+          <span>0 Refer Withdraw</span>
+          <span class="text-rose-300" aria-hidden="true">·</span>
+          <span>৳30 থেকে Min WD</span>
+          <span class="text-rose-300" aria-hidden="true">·</span>
+          <span>প্রতি প্যাকেজে 8টি Pro সুবিধা</span>
         </div>
       </div>
 
@@ -177,7 +167,7 @@ const PRO_TIERS = [
         <rect x="4" y="4" width="232" height="156" rx="24" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5" />
         <rect x="18" y="20" width="204" height="58" rx="16" fill="#4c0519" />
         <path d="M40 58L46 37l12 10 12-14 12 14 12-10 6 21H40z" fill="#fde047" />
-        <text x="114" y="44" fill="#fda4af" font-size="10" font-weight="700" font-family="sans-serif">5 PRO TIERS</text>
+        <text x="114" y="44" fill="#fda4af" font-size="10" font-weight="700" font-family="sans-serif">UP TO 3X RETURN</text>
         <text x="114" y="64" fill="#ffffff" font-size="16" font-weight="800" font-family="sans-serif">৳100 – ৳800</text>
 
         <rect x="18" y="88" width="64" height="54" rx="12" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2" />
@@ -189,7 +179,7 @@ const PRO_TIERS = [
         <text x="120" y="128" text-anchor="middle" fill="#881337" font-size="9" font-weight="700" font-family="sans-serif">Daily</text>
 
         <rect x="158" y="88" width="64" height="54" rx="12" fill="#e11d48" />
-        <text x="190" y="112" text-anchor="middle" fill="#fde047" font-size="13" font-weight="800" font-family="sans-serif">10+</text>
+        <text x="190" y="112" text-anchor="middle" fill="#fde047" font-size="13" font-weight="800" font-family="sans-serif">8</text>
         <text x="190" y="128" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700" font-family="sans-serif">Perks</text>
       </svg>
     </div>
@@ -199,18 +189,18 @@ const PRO_TIERS = [
   <% if (active_pro) { %>
   <section class="rounded-3xl bg-gradient-to-r from-rose-600 via-rose-700 to-rose-900 text-white p-5 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-4">
     <div class="space-y-1">
-      <div class="text-[11px] font-bold text-yellow-300 flex items-center gap-1.5">
+      <div class="text-[11px] font-bold text-yellow-300 flex items-center gap-1.5 tabular-nums">
         <i class="fa-solid fa-crown"></i> সক্রিয় মেম্বারশিপ · মেয়াদ <%= active_pro.days_left %> দিন বাকি
       </div>
       <h2 class="text-xl font-extrabold"><%= active_pro.name %> চালু আছে</h2>
       <p class="text-xs text-rose-100 tabular-nums">
-        মেয়াদ শেষ: <%= active_pro.expires_at %> · মিনিমাম উইথড্র: ৳<%= Number((active_pro.min_withdraw) || 0).toFixed(0) %> (রেফার ছাড়া)
+        মেয়াদ শেষ: <%= active_pro.expires_at %> · মিনিমাম উইথড্র: ৳<%= Number((active_pro.min_withdraw) || 0).toFixed(0) %> (0 রেফার)
       </p>
     </div>
 
     <form action="/pro/daily-claim" method="POST">
       <button type="submit" <% if (claimed_today) { %>disabled<% } %>
-              class="min-h-[44px] px-5 py-2.5 rounded-xl font-extrabold text-xs shadow-sm transition-colors whitespace-nowrap
+              class="min-h-[44px] px-5 py-2.5 rounded-xl font-extrabold text-xs shadow-sm transition-colors whitespace-nowrap tabular-nums
               <% if (claimed_today) { %>bg-white/20 text-rose-100 cursor-not-allowed<% } else { %>bg-yellow-300 hover:bg-yellow-200 text-rose-950<% } %>">
         <% if (claimed_today) { %>
         <i class="fa-solid fa-check mr-1"></i> আজকের ৳<%= Number((active_pro.daily_claim) || 0).toFixed(0) %> নেওয়া হয়েছে
@@ -222,85 +212,58 @@ const PRO_TIERS = [
   </section>
   <% } %>
 
-  <!-- 3. QUICK 5-TIER SUMMARY TABLE (DESKTOP & SCROLLABLE MOBILE) -->
-  <section class="bg-white border border-rose-200/80 rounded-3xl overflow-hidden shadow-sm">
-    <div class="px-5 py-3.5 border-b border-rose-100 flex items-center justify-between">
-      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">৫টি প্যাকেজের দ্রুত তুলনা</h2>
-      <span class="text-xs font-semibold text-rose-600">প্রতিটিতে ১০+ প্রো সুবিধা</span>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs tabular-nums">
-        <thead class="bg-rose-50/70 text-rose-700 font-bold border-b border-rose-100">
-          <tr>
-            <th class="px-4 py-2.5 whitespace-nowrap">প্যাকেজ</th>
-            <th class="px-4 py-2.5 whitespace-nowrap">মূল্য</th>
-            <th class="px-4 py-2.5 whitespace-nowrap">মেয়াদ</th>
-            <th class="px-4 py-2.5 whitespace-nowrap">ডেইলি ক্লেইম</th>
-            <th class="px-4 py-2.5 whitespace-nowrap">মিনিমাম উইথড্র</th>
-            <th class="px-4 py-2.5 whitespace-nowrap text-right">সুবিধা</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-rose-100">
-          <% for (const p of PRO_TIERS) { %>
-          <tr class="hover:bg-rose-50/40 transition-colors">
-            <td class="px-4 py-2.5 font-extrabold text-rose-950 whitespace-nowrap"><%= p.name %></td>
-            <td class="px-4 py-2.5 font-extrabold text-rose-700 whitespace-nowrap">৳<%= p.price %></td>
-            <td class="px-4 py-2.5 text-rose-900 whitespace-nowrap"><%= p.days %> দিন</td>
-            <td class="px-4 py-2.5 font-bold text-emerald-700 whitespace-nowrap">৳<%= p.daily_claim %>/দিন</td>
-            <td class="px-4 py-2.5 font-bold text-rose-900 whitespace-nowrap">৳<%= p.min_withdraw %> (রেফার ছাড়া)</td>
-            <td class="px-4 py-2.5 text-right font-bold text-rose-600 whitespace-nowrap"><%= p.features.length %>টি</td>
-          </tr>
-          <% } %>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- 4. BALANCED 5 PACKAGE CARDS GRID (NO ORPHAN SLOTS) -->
+  <!-- 3. EASY-TO-SCAN 5 PACKAGE CARDS GRID (NO ORPHAN SLOTS) -->
   <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5 items-stretch">
     <% PRO_TIERS.forEach((p, idx) => { %>
     <% const spanCls = idx < 3 ? 'lg:col-span-2' : (idx === 4 ? 'md:col-span-2 lg:col-span-3' : 'lg:col-span-3'); %>
-    <div class="<%= spanCls %> <%= p.cardClass %> rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5 relative transition-all">
-      <% if (p.featured) { %>
-      <div class="text-[11px] font-extrabold text-yellow-300 flex items-center gap-1.5">
-        <i class="fa-solid fa-fire"></i> সবচেয়ে জনপ্রিয় প্যাকেজ
-      </div>
-      <% } %>
-
+    <div class="<%= spanCls %> <%= p.cardClass %> rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 relative transition-all">
       <div class="space-y-4">
+        <% if (p.featured) { %>
+        <div class="text-[11px] font-extrabold text-yellow-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-fire"></i> সবচেয়ে জনপ্রিয় প্যাকেজ
+        </div>
+        <% } %>
+
+        <!-- Title & Price -->
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <div class="text-[11px] font-bold <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>"><%= p.tag %></div>
+            <div class="text-[11px] font-bold tabular-nums <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>"><%= p.tag %></div>
             <h3 class="text-xl font-extrabold mt-0.5 truncate"><%= p.name %></h3>
           </div>
           <div class="text-right tabular-nums shrink-0">
             <div class="text-2xl sm:text-3xl font-extrabold <%= p.dark ? p.accent : 'text-rose-950' %>">৳<%= p.price %></div>
-            <div class="text-[11px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">এককালীন</div>
+            <div class="text-[11px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">1 বারের পেমেন্ট</div>
           </div>
         </div>
 
-        <!-- 3 Key Metrics Strip (Hairline Divided) -->
+        <!-- Value Hook Banner -->
+        <div class="<%= p.hookClass %> rounded-2xl px-3.5 py-2.5 text-xs font-extrabold tabular-nums leading-snug flex items-center gap-2">
+          <i class="fa-solid fa-bolt shrink-0 <%= p.dark ? 'text-yellow-300' : 'text-rose-600' %>"></i>
+          <span><%= p.hook %></span>
+        </div>
+
+        <!-- 3 Easy-to-Read Key Numbers Strip -->
         <div class="grid grid-cols-3 divide-x <%= p.dark ? 'divide-white/15 border-y border-white/15' : 'divide-rose-100 border-y border-rose-100' %> py-2.5 text-center tabular-nums">
           <div class="px-1">
             <div class="text-[10px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">মেয়াদ</div>
-            <div class="text-xs sm:text-sm font-extrabold mt-0.5"><%= p.days %> দিন</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5"><%= p.days %> Days</div>
           </div>
           <div class="px-1">
             <div class="text-[10px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">ডেইলি ফ্রি</div>
-            <div class="text-xs sm:text-sm font-extrabold mt-0.5 <%= p.dark ? 'text-yellow-300' : 'text-emerald-700' %>">৳<%= p.daily_claim %></div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5 <%= p.dark ? 'text-yellow-300' : 'text-emerald-700' %>">৳<%= p.daily_claim %>/day</div>
           </div>
           <div class="px-1">
-            <div class="text-[10px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">মিনিমাম WD</div>
+            <div class="text-[10px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">Min Withdraw</div>
             <div class="text-xs sm:text-sm font-extrabold mt-0.5">৳<%= p.min_withdraw %></div>
           </div>
         </div>
 
-        <!-- 10+ Facilities Checklist -->
+        <!-- Clean 8 Facilities Checklist -->
         <div class="space-y-2">
-          <div class="text-[11px] font-extrabold <%= p.dark ? 'text-yellow-300' : 'text-rose-700' %>">
-            অন্তর্ভুক্ত <%= p.features.length %>টি বিশেষ সুবিধা:
+          <div class="text-[11px] font-extrabold tabular-nums <%= p.dark ? 'text-yellow-300' : 'text-rose-700' %>">
+            8টি Pro সুবিধা:
           </div>
-          <ul class="space-y-2 text-xs <%= p.dark ? 'text-rose-100' : 'text-rose-900' %> font-medium">
+          <ul class="space-y-2 text-xs <%= p.dark ? 'text-rose-100' : 'text-rose-900' %> font-medium tabular-nums">
             <% for (const feat of p.features) { %>
             <li class="flex items-start gap-2 leading-snug">
               <i class="fa-solid fa-circle-check mt-0.5 shrink-0 <%= p.dark ? 'text-yellow-300' : 'text-rose-600' %>"></i>
@@ -312,18 +275,18 @@ const PRO_TIERS = [
       </div>
 
       <button type="button" onclick="openProCheckout('<%= p.key %>', '<%= p.name %>', <%= p.price %>, <%= p.days %>)"
-              class="w-full min-h-[46px] <%= p.btnClass %> py-3 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap">
-        <%= p.name %> নিন (৳<%= p.price %>) →
+              class="w-full min-h-[46px] <%= p.btnClass %> py-3 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap tabular-nums">
+        <%= p.name %> নিন — ৳<%= p.price %> →
       </button>
     </div>
     <% }) %>
   </section>
 
-  <!-- 5. USER'S PRO ORDERS HISTORY -->
+  <!-- 4. USER'S PRO ORDERS HISTORY -->
   <% if (my_orders && my_orders.length > 0) { %>
   <section class="bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-6 space-y-3 shadow-sm">
     <h3 class="font-extrabold text-sm sm:text-base text-rose-950">আপনার Pro প্যাকেজ অর্ডারসমূহ</h3>
-    <div class="divide-y divide-rose-100 text-xs">
+    <div class="divide-y divide-rose-100 text-xs tabular-nums">
       <% for (const o of my_orders) { %>
       <div class="py-3 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -359,17 +322,17 @@ const PRO_TIERS = [
         </div>
         <div class="min-w-0">
           <div id="chk-gw-subtitle" class="text-[11px] font-bold opacity-90">পেমেন্ট গেটওয়ে নির্বাচন করুন</div>
-          <h3 id="chk-pkg-title" class="text-base sm:text-lg font-extrabold truncate">Silver Pass — ৳100</h3>
+          <h3 id="chk-pkg-title" class="text-base sm:text-lg font-extrabold truncate tabular-nums">Silver Pass — ৳100</h3>
         </div>
       </div>
       <button type="button" onclick="closeProCheckout()" aria-label="Close" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold flex items-center justify-center shrink-0">✕</button>
     </div>
 
-    <div class="p-5 sm:p-6 space-y-4 text-xs">
+    <div class="p-5 sm:p-6 space-y-4 text-xs tabular-nums">
       <% if (payment_gateways && payment_gateways.length > 0) { %>
       <!-- Step 1: Select Admin-Enabled Payment Gateway -->
       <div class="space-y-2">
-        <label class="font-extrabold text-rose-950 block">১. পেমেন্ট মাধ্যম বেছে নিন</label>
+        <label class="font-extrabold text-rose-950 block">1. পেমেন্ট মাধ্যম বেছে নিন</label>
         <div id="chk-gw-tabs" class="grid grid-cols-2 sm:grid-cols-<%= Math.min(4, payment_gateways.length) %> gap-2">
           <% for (const gw of payment_gateways) { %>
           <button type="button"
@@ -396,7 +359,7 @@ const PRO_TIERS = [
       <!-- Step 2: Admin Account Box -->
       <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2">
         <div class="font-extrabold text-rose-950">
-          ২. নিচের <span id="chk-gw-name-inline">অ্যাকাউন্টে</span> <span id="chk-amt-text" class="text-rose-700">৳100</span> পাঠান:
+          2. নিচের <span id="chk-gw-name-inline">অ্যাকাউন্টে</span> <span id="chk-amt-text" class="text-rose-700">৳100</span> পাঠান:
         </div>
         <div class="flex items-center justify-between gap-2 bg-white border border-rose-200 rounded-xl px-3.5 py-2.5">
           <span id="chk-gw-account" class="font-mono text-sm sm:text-base font-extrabold text-rose-950 break-all select-all">-</span>
@@ -414,18 +377,18 @@ const PRO_TIERS = [
         <input type="hidden" name="payment_method" id="chk-gw-input" value="<%= payment_gateways[0].key %>" />
 
         <div>
-          <label id="chk-sender-label" class="font-extrabold text-rose-950 block mb-1">৩. আপনার প্রেরক নম্বর / ID *</label>
+          <label id="chk-sender-label" class="font-extrabold text-rose-950 block mb-1">3. আপনার প্রেরক নম্বর / ID *</label>
           <input id="chk-sender-input" type="text" name="sender_number" required minlength="4" autocomplete="off"
                  placeholder="01XXXXXXXXX"
                  class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm font-mono font-bold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
         </div>
 
         <div>
-          <label id="chk-trx-label" class="font-extrabold text-rose-950 block mb-1">৪. Transaction ID (TrxID) *</label>
+          <label id="chk-trx-label" class="font-extrabold text-rose-950 block mb-1">4. Transaction ID (TrxID) *</label>
           <input id="chk-trx-input" type="text" name="trx_id" required minlength="4" autocomplete="off"
                  placeholder="যেমন: BKA8F3X92M"
                  class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm font-mono font-bold uppercase text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <span class="text-[10px] text-rose-700 font-bold mt-1 block">সতর্কতা: একই TrxID দুবার ব্যবহার করা যাবে না।</span>
+          <span class="text-[10px] text-rose-700 font-bold mt-1 block">সতর্কতা: একই TrxID 2 বার ব্যবহার করা যাবে না।</span>
         </div>
 
         <button type="submit" id="chk-submit-btn"
@@ -471,9 +434,9 @@ function selectProGateway(key) {
   document.getElementById("chk-gw-name-inline").textContent = gw.bnLabel;
   document.getElementById("chk-gw-account").textContent = gw.account;
   document.getElementById("chk-gw-instruction").textContent = gw.instruction;
-  document.getElementById("chk-sender-label").textContent = `৩. ${gw.senderLabel} *`;
+  document.getElementById("chk-sender-label").textContent = `3. ${gw.senderLabel} *`;
   document.getElementById("chk-sender-input").placeholder = gw.senderPlaceholder;
-  document.getElementById("chk-trx-label").textContent = `৪. ${gw.trxLabel} *`;
+  document.getElementById("chk-trx-label").textContent = `4. ${gw.trxLabel} *`;
   document.getElementById("chk-trx-input").placeholder = gw.trxPlaceholder;
 
   const header = document.getElementById("chk-modal-header");
@@ -494,7 +457,7 @@ function copyGatewayAccount() {
 
 function openProCheckout(key, name, price, days) {
   document.getElementById("chk-pkg-key").value = key;
-  document.getElementById("chk-pkg-title").innerText = `${name} — ৳${price} (${days} দিন)`;
+  document.getElementById("chk-pkg-title").innerText = `${name} — ৳${price} (${days} Days)`;
   const amtEl = document.getElementById("chk-amt-text");
   if (amtEl) amtEl.innerText = `৳${price}`;
   if (PRO_GATEWAYS.length > 0) selectProGateway(PRO_GATEWAYS[0].key);
