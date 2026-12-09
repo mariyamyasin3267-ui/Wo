@@ -1,15 +1,81 @@
-<%- include("partials/base_app_top", { pageTitle: "Site Settings - Admin EverWork" }) %>
-<div class="max-w-3xl mx-auto space-y-5">
+<%- include("partials/base_app_top", { pageTitle: "Site Settings & Payment Gateways - Admin EverWork" }) %>
+<div class="max-w-3xl mx-auto space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-xl sm:text-2xl font-extrabold text-rose-950 flex items-center gap-2">
-        <i class="fa-solid fa-sliders text-rose-600"></i> সাপোর্ট, চ্যানেল ও সাইট সেটিংস
+        <i class="fa-solid fa-sliders text-rose-600"></i> সাপোর্ট, চ্যানেল ও পেমেন্ট গেটওয়ে সেটিংস
       </h1>
-      <p class="text-xs text-rose-700 mt-0.5">এখান থেকে সাপোর্ট লিংক, অফিশিয়াল চ্যানেল লিংক ও গ্লোবাল নোটিশ পরিবর্তন করলে পুরো সাইটে সাথে সাথে আপডেট হবে।</p>
+      <p class="text-xs text-rose-700 mt-0.5">এখান থেকে সাপোর্ট লিংক, চ্যানেল লিংক এবং Pro/Premium প্যাকেজের পেমেন্ট গেটওয়ে নিয়ন্ত্রণ করুন।</p>
     </div>
-    <a href="/admin" class="bg-white border border-rose-200 hover:bg-rose-50 px-4 py-2 rounded-full text-xs font-bold text-rose-900 transition-colors">← মেইন অ্যাডমিন</a>
+    <div class="flex items-center gap-2">
+      <a href="/admin/pro" class="bg-amber-50 border border-amber-200 hover:bg-amber-100 px-3.5 py-2 rounded-xl text-xs font-extrabold text-amber-950 transition-colors">Pro অর্ডার →</a>
+      <a href="/admin" class="bg-white border border-rose-200 hover:bg-rose-50 px-4 py-2 rounded-xl text-xs font-bold text-rose-900 transition-colors">← মেইন অ্যাডমিন</a>
+    </div>
   </div>
 
+  <!-- 1. PRO / PREMIUM PAYMENT GATEWAYS SETTINGS -->
+  <form id="payment-gateways" action="/admin/payment-gateways" method="POST" class="soft-card rounded-3xl p-5 sm:p-7 space-y-5 bg-white border border-rose-200/80 shadow-sm">
+    <input type="hidden" name="redirect_to" value="/admin/settings" />
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 pb-4">
+      <div>
+        <h2 class="text-base sm:text-lg font-extrabold text-rose-950 flex items-center gap-2">
+          <i class="fa-solid fa-credit-card text-rose-600"></i> Premium / Pro পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket, Binance)
+        </h2>
+        <p class="text-xs text-rose-700/80 mt-0.5">যে মাধ্যমগুলো Enable করে অ্যাকাউন্ট নম্বর/ID সেভ করবেন, শুধু সেগুলোই /pro পেজে পেমেন্টের জন্য দেখাবে।</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <% for (const gw of (payment_gateways || [])) { %>
+      <div class="rounded-2xl border border-rose-200/80 bg-rose-50/30 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <% if (gw.key === 'bkash') { %>
+            <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-8 h-8 rounded-lg object-contain bg-white border border-rose-200 p-0.5 shrink-0" />
+            <% } else if (gw.key === 'nagad') { %>
+            <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-8 h-8 rounded-lg object-contain bg-white border border-rose-200 p-0.5 shrink-0" />
+            <% } else if (gw.key === 'rocket') { %>
+            <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-8 h-8 rounded-lg object-contain bg-white border border-rose-200 p-0.5 shrink-0" />
+            <% } else { %>
+            <span class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 border border-amber-500/40">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M12 2 6.5 7.5l2 2L12 6l3.5 3.5 2-2L12 2Zm-7.5 7.5L2.5 12l2 2 2-2-2-2.5Zm15 0-2 2.5 2 2 2-2-2-2.5ZM12 9.5 9.5 12 12 14.5 14.5 12 12 9.5Zm0 8.5-3.5-3.5-2 2L12 22l5.5-5.5-2-2L12 18Z"/></svg>
+            </span>
+            <% } %>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-rose-950 truncate"><%= gw.bnLabel %></div>
+              <div class="text-[10px] font-bold <%= gw.enabled ? 'text-emerald-700' : 'text-slate-500' %>">
+                <%= gw.enabled ? 'সক্রিয় (Enabled)' : 'বন্ধ (Disabled)' %>
+              </div>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none min-h-[36px] px-2.5 py-1 rounded-xl bg-white border border-rose-200">
+            <input type="checkbox" name="pg_<%= gw.key %>_enabled" value="1" <%= gw.enabled ? 'checked' : '' %>
+                   class="w-4 h-4 accent-rose-600 rounded cursor-pointer" />
+            <span class="text-[11px] font-extrabold text-rose-950">চালু</span>
+          </label>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-rose-900 block"><%= gw.accountLabel %></label>
+          <input type="text"
+                 name="pg_<%= gw.key %>_account"
+                 value="<%= gw.account %>"
+                 placeholder="<%= gw.placeholder %>"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-xs sm:text-sm font-mono font-bold text-rose-950" />
+        </div>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="flex items-center justify-end pt-1">
+      <button type="submit" class="min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-colors">
+        <i class="fa-solid fa-floppy-disk mr-1.5"></i> পেমেন্ট গেটওয়ে সেভ করুন
+      </button>
+    </div>
+  </form>
+
+  <!-- 2. SUPPORT, CHANNEL & NOTICE SETTINGS -->
   <form action="/admin/settings" method="POST" class="soft-card rounded-3xl p-5 sm:p-7 space-y-5">
     <div>
       <label class="text-xs font-extrabold text-rose-950 block mb-1.5">

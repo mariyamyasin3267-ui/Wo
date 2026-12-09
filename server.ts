@@ -62,20 +62,22 @@ app.use(async (_req: Request, res: Response, next) => {
 });
 
 const PRO_PACKAGES: Record<string, any> = {
-  starter: { key: "starter", name: "Starter Pro", price: 170.0, days: 7, daily_claim: 20.0, min_withdraw: 300.0 },
-  mid: { key: "mid", name: "Mid Pro", price: 300.0, days: 7, daily_claim: 35.0, min_withdraw: 50.0 },
-  high: { key: "high", name: "High Pro", price: 600.0, days: 14, daily_claim: 45.0, min_withdraw: 50.0 },
+  silver: { key: "silver", name: "Silver Pass", price: 100.0, days: 7, daily_claim: 12.0, min_withdraw: 200.0 },
+  gold: { key: "gold", name: "Gold Pass", price: 180.0, days: 10, daily_claim: 22.0, min_withdraw: 120.0 },
+  platinum: { key: "platinum", name: "Platinum Pro", price: 300.0, days: 14, daily_claim: 35.0, min_withdraw: 50.0 },
+  diamond: { key: "diamond", name: "Diamond Elite", price: 500.0, days: 21, daily_claim: 55.0, min_withdraw: 50.0 },
+  royal: { key: "royal", name: "Royal Sovereign", price: 800.0, days: 30, daily_claim: 85.0, min_withdraw: 30.0 },
 };
 
 const PREMIUM_TASKS_CATALOG = [
-  { title: "International Android App UX & Speed Test", category: "App Testing", rate: 85.0, time: "৫-৭ মিনিট", icon: "fa-mobile-screen-button" },
-  { title: "E-Commerce Product Description Quality Check", category: "Data Audit", rate: 65.0, time: "৪ মিনিট", icon: "fa-cart-shopping" },
-  { title: "YouTube Long Video Watch & Retention Audit", category: "Video Audit", rate: 55.0, time: "৬ মিনিট", icon: "fa-youtube" },
-  { title: "AI Prompt Output Accuracy & Clarity Rating", category: "AI Rating", rate: 75.0, time: "৫ মিনিট", icon: "fa-robot" },
-  { title: "Google Business Listing Info Verification", category: "Verification", rate: 95.0, time: "৮ মিনিট", icon: "fa-map-location-dot" },
-  { title: "English-to-Bengali Short Audio Proofreading", category: "Content Check", rate: 110.0, time: "১০ মিনিট", icon: "fa-headphones" },
-  { title: "Brand Logo & Packaging Feedback Poll", category: "Brand Review", rate: 50.0, time: "৩ মিনিট", icon: "fa-palette" },
-  { title: "Website Broken Link & Mobile Layout Report", category: "Web QA", rate: 120.0, time: "১০ মিনিট", icon: "fa-globe" },
+  { title: "বাংলা AI চ্যাট রেসপন্স যাচাই ও রেটিং", category: "AI & Prompt Check", rate: 30.0, time: "৪ মিনিট", icon: "fa-wand-magic-sparkles" },
+  { title: "মোবাইল অ্যাপের সাইনআপ ও ওটিপি স্পিড টেস্ট", category: "UI & App Audit", rate: 55.0, time: "৬ মিনিট", icon: "fa-mobile-screen-button" },
+  { title: "৩০ সেকেন্ডের বাংলা ভয়েস ক্লিপ রেকর্ড", category: "Voice & Audio", rate: 35.0, time: "৩ মিনিট", icon: "fa-microphone-lines" },
+  { title: "নতুন ব্র্যান্ডের লোগো ডিজাইন বাছাই ও মতামত", category: "Product & Brand", rate: 22.0, time: "২ মিনিট", icon: "fa-tags" },
+  { title: "লোকাল ফার্মেসি ও জরুরি সেবার সময়সূচি সংগ্রহ", category: "Local Research", rate: 50.0, time: "৬ মিনিট", icon: "fa-compass" },
+  { title: "স্ক্যান করা রসিদের তারিখ ও মোট অংক মিলানো", category: "Doc & OCR Check", rate: 38.0, time: "৪ মিনিট", icon: "fa-file-lines" },
+  { title: "অনলাইন পেমেন্ট ওয়ালেট অভিজ্ঞতা জরিপ", category: "Survey & Opinion", rate: 30.0, time: "৩ মিনিট", icon: "fa-clipboard-question" },
+  { title: "বাজারের নিত্যপণ্যের সাপ্তাহিক প্রাইস সার্ভে", category: "Local Research", rate: 75.0, time: "৮ মিনিট", icon: "fa-basket-shopping" },
 ];
 
 const COMING_SOON_TASKS: Record<string, {
@@ -132,6 +134,104 @@ async function setSettingValue(key: string, value: string): Promise<void> {
   const existing = await db.select("site_settings", { filters: { key }, single: true });
   if (existing) await db.update("site_settings", { key }, { value });
   else await db.insert("site_settings", { key, value });
+}
+
+type PaymentGatewayKey = "bkash" | "nagad" | "rocket" | "binance";
+
+interface PaymentGatewayConfig {
+  key: PaymentGatewayKey;
+  label: string;
+  bnLabel: string;
+  enabled: boolean;
+  account: string;
+  accountLabel: string;
+  placeholder: string;
+  instruction: string;
+  senderLabel: string;
+  senderPlaceholder: string;
+  trxLabel: string;
+  trxPlaceholder: string;
+  accentHex: string;
+  badgeBg: string;
+}
+
+const PAYMENT_GATEWAY_DEFS: Omit<PaymentGatewayConfig, "enabled" | "account">[] = [
+  {
+    key: "bkash",
+    label: "bKash",
+    bnLabel: "বিকাশ (bKash)",
+    accountLabel: "bKash Personal / Agent নম্বর",
+    placeholder: "01XXXXXXXXX",
+    instruction: "নিচের bKash নম্বরে নির্ধারিত টাকা Send Money করুন, তারপর আপনার নম্বর ও TrxID জমা দিন।",
+    senderLabel: "যে bKash নম্বর থেকে পাঠিয়েছেন",
+    senderPlaceholder: "01XXXXXXXXX",
+    trxLabel: "bKash Transaction ID (TrxID)",
+    trxPlaceholder: "যেমন: BKA8F3X92M",
+    accentHex: "#e2136e",
+    badgeBg: "bg-pink-50 text-pink-700 border-pink-200",
+  },
+  {
+    key: "nagad",
+    label: "Nagad",
+    bnLabel: "নগদ (Nagad)",
+    accountLabel: "Nagad Personal নম্বর",
+    placeholder: "01XXXXXXXXX",
+    instruction: "নিচের Nagad নম্বরে নির্ধারিত টাকা Send Money করুন, তারপর আপনার নম্বর ও TrxID জমা দিন।",
+    senderLabel: "যে Nagad নম্বর থেকে পাঠিয়েছেন",
+    senderPlaceholder: "01XXXXXXXXX",
+    trxLabel: "Nagad Transaction ID (TrxID)",
+    trxPlaceholder: "যেমন: 72K9M4XP",
+    accentHex: "#ea580c",
+    badgeBg: "bg-orange-50 text-orange-700 border-orange-200",
+  },
+  {
+    key: "rocket",
+    label: "Rocket",
+    bnLabel: "রকেট (Rocket)",
+    accountLabel: "Rocket অ্যাকাউন্ট নম্বর",
+    placeholder: "01XXXXXXXXX",
+    instruction: "নিচের Rocket নম্বরে নির্ধারিত টাকা Send Money করুন, তারপর আপনার নম্বর ও TrxID জমা দিন।",
+    senderLabel: "যে Rocket নম্বর থেকে পাঠিয়েছেন",
+    senderPlaceholder: "01XXXXXXXXX",
+    trxLabel: "Rocket Transaction ID (TrxID)",
+    trxPlaceholder: "যেমন: RC9281745",
+    accentHex: "#7e22ce",
+    badgeBg: "bg-purple-50 text-purple-700 border-purple-200",
+  },
+  {
+    key: "binance",
+    label: "Binance",
+    bnLabel: "বাইন্যান্স (Binance)",
+    accountLabel: "Binance Pay ID / UID / USDT (TRC20)",
+    placeholder: "Pay ID / UID বা TRC20 অ্যাড্রেস",
+    instruction: "নিচের Binance Pay ID বা অ্যাড্রেসে সমপরিমাণ USDT পাঠান, তারপর আপনার Pay ID/UID ও Order/TxID জমা দিন।",
+    senderLabel: "আপনার Binance Pay ID বা UID",
+    senderPlaceholder: "যেমন: 482910384",
+    trxLabel: "Binance Order ID / TxID",
+    trxPlaceholder: "যেমন: 294810573920",
+    accentHex: "#ca8a04",
+    badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+];
+
+async function getPaymentGateways(): Promise<PaymentGatewayConfig[]> {
+  const rows = await db.select("site_settings");
+  const map: Record<string, string> = {};
+  for (const r of rows) map[String(r.key)] = String(r.value ?? "");
+
+  return PAYMENT_GATEWAY_DEFS.map((def) => {
+    const enabledRaw = map[`pg_${def.key}_enabled`];
+    const accountRaw = map[`pg_${def.key}_account`];
+    const defaultEnabled = def.key === "bkash" ? "1" : "0";
+    const defaultAccount = def.key === "bkash" ? "01618897806" : "";
+    const enabled = (enabledRaw !== undefined ? enabledRaw : defaultEnabled) === "1";
+    const account = (accountRaw !== undefined ? accountRaw : defaultAccount).trim();
+    return {
+      ...def,
+      enabled,
+      account,
+    };
+  });
 }
 
 // ---------------- HELPERS ----------------
@@ -209,7 +309,9 @@ async function syncRunnerDailyLimit(user: Record<string, any>): Promise<{
 }
 
 function getActiveProInfo(user: Record<string, any>) {
-  const planKey = user.pro_plan;
+  const rawKey = String(user.pro_plan || "");
+  const legacyMap: Record<string, string> = { starter: "gold", mid: "platinum", high: "diamond" };
+  const planKey = PRO_PACKAGES[rawKey] ? rawKey : (legacyMap[rawKey] || "");
   const expStr = user.pro_expires_at;
   if (!planKey || !PRO_PACKAGES[planKey] || !expStr) return null;
   const expDt = new Date(expStr);
@@ -934,14 +1036,19 @@ app.get("/pro", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
-  const myOrders = await db.select("pro_orders", { filters: { user_id: user.id }, order: "created_at.desc" });
+  const [myOrders, allGateways] = await Promise.all([
+    db.select("pro_orders", { filters: { user_id: user.id }, order: "created_at.desc" }),
+    getPaymentGateways(),
+  ]);
+  const enabledGateways = allGateways.filter((g) => g.enabled && g.account);
   const today = getBdTodayStr();
   res.render("pro", {
     ...baseCtx(req, res, user, "pro"),
     active_pro: getActiveProInfo(user),
     my_orders: myOrders,
     claimed_today: user.pro_last_claim_date === today,
-    bkash_number: "01618897806",
+    payment_gateways: enabledGateways,
+    bkash_number: (allGateways.find((g) => g.key === "bkash")?.account) || "01618897806",
   });
 });
 
@@ -951,22 +1058,52 @@ app.post("/pro/checkout", async (req: Request, res: Response) => {
   const pkg = PRO_PACKAGES[String(req.body.package_key || "")];
   if (!pkg) return redirectWithFlash(req, res, "/pro", "সঠিক প্যাকেজ নির্বাচন করুন!", "error");
 
+  const gatewayKey = String(req.body.payment_method || "").trim().toLowerCase();
+  const allGateways = await getPaymentGateways();
+  const selectedGw = allGateways.find((g) => g.key === gatewayKey && g.enabled && g.account);
+  if (!selectedGw) {
+    return redirectWithFlash(req, res, "/pro", "নির্বাচিত পেমেন্ট গেটওয়েটি বর্তমানে সক্রিয় নেই! সক্রিয় মাধ্যম বেছে নিন।", "error");
+  }
+
+  const cleanSender = String(req.body.sender_number || "").trim();
+  if (cleanSender.length < 4) {
+    return redirectWithFlash(req, res, "/pro", `অনুগ্রহ করে আপনার সঠিক ${selectedGw.label} নম্বর বা Pay ID দিন!`, "error");
+  }
+
   const cleanTrx = String(req.body.trx_id || "").trim().toUpperCase();
-  if (cleanTrx.length < 5) return redirectWithFlash(req, res, "/pro", "অনুগ্রহ করে সঠিক bKash TrxID দিন!", "error");
+  if (cleanTrx.length < 4) {
+    return redirectWithFlash(req, res, "/pro", `অনুগ্রহ করে সঠিক ${selectedGw.label} Transaction ID (TrxID) দিন!`, "error");
+  }
 
   const dup = await db.select("pro_orders", { filters: { trx_id: cleanTrx }, single: true });
-  if (dup) return redirectWithFlash(req, res, "/pro", "এই bKash TrxID ইতিমধ্যেই ব্যবহার করা হয়েছে!", "error");
+  if (dup) return redirectWithFlash(req, res, "/pro", "এই Transaction ID (TrxID) ইতিমধ্যেই ব্যবহার করা হয়েছে!", "error");
 
-  await db.insert("pro_orders", {
-    user_id: user.id,
-    package_key: pkg.key,
-    package_name: pkg.name,
-    amount: pkg.price,
-    duration_days: pkg.days,
-    trx_id: cleanTrx,
-    status: "pending",
-  });
-  return redirectWithFlash(req, res, "/pro", `${pkg.name} পেমেন্ট রিকুয়েস্ট (TrxID: ${cleanTrx}) জমা হয়েছে!`, "success");
+  try {
+    await db.insert("pro_orders", {
+      user_id: user.id,
+      package_key: pkg.key,
+      package_name: pkg.name,
+      amount: pkg.price,
+      duration_days: pkg.days,
+      payment_gateway: selectedGw.key,
+      payment_method: selectedGw.label,
+      receiving_account: selectedGw.account,
+      sender_number: cleanSender,
+      trx_id: cleanTrx,
+      status: "pending",
+    });
+  } catch {
+    await db.insert("pro_orders", {
+      user_id: user.id,
+      package_key: pkg.key,
+      package_name: pkg.name,
+      amount: pkg.price,
+      duration_days: pkg.days,
+      trx_id: `${selectedGw.label}:${cleanTrx} (${cleanSender})`,
+      status: "pending",
+    });
+  }
+  return redirectWithFlash(req, res, "/pro", `${pkg.name} (${selectedGw.label}) পেমেন্ট রিকুয়েস্ট (TrxID: ${cleanTrx}) জমা হয়েছে!`, "success");
 });
 
 app.post("/pro/daily-claim", async (req: Request, res: Response) => {
@@ -1008,6 +1145,7 @@ app.get("/payout", async (req: Request, res: Response) => {
     payouts,
     referral_count: referrals.length,
     min_withdraw: activePro ? activePro.min_withdraw : 300,
+    active_pro: activePro,
   });
 });
 
@@ -1022,13 +1160,15 @@ app.post("/payout", async (req: Request, res: Response) => {
     return redirectWithFlash(req, res, "/payout", "সঠিক পেমেন্ট মেথড নির্বাচন করুন!", "error");
   }
 
+  const activePro = getActiveProInfo(user);
   const referrals = await db.select("users", { filters: { referred_by: user.referral_code } });
-  if (referrals.length < 4) {
+  if (!activePro && referrals.length < 4) {
     return redirectWithFlash(req, res, "/payout", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
   }
 
+  const minWd = activePro ? Number(activePro.min_withdraw || 300) : 300;
   const currentBal = Number(user.balance || 0);
-  if (amount < 300) return redirectWithFlash(req, res, "/payout", "সর্বনিম্ন উইথড্র 300৳!", "error");
+  if (amount < minWd) return redirectWithFlash(req, res, "/payout", `সর্বনিম্ন উইথড্র ${minWd}৳!`, "error");
   if (amount > currentBal) return redirectWithFlash(req, res, "/payout", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
 
   await db.update("users", { id: user.id }, { balance: currentBal - amount });
@@ -1299,13 +1439,14 @@ app.get("/admin", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [usersCount, pendingSubs, pendingIg, pendingFb, pendingJobs, pendingPayouts, activeImgbb, globalNotice, contacts] = await Promise.all([
+  const [usersCount, pendingSubs, pendingIg, pendingFb, pendingJobs, pendingPayouts, pendingPro, activeImgbb, globalNotice, contacts] = await Promise.all([
     safeCount("users"),
     safeCount("task_submissions", { status: "pending" }),
     safeCount("ig_submissions", { status: "pending" }),
     safeCount("fb_submissions", { status: "pending" }),
     safeCount("job_submissions", { status: "pending" }),
     safeCount("payouts", { status: "pending" }),
+    safeCount("pro_orders", { status: "pending" }),
     safeCount("imgbb_keys", { is_active: "true" }),
     getGlobalNotice(),
     db.select("contact_messages", { order: "created_at.desc", limit: 10 }),
@@ -1322,6 +1463,7 @@ app.get("/admin", async (req: Request, res: Response) => {
       pending_fb: pendingFb,
       pending_jobs: pendingJobs,
       pending_payouts: pendingPayouts,
+      pending_pro: pendingPro,
       active_imgbb: activeImgbb,
     },
   });
@@ -1340,8 +1482,12 @@ app.post("/admin/global-notice", async (req: Request, res: Response) => {
 app.get(["/admin/settings", "/admin/setting"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
-  const globalNotice = await getGlobalNotice();
-  res.render("admin_settings", { ...baseCtx(req, res, user, "admin"), global_notice: globalNotice });
+  const [globalNotice, paymentGateways] = await Promise.all([getGlobalNotice(), getPaymentGateways()]);
+  res.render("admin_settings", {
+    ...baseCtx(req, res, user, "admin"),
+    global_notice: globalNotice,
+    payment_gateways: paymentGateways,
+  });
 });
 
 app.post(["/admin/settings", "/admin/setting"], async (req: Request, res: Response) => {
@@ -1357,17 +1503,35 @@ app.post(["/admin/settings", "/admin/setting"], async (req: Request, res: Respon
     return redirectWithFlash(req, res, "/admin/settings", "অনুগ্রহ করে সঠিক https:// সাপোর্ট ও চ্যানেল লিংক দিন!", "error");
   }
 
-  const upsertSetting = async (key: string, value: string) => {
-    const existing = await db.select("site_settings", { filters: { key }, single: true });
-    if (existing) await db.update("site_settings", { key }, { value });
-    else await db.insert("site_settings", { key, value });
-  };
-
-  await upsertSetting("support_url", supportUrl);
-  await upsertSetting("channel_url", channelUrl);
-  if (globalNotice) await upsertSetting("global_notice", globalNotice);
+  await setSettingValue("support_url", supportUrl);
+  await setSettingValue("channel_url", channelUrl);
+  if (globalNotice) await setSettingValue("global_notice", globalNotice);
 
   return redirectWithFlash(req, res, "/admin/settings", "সাপোর্ট লিংক, চ্যানেল লিংক ও সেটিংস সফলভাবে আপডেট হয়েছে!", "success");
+});
+
+app.post("/admin/payment-gateways", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+
+  const returnTo = String(req.body.redirect_to || "/admin/settings").startsWith("/admin/") ? String(req.body.redirect_to) : "/admin/settings";
+
+  for (const def of PAYMENT_GATEWAY_DEFS) {
+    const enabled = req.body[`pg_${def.key}_enabled`] === "1" || req.body[`pg_${def.key}_enabled`] === "on";
+    const account = String(req.body[`pg_${def.key}_account`] || "").trim();
+    if (enabled && account.length < 4) {
+      return redirectWithFlash(req, res, returnTo, `${def.label} চালু করতে চাইলে সঠিক অ্যাকাউন্ট নম্বর বা Pay ID দিন!`, "error");
+    }
+  }
+
+  for (const def of PAYMENT_GATEWAY_DEFS) {
+    const enabled = req.body[`pg_${def.key}_enabled`] === "1" || req.body[`pg_${def.key}_enabled`] === "on";
+    const account = String(req.body[`pg_${def.key}_account`] || "").trim();
+    await setSettingValue(`pg_${def.key}_enabled`, enabled ? "1" : "0");
+    await setSettingValue(`pg_${def.key}_account`, account);
+  }
+
+  return redirectWithFlash(req, res, returnTo, "পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket, Binance) সফলভাবে আপডেট হয়েছে!", "success");
 });
 
 app.get("/admin/user", async (req: Request, res: Response) => {
@@ -2381,8 +2545,29 @@ app.post("/admin/imgbb/:keyId/delete", async (req: Request, res: Response) => {
   return redirectWithFlash(req, res, "/admin/imgbb", "API Key ডিলিট হয়েছে।", "info");
 });
 
-app.get("/admin/pro", (_req: Request, res: Response) => {
-  return res.status(501).json({ error: "Not yet migrated" });
+app.get("/admin/pro", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+
+  const [orders, users, paymentGateways] = await Promise.all([
+    db.select("pro_orders", { order: "id.desc" }),
+    db.select("users"),
+    getPaymentGateways(),
+  ]);
+  const userMap: Record<number, any> = {};
+  for (const u of users) userMap[u.id] = u;
+
+  const enrichedOrders = orders.map((o: any) => ({
+    ...o,
+    user_name: userMap[o.user_id]?.name || "Unknown",
+    user_email: userMap[o.user_id]?.email || "-",
+  }));
+
+  res.render("admin_pro", {
+    ...baseCtx(req, res, user, "admin"),
+    orders: enrichedOrders,
+    payment_gateways: paymentGateways,
+  });
 });
 
 app.post("/admin/pro/:orderId/:action", async (req: Request, res: Response) => {
@@ -2390,16 +2575,16 @@ app.post("/admin/pro/:orderId/:action", async (req: Request, res: Response) => {
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
   const orderId = Number(req.params.orderId);
   const order = await db.select("pro_orders", { filters: { id: orderId }, single: true });
-  if (!order || order.status !== "pending") return redirectWithFlash(req, res, "/pro", "অর্ডারটি আগেই প্রসেস করা আছে।", "info");
+  if (!order || order.status !== "pending") return redirectWithFlash(req, res, "/admin/pro", "অর্ডারটি আগেই প্রসেস করা আছে।", "info");
 
   if (req.params.action === "approve") {
     await db.update("pro_orders", { id: orderId }, { status: "approved" });
     const expDt = new Date(Date.now() + Number(order.duration_days || 7) * 86400_000);
     await db.update("users", { id: order.user_id }, { pro_plan: order.package_key, pro_expires_at: expDt.toISOString() });
-    return redirectWithFlash(req, res, "/pro", `${order.package_name} অ্যাপ্রুভ ও অ্যাক্টিভ হয়েছে!`, "success");
+    return redirectWithFlash(req, res, "/admin/pro", `${order.package_name} অ্যাপ্রুভ ও অ্যাক্টিভ হয়েছে!`, "success");
   }
   await db.update("pro_orders", { id: orderId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/pro", "Pro অর্ডার রিজেক্ট করা হয়েছে।", "info");
+  return redirectWithFlash(req, res, "/admin/pro", "Pro অর্ডার রিজেক্ট করা হয়েছে।", "info");
 });
 
 // ---------------- PWA ROUTES ----------------

@@ -1,8 +1,9 @@
 <%- include("partials/base_app_top", { pageTitle: "টাকা উত্তোলন - EverWork" }) %>
 <% const bal = Number(user.balance || 0); %>
 <% const min_wd = Number((typeof min_withdraw !== 'undefined' ? min_withdraw : 300) || 300); %>
-<% const min_ref = 4; %>
-<% const can_withdraw = bal >= min_wd && (typeof referral_count !== 'undefined' ? referral_count : 0) >= min_ref; %>
+<% const has_pro = typeof active_pro !== 'undefined' && active_pro; %>
+<% const min_ref = has_pro ? 0 : 4; %>
+<% const can_withdraw = bal >= min_wd && ((typeof referral_count !== 'undefined' ? referral_count : 0) >= min_ref); %>
 
 <div class="max-w-3xl mx-auto space-y-4 sm:space-y-5">
   <!-- Compact & Sleek Wallet Banner -->
@@ -22,8 +23,13 @@
       </div>
 
       <div class="bg-rose-950/50 border border-white/15 rounded-xl px-3.5 py-2 text-right tabular-nums shrink-0">
+        <% if (has_pro) { %>
+        <div class="text-[10px] text-rose-200 font-medium"><%= active_pro.name %></div>
+        <div class="text-sm sm:text-base font-extrabold text-yellow-300">রেফার ছাড়া উইথড্র</div>
+        <% } else { %>
         <div class="text-[10px] text-rose-200 font-medium">শর্ত: <%= min_ref %>টি রেফার</div>
         <div class="text-sm sm:text-base font-extrabold text-yellow-300"><%= referral_count %> / <%= min_ref %> সম্পন্ন</div>
+        <% } %>
         <div class="text-[9px] text-rose-100/70">মিনিমাম ৳<%= min_wd %></div>
       </div>
     </div>
@@ -103,7 +109,7 @@
         <% if (can_withdraw) { %>
         <i class="fa-solid fa-paper-plane"></i> পেমেন্ট রিকুয়েস্ট পাঠান (Instant)
         <% } else { %>
-        <i class="fa-solid fa-lock"></i> ন্যূনতম ৳<%= min_wd %> ও ৪টি রেফার প্রয়োজন
+        <i class="fa-solid fa-lock"></i> ন্যূনতম ৳<%= min_wd %><%= has_pro ? '' : ' ও ৪টি রেফার' %> প্রয়োজন
         <% } %>
       </button>
     </form>

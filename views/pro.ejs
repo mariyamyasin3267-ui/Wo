@@ -1,31 +1,216 @@
-<%- include("partials/base_app_top", { pageTitle: "Pro Packages - EverWork" }) %>
-<div class="max-w-3xl mx-auto space-y-6 pb-8">
-  <!-- FIRST WARNING (GREEN HONEST & TRUSTED MESSAGE) -->
-  <section class="rounded-[2rem] bg-gradient-to-br from-rose-50 via-green-50 to-white border-2 border-rose-400 p-5 sm:p-6 shadow-md space-y-2.5">
-    <div class="flex items-center gap-2.5 text-rose-900 font-extrabold text-sm sm:text-base">
-      <span class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-shield-heart"></i>
-      </span>
-      <span>প্রো প্যাকেজ নেওয়ার আগে আমাদের আন্তরিক পরামর্শ</span>
+<%- include("partials/base_app_top", { pageTitle: "Pro Pass & Memberships - EverWork" }) %>
+
+<%
+const PRO_TIERS = [
+  {
+    key: "silver",
+    name: "Silver Pass",
+    tag: "এন্ট্রি পাস · ৭ দিন",
+    price: 100,
+    days: 7,
+    daily_claim: 12,
+    min_withdraw: 200,
+    featured: false,
+    dark: false,
+    accent: "text-slate-700",
+    btnClass: "bg-rose-600 hover:bg-rose-700 text-white",
+    cardClass: "bg-white border border-rose-200/80 text-rose-950",
+    features: [
+      "টাকা তুলতে কোনো রেফার শর্ত লাগবে না",
+      "সর্বনিম্ন মাত্র ৳২০০ হলেই উইথড্র সুবিধা",
+      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳১২/দিন",
+      "৭ দিনের সম্পূর্ণ Pro Pass ভ্যালিডিটি",
+      "Special Task (৩৫+ প্রজেক্ট) সম্পূর্ণ আনলক",
+      "০% চার্জে bKash, Nagad, Rocket ও Binance উইথড্র",
+      "মাইক্রো ও টাইপিং টাস্ক স্ট্যান্ডার্ড প্রায়োরিটি",
+      "কয়েন স্প্রিন্ট গেমে আনলিমিটেড প্র্যাকটিস সুযোগ",
+      "প্রোফাইলে Silver Pass ভেরিফাইড ব্যাজ",
+      "ডেডিকেটেড টেলিগ্রাম হেল্প ডেস্ক সহায়তা"
+    ]
+  },
+  {
+    key: "gold",
+    name: "Gold Pass",
+    tag: "পপুলার স্টার্টার · ১০ দিন",
+    price: 180,
+    days: 10,
+    daily_claim: 22,
+    min_withdraw: 120,
+    featured: false,
+    dark: false,
+    accent: "text-amber-700",
+    btnClass: "bg-rose-600 hover:bg-rose-700 text-white",
+    cardClass: "bg-white border border-amber-200 text-rose-950",
+    features: [
+      "শূন্য রেফারে সরাসরি পেআউট নেওয়ার সুবিধা",
+      "সর্বনিম্ন মাত্র ৳১২০ হলেই উইথড্র রিকুয়েস্ট",
+      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳২২/দিন",
+      "দীর্ঘ ১০ দিনের সম্পূর্ণ মেম্বারশিপ মেয়াদ",
+      "Special Task (AI, অ্যাপ অডিট ও ভয়েস) ফুল অ্যাক্সেস",
+      "০% উইথড্র ফি সহ সম্পূর্ণ টাকা প্রাপ্তি",
+      "টাস্ক রিভিউ কিউতে অগ্রাধিকার মূল্যায়ন",
+      "জব পোস্টার ও সোশ্যাল টাস্ক ফাস্ট প্রসেসিং",
+      "ড্যাশবোর্ড পেমেন্ট রসিদ ও ইনস্ট্যান্ট লগ",
+      "প্রোফাইলে Gold Pass গোল্ডেন মেম্বার ব্যাজ",
+      "২৪/৭ লাইভ টেলিগ্রাম সাপোর্ট অগ্রাধিকার"
+    ]
+  },
+  {
+    key: "platinum",
+    name: "Platinum Pro",
+    tag: "সেরা ভ্যালু · ১৪ দিন",
+    price: 300,
+    days: 14,
+    daily_claim: 35,
+    min_withdraw: 50,
+    featured: true,
+    dark: true,
+    accent: "text-yellow-300",
+    btnClass: "bg-yellow-300 hover:bg-yellow-200 text-rose-950",
+    cardClass: "bg-gradient-to-br from-rose-800 via-rose-900 to-slate-950 border-2 border-yellow-300/80 text-white shadow-xl",
+    features: [
+      "কোনো রেফার ছাড়াই আনলিমিটেড উইথড্র অ্যাক্সেস",
+      "মাত্র ৳৫০ হলেই ইনস্ট্যান্ট উইথড্র রিকুয়েস্ট",
+      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳৩৫/দিন",
+      "১৪ দিনের পুরোপুরি Platinum Pro মেয়াদ",
+      "হাই-রেট Special Task (৳২২–৳৭৫) অগ্রাধিকার",
+      "১২–২৪ ঘণ্টায় এক্সপ্রেস পেমেন্ট রিভিউ গ্যারান্টি",
+      "সকল মাইক্রো ও জব পোস্টার টাস্ক দ্রুত যাচাই",
+      "০% ট্রানজেকশন ফি সকল পেমেন্ট মাধ্যমে",
+      "রেফার ছাড়াই ১০% লাইফটাইম রেফার বোনাস সুবিধা",
+      "প্রোফাইলে Platinum Pro ডুয়াল-টোন ব্যাজ",
+      "প্রায়োরিটি টেলিগ্রাম সাপোর্ট এজেন্ট সহায়তা"
+    ]
+  },
+  {
+    key: "diamond",
+    name: "Diamond Elite",
+    tag: "প্রো ফ্রিল্যান্সার · ২১ দিন",
+    price: 500,
+    days: 21,
+    daily_claim: 55,
+    min_withdraw: 50,
+    featured: false,
+    dark: false,
+    accent: "text-sky-700",
+    btnClass: "bg-rose-950 hover:bg-rose-900 text-white",
+    cardClass: "bg-white border border-sky-200 text-rose-950",
+    features: [
+      "রেফার শর্ত ছাড়াই প্রতিদিন উইথড্র করার সুবিধা",
+      "মাত্র ৳৫০-তে দ্রুত পেমেন্ট রিকুয়েস্ট সুবিধা",
+      "দৈনিক ফ্রি প্রো ক্লেইম বোনাস ৳৫৫/দিন",
+      "২১ দিনের দীর্ঘ Pro Elite ভ্যালিডিটি পিরিয়ড",
+      "সবগুলো Special Task ও প্রজেক্ট ব্রিফ আনলক",
+      "ফাস্ট-ট্র্যাক এক্সপ্রেস উইথড্র (অগ্রাধিকার কিউ)",
+      "নতুন বেটা কাজ ও স্পেশাল ক্যাম্পেইনে প্রথম অ্যাক্সেস",
+      "জব পোস্টার ও ফার্মিং সাবমিশন দ্রুত অ্যাপ্রুভাল",
+      "০% উইথড্র চার্জ bKash, Nagad, Rocket ও Binance-এ",
+      "আসন্ন Gmail ও GitHub মার্কেটপ্লেসে অগ্রাধিকার",
+      "প্রোফাইলে Diamond Elite বিশেষ ব্যাজ",
+      "ভিআইপি টেলিগ্রাম ডিরেক্ট সাপোর্ট চ্যানেল"
+    ]
+  },
+  {
+    key: "royal",
+    name: "Royal Sovereign",
+    tag: "মাসিক ফ্ল্যাগশিপ · ৩০ দিন",
+    price: 800,
+    days: 30,
+    daily_claim: 85,
+    min_withdraw: 30,
+    featured: false,
+    dark: true,
+    accent: "text-amber-300",
+    btnClass: "bg-amber-300 hover:bg-amber-200 text-slate-950",
+    cardClass: "bg-gradient-to-br from-slate-900 via-rose-950 to-slate-950 border border-amber-300/60 text-white shadow-lg",
+    features: [
+      "রেফার ছাড়াই সম্পূর্ণ স্বাধীন ও আনলিমিটেড উইথড্র",
+      "সর্বনিম্ন মাত্র ৳৩০ হলেই পেআউট রিকুয়েস্ট সুবিধা",
+      "সর্বোচ্চ দৈনিক ফ্রি ক্লেইম বোনাস ৳৮৫/দিন",
+      "পূর্ণ ১ মাস (৩০ দিন) প্রিমিয়াম মেম্বারশিপ",
+      "সব Special Task, Local Research ও Voice কাজ আনলক",
+      "সুপার-ফাস্ট সেম-ডে পেমেন্ট প্রসেসিং প্রায়োরিটি",
+      "মাইক্রো, টাইপিং ও জব পোস্টারে সর্বোচ্চ অগ্রাধিকার",
+      "০% চার্জ সহ বিকাশ, নগদ, রকেট ও বাইন্যান্স পেআউট",
+      "আসন্ন ডিজিটাল অ্যাকাউন্ট সেকশনে আর্লি অ্যাক্সেস",
+      "অগ্রাধিকার অ্যাকাউন্ট ভেরিফিকেশন ও পেমেন্ট রসিদ",
+      "প্রোফাইলে এক্সক্লুসিভ Royal Sovereign ক্রাউন ব্যাজ",
+      "১-অন-১ ভিআইপি টেলিগ্রাম সাপোর্ট অ্যাসিস্ট্যান্ট"
+    ]
+  }
+];
+%>
+
+<div class="max-w-6xl mx-auto space-y-6 pb-8 w-full min-w-0">
+  <!-- 1. EDITORIAL MEMBERSHIP HERO + CUSTOM SVG -->
+  <section class="bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-7 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-3 min-w-0 flex-1">
+        <div class="text-xs font-bold text-rose-600 flex flex-wrap items-center gap-1.5 tabular-nums">
+          <span>EverWork Pro Pass</span>
+          <span aria-hidden="true">·</span>
+          <span>৫টি নতুন প্যাকেজ</span>
+          <span aria-hidden="true">·</span>
+          <span>৳১০০ – ৳৮০০</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
+          রেফার ছাড়াই দ্রুত উইথড্র ও প্রতিদিনের প্রো সুবিধা নিন
+        </h1>
+
+        <p class="text-xs sm:text-sm text-rose-800/85 leading-relaxed max-w-2xl">
+          <b>এটি না নিলেও আপনি আমাদের সাইটে সম্পূর্ণ ফ্রিতে কাজ করে টাকা তুলতে পারবেন।</b> আমরা চাই আপনি আগে ফ্রিতে কাজ করে পেমেন্ট পান, তারপর চাইলে নিচের ৫টি প্যাকেজের যেকোনোটি নিয়ে দৈনিক ক্লেইম, কম মিনিমাম উইথড্র (৳৩০ থেকে) ও Special Task সুবিধা উপভোগ করুন।
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1 text-xs font-bold text-rose-900 tabular-nums">
+          <span>সক্রিয় মাধ্যম:</span>
+          <% if (payment_gateways && payment_gateways.length > 0) { %>
+          <span class="text-emerald-700"><%= payment_gateways.map(g => g.label).join(' · ') %></span>
+          <% } else { %>
+          <span class="text-amber-700">অ্যাডমিন প্যানেল থেকে গেটওয়ে চালু হবে</span>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Custom Crown & Tier Vault SVG -->
+      <svg viewBox="0 0 240 164" class="w-full max-w-[235px] h-auto shrink-0 self-center lg:self-auto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="4" y="4" width="232" height="156" rx="24" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5" />
+        <rect x="18" y="20" width="204" height="58" rx="16" fill="#4c0519" />
+        <path d="M40 58L46 37l12 10 12-14 12 14 12-10 6 21H40z" fill="#fde047" />
+        <text x="114" y="44" fill="#fda4af" font-size="10" font-weight="700" font-family="sans-serif">5 PRO TIERS</text>
+        <text x="114" y="64" fill="#ffffff" font-size="16" font-weight="800" font-family="sans-serif">৳100 – ৳800</text>
+
+        <rect x="18" y="88" width="64" height="54" rx="12" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2" />
+        <text x="50" y="112" text-anchor="middle" fill="#e11d48" font-size="13" font-weight="800" font-family="sans-serif">৳30</text>
+        <text x="50" y="128" text-anchor="middle" fill="#881337" font-size="9" font-weight="700" font-family="sans-serif">Min WD</text>
+
+        <rect x="88" y="88" width="64" height="54" rx="12" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2" />
+        <text x="120" y="112" text-anchor="middle" fill="#d97706" font-size="13" font-weight="800" font-family="sans-serif">৳85</text>
+        <text x="120" y="128" text-anchor="middle" fill="#881337" font-size="9" font-weight="700" font-family="sans-serif">Daily</text>
+
+        <rect x="158" y="88" width="64" height="54" rx="12" fill="#e11d48" />
+        <text x="190" y="112" text-anchor="middle" fill="#fde047" font-size="13" font-weight="800" font-family="sans-serif">10+</text>
+        <text x="190" y="128" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700" font-family="sans-serif">Perks</text>
+      </svg>
     </div>
-    <p class="text-xs sm:text-sm text-rose-950 leading-relaxed font-medium">
-      <b>এটি না নিলেও আপনি আমাদের সাইটে সম্পূর্ণ ফ্রিতে কাজ করতে পারবেন এবং ফ্রিতেই উইথড্র পাবেন!</b> Pro প্যাকেজগুলো নিলে শুধুমাত্র বাড়তি কিছু সুবিধা (যেমন রেফার ছাড়া উইথড্র, ডেইলি ফ্রি ক্লেইম ও প্রিমিয়াম টাস্ক) পাবেন।
-      <span class="text-rose-800 font-extrabold">আমরা চাই আপনি আগে ফ্রিতে কাজ করে টাকা তুলুন, সাইটটি বিশ্বাস হলে তারপর মন চাইলে এটি নেবেন।</span>
-    </p>
   </section>
 
-  <!-- ACTIVE PRO STATUS + DAILY FREE CLAIM CARD (If User Has Active Pro) -->
+  <!-- 2. ACTIVE PRO STATUS + DAILY FREE CLAIM CARD -->
   <% if (active_pro) { %>
-  <section class="rounded-3xl bg-gradient-to-br from-rose-500 to-red-700 text-white p-6 shadow-xl flex flex-wrap items-center justify-between gap-4">
+  <section class="rounded-3xl bg-gradient-to-r from-rose-600 via-rose-700 to-rose-900 text-white p-5 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-4">
     <div class="space-y-1">
-      <span class="bg-yellow-300 text-rose-950 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase">Active Membership ✓</span>
+      <div class="text-[11px] font-bold text-yellow-300 flex items-center gap-1.5">
+        <i class="fa-solid fa-crown"></i> সক্রিয় মেম্বারশিপ · মেয়াদ <%= active_pro.days_left %> দিন বাকি
+      </div>
       <h2 class="text-xl font-extrabold"><%= active_pro.name %> চালু আছে</h2>
-      <p class="text-xs text-rose-100">মেয়াদ শেষ: <%= active_pro.expires_at %> (বাকি <%= active_pro.days_left %> দিন) • মিনিমাম উইথড্র: ৳<%= Number((active_pro.min_withdraw) || 0).toFixed(0) %> (রেফার ছাড়া)</p>
+      <p class="text-xs text-rose-100 tabular-nums">
+        মেয়াদ শেষ: <%= active_pro.expires_at %> · মিনিমাম উইথড্র: ৳<%= Number((active_pro.min_withdraw) || 0).toFixed(0) %> (রেফার ছাড়া)
+      </p>
     </div>
 
     <form action="/pro/daily-claim" method="POST">
       <button type="submit" <% if (claimed_today) { %>disabled<% } %>
-              class="px-5 py-3 rounded-full font-extrabold text-xs shadow-lg transition
+              class="min-h-[44px] px-5 py-2.5 rounded-xl font-extrabold text-xs shadow-sm transition-colors whitespace-nowrap
               <% if (claimed_today) { %>bg-white/20 text-rose-100 cursor-not-allowed<% } else { %>bg-yellow-300 hover:bg-yellow-200 text-rose-950<% } %>">
         <% if (claimed_today) { %>
         <i class="fa-solid fa-check mr-1"></i> আজকের ৳<%= Number((active_pro.daily_claim) || 0).toFixed(0) %> নেওয়া হয়েছে
@@ -37,173 +222,291 @@
   </section>
   <% } %>
 
-  <!-- 3 PRO PACKAGES -->
-  <section class="grid md:grid-cols-3 gap-4 items-stretch">
-    <!-- 1. Starter 170৳ -->
-    <div class="soft-card rounded-[2rem] p-6 flex flex-col justify-between space-y-5">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="bg-rose-100 text-rose-900 px-3 py-1 rounded-full text-[11px] font-extrabold">Starter</span>
-          <span class="text-xs font-extrabold text-rose-600">মেয়াদ: ৭ দিন</span>
-        </div>
-        <div>
-          <div class="text-3xl font-extrabold text-rose-950">৳170</div>
-          <div class="text-[11px] text-rose-600 font-semibold">এককালীন পেমেন্ট • ৭ দিনের জন্য</div>
-        </div>
-        <ul class="space-y-2 text-xs text-rose-900 font-semibold">
-          <li><i class="fa-solid fa-circle-check text-rose-500 mr-1.5"></i>টাকা তুলতে কোনো রেফার লাগবে না</li>
-          <li><i class="fa-solid fa-circle-check text-rose-500 mr-1.5"></i>৩০০৳ হলেই উইথড্র করা যাবে</li>
-          <li><i class="fa-solid fa-circle-check text-rose-500 mr-1.5"></i>Premium Task অ্যাক্সেস</li>
-          <li><i class="fa-solid fa-circle-check text-rose-500 mr-1.5"></i>Live Support অগ্রাধিকার</li>
-          <li><i class="fa-solid fa-circle-check text-rose-500 mr-1.5"></i>Daily Claim Free (৳20/দিন)</li>
-        </ul>
-      </div>
-
-      <button type="button" onclick="openProCheckout('starter', 'Starter Pro', 170, 7)"
-              class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3.5 rounded-full font-extrabold text-xs shadow transition">
-        Starter নিন (৳170) →
-      </button>
+  <!-- 3. QUICK 5-TIER SUMMARY TABLE (DESKTOP & SCROLLABLE MOBILE) -->
+  <section class="bg-white border border-rose-200/80 rounded-3xl overflow-hidden shadow-sm">
+    <div class="px-5 py-3.5 border-b border-rose-100 flex items-center justify-between">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">৫টি প্যাকেজের দ্রুত তুলনা</h2>
+      <span class="text-xs font-semibold text-rose-600">প্রতিটিতে ১০+ প্রো সুবিধা</span>
     </div>
-
-    <!-- 2. Mid 300৳ (Highlighted) -->
-    <div class="rounded-[2rem] p-6 flex flex-col justify-between space-y-5 bg-gradient-to-b from-rose-900 to-red-700 text-white shadow-2xl border-2 border-yellow-300/80 relative">
-      <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-300 text-rose-950 px-4 py-0.5 rounded-full text-[10px] font-extrabold uppercase shadow">Most Popular</span>
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="bg-white/15 text-yellow-300 px-3 py-1 rounded-full text-[11px] font-extrabold">Mid Pro</span>
-          <span class="text-xs font-extrabold text-rose-100">মেয়াদ: ৭ দিন</span>
-        </div>
-        <div>
-          <div class="text-3xl font-extrabold text-yellow-300">৳300</div>
-          <div class="text-[11px] text-rose-100 font-semibold">সেরা ভ্যালু • ৭ দিনের জন্য</div>
-        </div>
-        <ul class="space-y-2 text-xs text-rose-100 font-semibold">
-          <li><i class="fa-solid fa-circle-check text-yellow-300 mr-1.5"></i>কোনো রেফার লাগবে না</li>
-          <li><i class="fa-solid fa-circle-check text-yellow-300 mr-1.5"></i>মাত্র <b>৫০৳</b> হলেই উইথড্র!</li>
-          <li><i class="fa-solid fa-circle-check text-yellow-300 mr-1.5"></i>Premium Task অ্যাক্সেস</li>
-          <li><i class="fa-solid fa-circle-check text-yellow-300 mr-1.5"></i>Live Support অগ্রাধিকার</li>
-          <li><i class="fa-solid fa-circle-check text-yellow-300 mr-1.5"></i>Daily Claim Free <b>৳35/দিন</b></li>
-        </ul>
-      </div>
-
-      <button type="button" onclick="openProCheckout('mid', 'Mid Pro', 300, 7)"
-              class="w-full bg-yellow-300 hover:bg-yellow-200 text-rose-950 py-3.5 rounded-full font-extrabold text-xs shadow-lg transition">
-        Mid Pro নিন (৳300) →
-      </button>
-    </div>
-
-    <!-- 3. High 600৳ -->
-    <div class="soft-card rounded-[2rem] p-6 flex flex-col justify-between space-y-5 border-amber-300 bg-gradient-to-b from-amber-50/40 to-white">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="bg-amber-100 text-amber-950 px-3 py-1 rounded-full text-[11px] font-extrabold"><i class="fa-solid fa-crown text-amber-500 mr-1"></i>High VIP</span>
-          <span class="text-xs font-extrabold text-amber-800">মেয়াদ: ১৪ দিন</span>
-        </div>
-        <div>
-          <div class="text-3xl font-extrabold text-rose-950">৳600</div>
-          <div class="text-[11px] text-rose-600 font-semibold">সবচেয়ে বেশি সুবিধা • ১৪ দিন</div>
-        </div>
-        <ul class="space-y-2 text-xs text-rose-900 font-semibold">
-          <li><i class="fa-solid fa-circle-check text-amber-500 mr-1.5"></i>ওপরের সব সুবিধা অন্তর্ভুক্ত</li>
-          <li><i class="fa-solid fa-circle-check text-amber-500 mr-1.5"></i>মাত্র <b>৫০৳</b>-তে রেফার ছাড়া উইথড্র</li>
-          <li><i class="fa-solid fa-circle-check text-amber-500 mr-1.5"></i>Daily Claim Free <b>৳45/দিন</b></li>
-          <li><i class="fa-solid fa-circle-check text-amber-500 mr-1.5"></i>ফাস্ট টাস্ক ও পেমেন্ট প্রায়োরিটি</li>
-          <li><i class="fa-solid fa-circle-check text-amber-500 mr-1.5"></i>দীর্ঘ মেয়াদ: <b>১৪ দিন</b></li>
-        </ul>
-      </div>
-
-      <button type="button" onclick="openProCheckout('high', 'High Pro', 600, 14)"
-              class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3.5 rounded-full font-extrabold text-xs shadow transition">
-        High Pro নিন (৳600) →
-      </button>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs tabular-nums">
+        <thead class="bg-rose-50/70 text-rose-700 font-bold border-b border-rose-100">
+          <tr>
+            <th class="px-4 py-2.5 whitespace-nowrap">প্যাকেজ</th>
+            <th class="px-4 py-2.5 whitespace-nowrap">মূল্য</th>
+            <th class="px-4 py-2.5 whitespace-nowrap">মেয়াদ</th>
+            <th class="px-4 py-2.5 whitespace-nowrap">ডেইলি ক্লেইম</th>
+            <th class="px-4 py-2.5 whitespace-nowrap">মিনিমাম উইথড্র</th>
+            <th class="px-4 py-2.5 whitespace-nowrap text-right">সুবিধা</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-rose-100">
+          <% for (const p of PRO_TIERS) { %>
+          <tr class="hover:bg-rose-50/40 transition-colors">
+            <td class="px-4 py-2.5 font-extrabold text-rose-950 whitespace-nowrap"><%= p.name %></td>
+            <td class="px-4 py-2.5 font-extrabold text-rose-700 whitespace-nowrap">৳<%= p.price %></td>
+            <td class="px-4 py-2.5 text-rose-900 whitespace-nowrap"><%= p.days %> দিন</td>
+            <td class="px-4 py-2.5 font-bold text-emerald-700 whitespace-nowrap">৳<%= p.daily_claim %>/দিন</td>
+            <td class="px-4 py-2.5 font-bold text-rose-900 whitespace-nowrap">৳<%= p.min_withdraw %> (রেফার ছাড়া)</td>
+            <td class="px-4 py-2.5 text-right font-bold text-rose-600 whitespace-nowrap"><%= p.features.length %>টি</td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <!-- User's Pro Orders History -->
-  <% if (my_orders) { %>
-  <section class="soft-card rounded-3xl p-5 space-y-3">
-    <h3 class="font-extrabold text-sm text-rose-950">আপনার Pro প্যাকেজ অর্ডারসমূহ</h3>
-    <div class="divide-y divide-rose-100 text-xs">
-      <% const __list_1 = (my_orders) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const o of __list_1) { __loopIdx_1++; %>
-      <div class="py-2.5 flex items-center justify-between gap-2">
-        <div>
-          <div class="font-extrabold text-rose-950"><%= o.package_name %> (৳<%= Number((o.amount) || 0).toFixed(0) %>)</div>
-          <div class="font-mono text-[11px] text-rose-600">TrxID: <%= o.trx_id %></div>
+  <!-- 4. BALANCED 5 PACKAGE CARDS GRID (NO ORPHAN SLOTS) -->
+  <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5 items-stretch">
+    <% PRO_TIERS.forEach((p, idx) => { %>
+    <% const spanCls = idx < 3 ? 'lg:col-span-2' : (idx === 4 ? 'md:col-span-2 lg:col-span-3' : 'lg:col-span-3'); %>
+    <div class="<%= spanCls %> <%= p.cardClass %> rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5 relative transition-all">
+      <% if (p.featured) { %>
+      <div class="text-[11px] font-extrabold text-yellow-300 flex items-center gap-1.5">
+        <i class="fa-solid fa-fire"></i> সবচেয়ে জনপ্রিয় প্যাকেজ
+      </div>
+      <% } %>
+
+      <div class="space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>"><%= p.tag %></div>
+            <h3 class="text-xl font-extrabold mt-0.5 truncate"><%= p.name %></h3>
+          </div>
+          <div class="text-right tabular-nums shrink-0">
+            <div class="text-2xl sm:text-3xl font-extrabold <%= p.dark ? p.accent : 'text-rose-950' %>">৳<%= p.price %></div>
+            <div class="text-[11px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">এককালীন</div>
+          </div>
         </div>
-        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold
-          <% if (o.status == 'approved') { %>bg-green-100 text-green-800
+
+        <!-- 3 Key Metrics Strip (Hairline Divided) -->
+        <div class="grid grid-cols-3 divide-x <%= p.dark ? 'divide-white/15 border-y border-white/15' : 'divide-rose-100 border-y border-rose-100' %> py-2.5 text-center tabular-nums">
+          <div class="px-1">
+            <div class="text-[10px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">মেয়াদ</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5"><%= p.days %> দিন</div>
+          </div>
+          <div class="px-1">
+            <div class="text-[10px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">ডেইলি ফ্রি</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5 <%= p.dark ? 'text-yellow-300' : 'text-emerald-700' %>">৳<%= p.daily_claim %></div>
+          </div>
+          <div class="px-1">
+            <div class="text-[10px] <%= p.dark ? 'text-rose-200' : 'text-rose-600' %>">মিনিমাম WD</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5">৳<%= p.min_withdraw %></div>
+          </div>
+        </div>
+
+        <!-- 10+ Facilities Checklist -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-extrabold <%= p.dark ? 'text-yellow-300' : 'text-rose-700' %>">
+            অন্তর্ভুক্ত <%= p.features.length %>টি বিশেষ সুবিধা:
+          </div>
+          <ul class="space-y-2 text-xs <%= p.dark ? 'text-rose-100' : 'text-rose-900' %> font-medium">
+            <% for (const feat of p.features) { %>
+            <li class="flex items-start gap-2 leading-snug">
+              <i class="fa-solid fa-circle-check mt-0.5 shrink-0 <%= p.dark ? 'text-yellow-300' : 'text-rose-600' %>"></i>
+              <span><%= feat %></span>
+            </li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+
+      <button type="button" onclick="openProCheckout('<%= p.key %>', '<%= p.name %>', <%= p.price %>, <%= p.days %>)"
+              class="w-full min-h-[46px] <%= p.btnClass %> py-3 rounded-xl font-extrabold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap">
+        <%= p.name %> নিন (৳<%= p.price %>) →
+      </button>
+    </div>
+    <% }) %>
+  </section>
+
+  <!-- 5. USER'S PRO ORDERS HISTORY -->
+  <% if (my_orders && my_orders.length > 0) { %>
+  <section class="bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-6 space-y-3 shadow-sm">
+    <h3 class="font-extrabold text-sm sm:text-base text-rose-950">আপনার Pro প্যাকেজ অর্ডারসমূহ</h3>
+    <div class="divide-y divide-rose-100 text-xs">
+      <% for (const o of my_orders) { %>
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950">
+            <%= o.package_name %> (৳<%= Number((o.amount) || 0).toFixed(0) %>)
+            <span class="text-rose-600 font-bold">· <%= o.payment_method || 'bKash' %></span>
+          </div>
+          <div class="font-mono text-[11px] text-rose-600 truncate mt-0.5">
+            TrxID: <%= o.trx_id %><% if (o.sender_number) { %> · প্রেরক: <%= o.sender_number %><% } %>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0 uppercase
+          <% if (o.status == 'approved') { %>bg-emerald-100 text-emerald-800
           <% } else if (o.status == 'rejected') { %>bg-red-100 text-red-700
           <% } else { %>bg-amber-100 text-amber-800<% } %>">
-          <%= o.status.toUpperCase() %>
+          <%= o.status %>
         </span>
       </div>
-      <% } } %>
+      <% } %>
     </div>
   </section>
   <% } %>
 </div>
 
-<!-- ONLY bKash CHECKOUT POPUP MODAL -->
-<div id="pro-checkout-modal" onclick="closeProCheckout()" class="hidden fixed inset-0 z-50 bg-rose-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-  <div onclick="event.stopPropagation()" class="bg-white rounded-[2rem] max-w-md w-full overflow-hidden shadow-2xl border border-rose-100">
-    <!-- Top bKash Header -->
-    <div class="bg-gradient-to-r from-[#e2136e] to-[#b80b57] text-white p-5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center">
-          <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg"><path d="M8 10l12 6 10-8-4 14 6 6-14-2-8 6 2-12z" fill="#e2136e"/></svg>
+<!-- DYNAMIC PAYMENT GATEWAY CHECKOUT MODAL -->
+<div id="pro-checkout-modal" onclick="closeProCheckout()" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-rose-100 my-auto">
+    <!-- Dynamic Gateway Header -->
+    <div id="chk-modal-header" class="bg-gradient-to-r from-rose-600 to-rose-800 text-white p-5 flex items-center justify-between transition-colors">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="chk-gw-icon-wrap" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden p-1">
+          <i class="fa-solid fa-wallet text-rose-600 text-lg"></i>
         </div>
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider opacity-90">Only bKash Payment</div>
-          <h3 id="chk-pkg-title" class="text-lg font-extrabold">Starter Pro — ৳170</h3>
+        <div class="min-w-0">
+          <div id="chk-gw-subtitle" class="text-[11px] font-bold opacity-90">পেমেন্ট গেটওয়ে নির্বাচন করুন</div>
+          <h3 id="chk-pkg-title" class="text-base sm:text-lg font-extrabold truncate">Silver Pass — ৳100</h3>
         </div>
       </div>
-      <button onclick="closeProCheckout()" class="w-8 h-8 rounded-full bg-white/20 text-white font-bold">✕</button>
+      <button type="button" onclick="closeProCheckout()" aria-label="Close" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold flex items-center justify-center shrink-0">✕</button>
     </div>
 
-    <div class="p-6 space-y-4 text-xs">
-      <!-- bKash Number Box -->
-      <div class="bg-pink-50 border border-pink-200 rounded-2xl p-4 space-y-2">
-        <div class="font-extrabold text-pink-900">১. নিচের bKash নম্বরে <span id="chk-amt-text">৳170</span> Send Money করুন:</div>
-        <div class="flex items-center justify-between bg-white border border-pink-200 rounded-xl px-3.5 py-2.5">
-          <span class="font-mono text-base font-extrabold text-pink-700"><%= bkash_number %></span>
-          <button id="copy-bkash-btn" type="button" onclick="copyText('<%= bkash_number %>', 'copy-bkash-btn')"
-                  class="bg-[#e2136e] text-white px-3 py-1.5 rounded-lg text-[11px] font-extrabold">
-            নম্বর কপি
+    <div class="p-5 sm:p-6 space-y-4 text-xs">
+      <% if (payment_gateways && payment_gateways.length > 0) { %>
+      <!-- Step 1: Select Admin-Enabled Payment Gateway -->
+      <div class="space-y-2">
+        <label class="font-extrabold text-rose-950 block">১. পেমেন্ট মাধ্যম বেছে নিন</label>
+        <div id="chk-gw-tabs" class="grid grid-cols-2 sm:grid-cols-<%= Math.min(4, payment_gateways.length) %> gap-2">
+          <% for (const gw of payment_gateways) { %>
+          <button type="button"
+                  data-gw="<%= gw.key %>"
+                  onclick="selectProGateway('<%= gw.key %>')"
+                  class="pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border border-rose-200 bg-white hover:bg-rose-50/60 flex items-center justify-center gap-2 font-extrabold text-rose-950 transition-all">
+            <% if (gw.key === 'bkash') { %>
+            <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-5 h-5 object-contain shrink-0" />
+            <% } else if (gw.key === 'nagad') { %>
+            <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-5 h-5 object-contain shrink-0" />
+            <% } else if (gw.key === 'rocket') { %>
+            <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-5 h-5 object-contain shrink-0" />
+            <% } else { %>
+            <span class="w-5 h-5 rounded-md bg-amber-400 text-slate-950 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M12 2 6.5 7.5l2 2L12 6l3.5 3.5 2-2L12 2Zm-7.5 7.5L2.5 12l2 2 2-2-2-2.5Zm15 0-2 2.5 2 2 2-2-2-2.5ZM12 9.5 9.5 12 12 14.5 14.5 12 12 9.5Zm0 8.5-3.5-3.5-2 2L12 22l5.5-5.5-2-2L12 18Z"/></svg>
+            </span>
+            <% } %>
+            <span class="truncate"><%= gw.label %></span>
           </button>
+          <% } %>
         </div>
-        <p class="text-[11px] text-pink-800 font-medium">Send Money সম্পন্ন হলে নিচে আপনার bKash Transaction ID (TrxID) দিন।</p>
       </div>
 
-      <!-- TrxID Submit Form -->
+      <!-- Step 2: Admin Account Box -->
+      <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2">
+        <div class="font-extrabold text-rose-950">
+          ২. নিচের <span id="chk-gw-name-inline">অ্যাকাউন্টে</span> <span id="chk-amt-text" class="text-rose-700">৳100</span> পাঠান:
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-white border border-rose-200 rounded-xl px-3.5 py-2.5">
+          <span id="chk-gw-account" class="font-mono text-sm sm:text-base font-extrabold text-rose-950 break-all select-all">-</span>
+          <button id="copy-pg-account-btn" type="button" onclick="copyGatewayAccount()"
+                  class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 whitespace-nowrap transition-colors">
+            কপি করুন
+          </button>
+        </div>
+        <p id="chk-gw-instruction" class="text-[11px] text-rose-800 font-medium leading-relaxed"></p>
+      </div>
+
+      <!-- Step 3: Submit Payment Form -->
       <form action="/pro/checkout" method="POST" autocomplete="off" class="space-y-3">
-        <input type="hidden" name="package_key" id="chk-pkg-key" value="starter" />
+        <input type="hidden" name="package_key" id="chk-pkg-key" value="silver" />
+        <input type="hidden" name="payment_method" id="chk-gw-input" value="<%= payment_gateways[0].key %>" />
 
         <div>
-          <label class="font-extrabold text-rose-950 block mb-1">২. bKash TrxID লিখুন *</label>
-          <input type="text" name="trx_id" required minlength="5" autocomplete="off"
-                 placeholder="যেমন: BKA8F3X92M"
-                 class="w-full px-4 py-3 rounded-2xl border border-rose-200 bg-white text-sm font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-pink-500" />
-          <span class="text-[10px] text-red-600 font-bold mt-1 block">সতর্কতা: একটি TrxID দুবার ব্যবহার করা যাবে না।</span>
+          <label id="chk-sender-label" class="font-extrabold text-rose-950 block mb-1">৩. আপনার প্রেরক নম্বর / ID *</label>
+          <input id="chk-sender-input" type="text" name="sender_number" required minlength="4" autocomplete="off"
+                 placeholder="01XXXXXXXXX"
+                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm font-mono font-bold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
         </div>
 
-        <button type="submit" class="w-full bg-[#e2136e] hover:bg-[#c50f5f] text-white py-3.5 rounded-full font-extrabold text-sm shadow-lg transition">
+        <div>
+          <label id="chk-trx-label" class="font-extrabold text-rose-950 block mb-1">৪. Transaction ID (TrxID) *</label>
+          <input id="chk-trx-input" type="text" name="trx_id" required minlength="4" autocomplete="off"
+                 placeholder="যেমন: BKA8F3X92M"
+                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm font-mono font-bold uppercase text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <span class="text-[10px] text-rose-700 font-bold mt-1 block">সতর্কতা: একই TrxID দুবার ব্যবহার করা যাবে না।</span>
+        </div>
+
+        <button type="submit" id="chk-submit-btn"
+                class="w-full min-h-[46px] bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold text-sm shadow-md transition-colors">
           <i class="fa-solid fa-circle-check mr-1"></i> পেমেন্ট সাবমিট করুন
         </button>
       </form>
+      <% } else { %>
+      <div class="p-6 text-center space-y-3 bg-amber-50 border border-amber-200 rounded-2xl">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="font-extrabold text-sm text-rose-950">বর্তমানে কোনো পেমেন্ট গেটওয়ে চালু নেই</div>
+        <p class="text-xs text-rose-800 leading-relaxed">অ্যাডমিন প্যানেল থেকে bKash, Nagad, Rocket অথবা Binance গেটওয়ে সক্রিয় করা হলে এখান থেকে পেমেন্ট করতে পারবেন।</p>
+        <a href="<%= support_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-rose-600 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">
+          সাপোর্টে যোগাযোগ করুন
+        </a>
+      </div>
+      <% } %>
     </div>
   </div>
 </div>
 
 <script>
+const PRO_GATEWAYS = <%- JSON.stringify(payment_gateways || []) %>;
+let currentGatewayAccount = PRO_GATEWAYS.length ? PRO_GATEWAYS[0].account : "";
+
+const GW_LOGOS = {
+  bkash: `<img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-7 h-7 object-contain" />`,
+  nagad: `<img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-7 h-7 object-contain" />`,
+  rocket: `<img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-7 h-7 object-contain" />`,
+  binance: `<svg viewBox="0 0 24 24" class="w-6 h-6 text-amber-500" fill="currentColor" aria-hidden="true"><path d="M12 2 6.5 7.5l2 2L12 6l3.5 3.5 2-2L12 2Zm-7.5 7.5L2.5 12l2 2 2-2-2-2.5Zm15 0-2 2.5 2 2 2-2-2-2.5ZM12 9.5 9.5 12 12 14.5 14.5 12 12 9.5Zm0 8.5-3.5-3.5-2 2L12 22l5.5-5.5-2-2L12 18Z"/></svg>`
+};
+
+function selectProGateway(key) {
+  const gw = PRO_GATEWAYS.find((g) => g.key === key) || PRO_GATEWAYS[0];
+  if (!gw) return;
+
+  currentGatewayAccount = gw.account;
+  document.getElementById("chk-gw-input").value = gw.key;
+  document.getElementById("chk-gw-subtitle").textContent = `${gw.label} পেমেন্ট গেটওয়ে`;
+  document.getElementById("chk-gw-icon-wrap").innerHTML = GW_LOGOS[gw.key] || `<i class="fa-solid fa-wallet text-rose-600"></i>`;
+  document.getElementById("chk-gw-name-inline").textContent = gw.bnLabel;
+  document.getElementById("chk-gw-account").textContent = gw.account;
+  document.getElementById("chk-gw-instruction").textContent = gw.instruction;
+  document.getElementById("chk-sender-label").textContent = `৩. ${gw.senderLabel} *`;
+  document.getElementById("chk-sender-input").placeholder = gw.senderPlaceholder;
+  document.getElementById("chk-trx-label").textContent = `৪. ${gw.trxLabel} *`;
+  document.getElementById("chk-trx-input").placeholder = gw.trxPlaceholder;
+
+  const header = document.getElementById("chk-modal-header");
+  header.style.background = gw.accentHex;
+
+  document.querySelectorAll(".pro-gw-btn").forEach((btn) => {
+    const active = btn.dataset.gw === gw.key;
+    btn.className = active
+      ? "pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border-2 border-rose-600 bg-rose-50 flex items-center justify-center gap-2 font-extrabold text-rose-950 transition-all shadow-sm"
+      : "pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border border-rose-200 bg-white hover:bg-rose-50/60 flex items-center justify-center gap-2 font-bold text-rose-900 transition-all";
+  });
+}
+
+function copyGatewayAccount() {
+  if (!currentGatewayAccount) return;
+  copyText(currentGatewayAccount, "copy-pg-account-btn");
+}
+
 function openProCheckout(key, name, price, days) {
   document.getElementById("chk-pkg-key").value = key;
   document.getElementById("chk-pkg-title").innerText = `${name} — ৳${price} (${days} দিন)`;
-  document.getElementById("chk-amt-text").innerText = `৳${price}`;
+  const amtEl = document.getElementById("chk-amt-text");
+  if (amtEl) amtEl.innerText = `৳${price}`;
+  if (PRO_GATEWAYS.length > 0) selectProGateway(PRO_GATEWAYS[0].key);
   document.getElementById("pro-checkout-modal").classList.remove("hidden");
 }
 
 function closeProCheckout() {
   document.getElementById("pro-checkout-modal").classList.add("hidden");
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeProCheckout();
+});
 </script>
 <%- include("partials/base_app_bottom") %>

@@ -91,7 +91,20 @@
         </div>
         <div class="min-w-0">
           <div class="font-extrabold text-rose-950 truncate">Site Settings</div>
-          <div class="text-[10px] text-rose-600 font-semibold truncate">সাপোর্ট ও চ্যানেল লিংক</div>
+          <div class="text-[10px] text-rose-600 font-semibold truncate">সাপোর্ট, চ্যানেল ও গেটওয়ে</div>
+        </div>
+      </a>
+
+      <a href="/admin/pro" class="adm-tile rounded-2xl p-4 flex items-center gap-3 relative">
+        <% if ((st && st['pending_pro'] !== undefined ? st['pending_pro'] : 0) > 0) { %>
+        <span class="absolute top-2.5 right-2.5 bg-amber-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full tabular-nums"><%= st['pending_pro'] %></span>
+        <% } %>
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-rose-950 truncate">Pro & Gateways</div>
+          <div class="text-[10px] text-amber-700 font-semibold truncate">Pro অর্ডার ও পেমেন্ট গেটওয়ে</div>
         </div>
       </a>
 

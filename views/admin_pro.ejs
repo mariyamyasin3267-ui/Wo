@@ -1,0 +1,101 @@
+<%- include("partials/base_app_top", { pageTitle: "Pro Orders & Payment Gateways - Admin EverWork" }) %>
+<div class="max-w-4xl mx-auto space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-rose-950 flex items-center gap-2">
+        <i class="fa-solid fa-crown text-amber-500"></i> Pro প্যাকেজ অর্ডার ও পেমেন্ট গেটওয়ে
+      </h1>
+      <p class="text-xs text-rose-700 mt-0.5">পেমেন্ট গেটওয়ে নিয়ন্ত্রণ করুন এবং ইউজারদের Pro প্যাকেজ পেমেন্ট রিকুয়েস্ট অ্যাপ্রুভ বা রিজেক্ট করুন।</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/admin/settings" class="bg-rose-50 border border-rose-200 hover:bg-rose-100 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-900 transition-colors">সাইট সেটিংস</a>
+      <a href="/admin" class="bg-white border border-rose-200 hover:bg-rose-50 px-4 py-2 rounded-xl text-xs font-bold text-rose-900 transition-colors">← মেইন অ্যাডমিন</a>
+    </div>
+  </div>
+
+  <!-- Quick Gateway Config Form -->
+  <form action="/admin/payment-gateways" method="POST" class="bg-white rounded-3xl border border-rose-200/80 p-5 sm:p-6 space-y-4 shadow-sm">
+    <input type="hidden" name="redirect_to" value="/admin/pro" />
+    <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket, Binance)</h2>
+      <span class="text-[11px] font-bold text-rose-600">Premium / Pro অর্ডারে ব্যবহৃত হবে</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <% for (const gw of (payment_gateways || [])) { %>
+      <div class="rounded-2xl border border-rose-200/80 bg-rose-50/30 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-xs sm:text-sm text-rose-950"><%= gw.bnLabel %></span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-rose-200">
+            <input type="checkbox" name="pg_<%= gw.key %>_enabled" value="1" <%= gw.enabled ? 'checked' : '' %> class="w-4 h-4 accent-rose-600" />
+            <span class="text-[11px] font-bold text-rose-900">Enable</span>
+          </label>
+        </div>
+        <input type="text" name="pg_<%= gw.key %>_account" value="<%= gw.account %>" placeholder="<%= gw.placeholder %>"
+               class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs font-mono font-bold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      </div>
+      <% } %>
+    </div>
+
+    <div class="flex justify-end">
+      <button type="submit" class="min-h-[42px] bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-extrabold transition-colors">
+        গেটওয়ে আপডেট করুন
+      </button>
+    </div>
+  </form>
+
+  <!-- Pro Orders Table / Cards -->
+  <section class="bg-white rounded-3xl border border-rose-200/80 overflow-hidden shadow-sm">
+    <div class="px-5 py-4 border-b border-rose-100 flex items-center justify-between">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">Pro প্যাকেজ পেমেন্ট রিকুয়েস্টসমূহ</h2>
+      <span class="text-xs font-bold text-rose-600 tabular-nums">মোট <%= (orders || []).length %>টি</span>
+    </div>
+
+    <% if (orders && orders.length > 0) { %>
+    <div class="divide-y divide-rose-100">
+      <% for (const o of orders) { %>
+      <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-extrabold text-sm text-rose-950"><%= o.package_name %> (৳<%= Number(o.amount || 0).toFixed(0) %>)</span>
+            <span class="font-bold text-rose-700">· <%= o.payment_method || 'bKash' %></span>
+            <span class="font-extrabold px-2 py-0.5 rounded-md text-[10px] uppercase
+              <% if (o.status === 'approved') { %>bg-emerald-100 text-emerald-800<% } else if (o.status === 'rejected') { %>bg-red-100 text-red-700<% } else { %>bg-amber-100 text-amber-800<% } %>">
+              <%= o.status %>
+            </span>
+          </div>
+          <div class="text-xs text-rose-800 font-semibold">
+            ইউজার: <%= o.user_name %> (<%= o.user_email %>)
+          </div>
+          <div class="text-[11px] font-mono text-rose-700 flex flex-wrap gap-x-3 gap-y-0.5">
+            <span>TrxID: <b><%= o.trx_id %></b></span>
+            <% if (o.sender_number) { %><span>প্রেরক: <b><%= o.sender_number %></b></span><% } %>
+            <% if (o.receiving_account) { %><span>রিসিভিং: <%= o.receiving_account %></span><% } %>
+          </div>
+        </div>
+
+        <% if (o.status === 'pending') { %>
+        <div class="flex items-center gap-2 shrink-0">
+          <form action="/admin/pro/<%= o.id %>/approve" method="POST">
+            <button type="submit" class="min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition-colors">
+              অ্যাপ্রুভ করুন
+            </button>
+          </form>
+          <form action="/admin/pro/<%= o.id %>/reject" method="POST">
+            <button type="submit" class="min-h-[40px] bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-colors">
+              রিজেক্ট
+            </button>
+          </form>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+    <% } else { %>
+    <div class="p-8 text-center text-xs text-rose-600 font-semibold">
+      এখনো কোনো Pro প্যাকেজ পেমেন্ট রিকুয়েস্ট আসেনি।
+    </div>
+    <% } %>
+  </section>
+</div>
+<%- include("partials/base_app_bottom") %>

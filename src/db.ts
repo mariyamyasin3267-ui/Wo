@@ -64,7 +64,7 @@ class InMemoryDB {
         game_play_date: todayBdStr(),
         game_plays_used: 0,
         game_active_claimed: false,
-        pro_plan: "high",
+        pro_plan: "royal",
         pro_expires_at: nowIso(-10),
         pro_last_claim_date: null,
         created_at: nowIso(30),
@@ -388,6 +388,38 @@ class InMemoryDB {
       {
         key: "fb_rate",
         value: "30",
+      },
+      {
+        key: "pg_bkash_enabled",
+        value: "1",
+      },
+      {
+        key: "pg_bkash_account",
+        value: "01618897806",
+      },
+      {
+        key: "pg_nagad_enabled",
+        value: "0",
+      },
+      {
+        key: "pg_nagad_account",
+        value: "",
+      },
+      {
+        key: "pg_rocket_enabled",
+        value: "0",
+      },
+      {
+        key: "pg_rocket_account",
+        value: "",
+      },
+      {
+        key: "pg_binance_enabled",
+        value: "0",
+      },
+      {
+        key: "pg_binance_account",
+        value: "",
       },
     ]);
   }
