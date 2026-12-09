@@ -26,7 +26,7 @@
     </div>
   </div>
 
-  <% if (existing_sub) { %>
+  <% if (typeof existing_sub !== 'undefined' && existing_sub) { %>
   <div class="soft-card rounded-2xl p-5 bg-amber-50 border border-amber-200 text-amber-900 text-center space-y-2">
     <div class="font-extrabold text-sm"><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> আপনি এই কাজটি ইতিমধ্যেই জমা দিয়েছেন!</div>
     <p class="text-xs">বর্তমান স্ট্যাটাস: <span class="font-bold uppercase"><%= existing_sub.status %></span></p>
@@ -50,9 +50,9 @@
       <div class="bg-rose-50/50 border border-rose-200 rounded-2xl p-3 text-center">
         <img src="<%= job.image_url %>" alt="<%= job.title %>" class="max-h-64 mx-auto rounded-xl object-contain shadow-2xs" />
         <div class="mt-2.5">
-          <a href="<%= job.image_url %>" target="_blank" download="job_image.jpg"
+          <a href="/work/job/<%= job.id %>/download-image" download="everwork-job-<%= job.id %>.jpg"
              class="inline-flex items-center gap-1.5 bg-white border border-rose-300 text-rose-900 px-4 py-2 rounded-xl text-xs font-bold shadow-2xs hover:bg-rose-50 transition">
-            <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="download" class="w-4 h-4 object-contain" /> ছবি ডাউনলোড করুন
+            <i class="fa-solid fa-download text-rose-600"></i> ছবি ডাউনলোড করুন
           </a>
         </div>
       </div>
@@ -65,7 +65,7 @@
         <textarea id="job-caption-box" readonly rows="4"
                   class="w-full bg-rose-50/40 border border-rose-200 rounded-2xl p-3.5 text-xs font-mono text-rose-950 focus:outline-none"><%= job.caption %></textarea>
       </div>
-      <button id="copy-caption-btn" onclick="copyText(document.getElementById('job-caption-box').value, 'copy-caption-btn')"
+      <button type="button" id="copy-caption-btn" onclick="copyText(document.getElementById('job-caption-box').value, 'copy-caption-btn')"
               class="w-full bg-rose-100 hover:bg-rose-200 text-rose-950 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-copy text-rose-600"></i> ক্যাপশন কপি করুন
       </button>
@@ -100,7 +100,7 @@
           <div class="text-xs font-bold text-rose-700">ছবি সিলেক্ট করা হয়েছে</div>
         </div>
       </label>
-      <input id="proof-image-input" type="file" name="proof_image" accept="image/*" required class="hidden" onchange="handleJobImgPreview(this)" />
+      <input id="proof-image-input" type="file" name="screenshot" accept="image/*" required class="hidden" onchange="handleJobImgPreview(this)" />
 
       <button id="job-submit-btn" type="submit"
               class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:opacity-95 text-white py-3.5 rounded-2xl font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer">

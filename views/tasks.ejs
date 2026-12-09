@@ -19,35 +19,12 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
-        <div class="bg-rose-950/60 border border-white/15 rounded-2xl px-4 py-2.5 text-center tabular-nums">
-          <div class="text-[10px] text-rose-200 font-semibold">সক্রিয় টাস্ক</div>
-          <div class="text-lg font-extrabold text-yellow-300"><%= (tasks || []).length %> টি</div>
-        </div>
-        <a href="/work" class="bg-white/15 hover:bg-white/20 border border-white/20 text-white px-3.5 py-3 rounded-2xl text-xs font-bold transition-colors">
+        <a href="/work" class="bg-white/15 hover:bg-white/20 border border-white/20 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition-colors whitespace-nowrap">
           অন্যান্য কাজ →
         </a>
       </div>
     </div>
   </section>
-
-  <!-- 2. CATEGORY FILTER TABS -->
-  <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-extrabold scrollbar-none">
-    <button onclick="filterTasks('all', this)" class="micro-filter-btn active-filter px-4 py-2 rounded-xl bg-rose-600 text-white shadow-xs transition-all whitespace-nowrap">
-      সবগুলো (<%= (tasks || []).length %>)
-    </button>
-    <button onclick="filterTasks('Telegram', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
-      <i class="fa-brands fa-telegram text-sky-500 mr-1"></i> Telegram
-    </button>
-    <button onclick="filterTasks('Facebook', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
-      <i class="fa-brands fa-facebook text-blue-600 mr-1"></i> Facebook
-    </button>
-    <button onclick="filterTasks('YouTube', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
-      <i class="fa-brands fa-youtube text-red-600 mr-1"></i> YouTube
-    </button>
-    <button onclick="filterTasks('Other', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
-      <i class="fa-solid fa-globe text-emerald-600 mr-1"></i> Web & App
-    </button>
-  </div>
 
   <!-- 3. REDESIGNED TASK CARDS LIST -->
   <div id="micro-tasks-container" class="space-y-3 w-full min-w-0">
@@ -142,23 +119,5 @@
     <% } %>
   </div>
 </div>
-
-<script>
-function filterTasks(cat, btn) {
-  document.querySelectorAll('.micro-filter-btn').forEach(b => {
-    b.className = "micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap";
-  });
-  btn.className = "micro-filter-btn active-filter px-4 py-2 rounded-xl bg-rose-600 text-white shadow-xs transition-all whitespace-nowrap";
-
-  const cards = document.querySelectorAll('.micro-task-card');
-  cards.forEach(card => {
-    if (cat === 'all' || card.dataset.category === cat) {
-      card.classList.remove('hidden');
-    } else {
-      card.classList.add('hidden');
-    }
-  });
-}
-</script>
 
 <%- include("partials/base_app_bottom") %>

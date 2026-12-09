@@ -7,7 +7,7 @@
 
   <!-- PWA & App Logos -->
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#fff1f2" />
+  <meta name="theme-color" content="#e11d48" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -16,6 +16,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon/192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/pwa-icon/512.png" />
   <link rel="apple-touch-icon" href="/pwa-icon/192.png" />
+  <script>
+    window.__ewDeferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__ewDeferredPrompt = e;
+      window.dispatchEvent(new CustomEvent("ew:pwa-ready"));
+    });
+  </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />

@@ -90,7 +90,6 @@
       <a href="/history/v2" class="map-tile rounded-xl p-3.5 flex items-center gap-2.5"><i class="fa-solid fa-receipt text-rose-600"></i><span class="font-bold text-rose-950">উইথড্র লগ</span></a>
       <a href="/profile" class="map-tile rounded-xl p-3.5 flex items-center gap-2.5"><i class="fa-solid fa-user text-rose-600"></i><span class="font-bold text-rose-950">প্রোফাইল</span></a>
       <a href="/refer" class="map-tile rounded-xl p-3.5 flex items-center gap-2.5"><i class="fa-solid fa-users text-rose-600"></i><span class="font-bold text-rose-950">রেফার ও আয়</span></a>
-      <a href="/event" class="map-tile rounded-xl p-3.5 flex items-center gap-2.5"><i class="fa-solid fa-fire text-amber-600"></i><span class="font-bold text-rose-950">রেফার ইভেন্ট</span></a>
       <a href="/leaderboard" class="map-tile rounded-xl p-3.5 flex items-center gap-2.5"><i class="fa-solid fa-trophy text-amber-600"></i><span class="font-bold text-rose-950">লিডারবোর্ড</span></a>
       <a href="/notice" class="map-tile rounded-xl p-3.5 flex items-center gap-2.5"><i class="fa-solid fa-bullhorn text-rose-600"></i><span class="font-bold text-rose-950">নোটিশ বোর্ড</span></a>
       <a href="/review" class="map-tile rounded-xl p-3.5 flex items-center gap-2.5"><i class="fa-solid fa-star text-amber-500"></i><span class="font-bold text-rose-950">রিভিউ ও প্রুফ</span></a>
@@ -128,7 +127,7 @@
   <section class="soft-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <h3 class="font-extrabold text-sm text-rose-950">রেফারেল লিংক শেয়ার করুন</h3>
-      <p class="text-xs text-rose-600">প্রতি সফল রেফারে ৳৮ + বন্ধু পাবে ৳১০ বোনাস</p>
+      <p class="text-xs text-rose-600">প্রতি সফল রেফারে ৳৫ + ১০% উইথড্র বোনাস (বন্ধু পাবে ৳২০)</p>
     </div>
     <div class="flex items-center gap-2">
       <code class="bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl text-xs font-extrabold text-rose-950"><%= user.referral_code %></code>
@@ -160,10 +159,12 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function handleMenuInstallClick() {
-  if (typeof deferredPrompt !== "undefined" && deferredPrompt) {
-    deferredPrompt.prompt();
-    const res = await deferredPrompt.userChoice;
-    deferredPrompt = null;
+  const promptEvt = window.__ewDeferredPrompt || (typeof deferredPrompt !== "undefined" ? deferredPrompt : null);
+  if (promptEvt) {
+    promptEvt.prompt();
+    const res = await promptEvt.userChoice;
+    window.__ewDeferredPrompt = null;
+    if (typeof deferredPrompt !== "undefined") deferredPrompt = null;
     if (res && res.outcome === "accepted") {
       document.getElementById("menu-app-install-cta").classList.add("hidden");
       return;

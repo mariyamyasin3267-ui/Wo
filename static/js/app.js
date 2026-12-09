@@ -263,25 +263,51 @@ function copyText(text, btnId) {
 }
 
 // 6. Register PWA Service Worker & Handle Install Prompt
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  });
-}
+(function initPWA() {
+  if ("serviceWorker" in navigator) {
+    const registerSw = () => {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    };
+    if (document.readyState === "complete") registerSw();
+    else window.addEventListener("load", registerSw);
+  }
 
-let deferredPrompt = null;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  const btn = document.getElementById("pwa-install-btn");
-  if (btn) btn.classList.remove("hidden");
-});
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+  const syncInstallButton = () => {
+    const btn = document.getElementById("pwa-install-btn");
+    if (!btn) return;
+    if (isStandalone()) {
+      btn.classList.add("hidden");
+    } else {
+      btn.classList.remove("hidden");
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncInstallButton);
+  } else {
+    syncInstallButton();
+  }
+
+  window.addEventListener("ew:pwa-ready", syncInstallButton);
+  window.addEventListener("appinstalled", () => {
+    window.__ewDeferredPrompt = null;
+    const btn = document.getElementById("pwa-install-btn");
+    if (btn) btn.classList.add("hidden");
+  });
+})();
 
 async function installInfinityPWA() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  const btn = document.getElementById("pwa-install-btn");
-  if (btn) btn.classList.add("hidden");
+  const promptEvt = window.__ewDeferredPrompt;
+  if (promptEvt) {
+    promptEvt.prompt();
+    await promptEvt.userChoice;
+    window.__ewDeferredPrompt = null;
+    const btn = document.getElementById("pwa-install-btn");
+    if (btn) btn.classList.add("hidden");
+    return;
+  }
+  window.location.href = "/app";
 }

@@ -1,52 +1,102 @@
 <style>
   #iw-opening-screen {
-    background: radial-gradient(circle at 50% 35%, #fff5f5 0%, #ffe4e6 100%);
-    transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    background:
+      radial-gradient(circle at 18% 18%, rgba(251, 113, 133, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 85% 82%, rgba(251, 191, 36, 0.20) 0%, transparent 45%),
+      linear-gradient(160deg, #ffffff 0%, #fff7f8 52%, #ffeef2 100%);
+    transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #iw-opening-screen.splash-exit {
     opacity: 0;
-    transform: scale(1.04);
+    transform: translateY(-18px) scale(1.03);
     pointer-events: none;
   }
-  @keyframes ewDraw {
-    0% { stroke-dashoffset: 160; }
-    100% { stroke-dashoffset: 0; }
+  @keyframes ewOrbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
   }
-  .ew-stroke {
-    stroke-dasharray: 160;
-    stroke-dashoffset: 160;
-    animation: ewDraw 1s 0.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  @keyframes ewOrbitSpinRev {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+  @keyframes ewFloatMark {
+    0%, 100% { transform: translateY(0px) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+  @keyframes ewWordReveal {
+    from { opacity: 0; transform: translateY(10px); letter-spacing: 0.2em; }
+    to { opacity: 1; transform: translateY(0); letter-spacing: 0.04em; }
+  }
+  .ew-orbit-cw { animation: ewOrbitSpin 6s linear infinite; }
+  .ew-orbit-ccw { animation: ewOrbitSpinRev 9s linear infinite; }
+  .ew-float-mark { animation: ewFloatMark 2.8s ease-in-out infinite; }
+  .ew-word-reveal { animation: ewWordReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .ew-grid-bg {
+    background-image: linear-gradient(to right, rgba(225, 29, 72, 0.05) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(225, 29, 72, 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
 </style>
 
-<div id="iw-opening-screen" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-center px-6 text-center select-none bg-gradient-to-br from-rose-950 via-rose-900 to-red-950 text-white">
-  <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#fde047_1px,transparent_1px)] [background-size:24px_24px]"></div>
-  
-  <div class="relative z-10 flex flex-col items-center max-w-sm w-full space-y-6">
-    <div class="relative">
-      <div class="absolute -inset-4 rounded-full bg-gradient-to-r from-yellow-400 to-rose-500 opacity-30 blur-xl animate-pulse"></div>
-      <div class="relative w-28 h-28 rounded-[2.5rem] bg-gradient-to-br from-rose-500 via-rose-600 to-rose-900 text-white shadow-2xl shadow-rose-950/80 border border-white/20 flex items-center justify-center">
-        <svg class="w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path class="ew-stroke" d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/>
-          <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#fde047" stroke="none"/>
-        </svg>
+<div id="iw-opening-screen" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-between py-12 px-6 text-center select-none">
+  <div class="absolute inset-0 ew-grid-bg pointer-events-none"></div>
+
+  <!-- Top Minimal Studio Pill -->
+  <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-rose-200/80 shadow-xs text-[10px] font-extrabold uppercase tracking-widest text-rose-700">
+    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+    <span>EverWork Studio</span>
+  </div>
+
+  <!-- Center Orbital Ring & Radial Progress Emblem -->
+  <div class="relative z-10 flex flex-col items-center space-y-6">
+    <div class="relative w-40 h-40 flex items-center justify-center">
+      <!-- Outer Dashed Orbit -->
+      <svg class="absolute inset-0 w-full h-full ew-orbit-cw" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="72" fill="none" stroke="rgba(225, 29, 72, 0.22)" stroke-width="1.5" stroke-dasharray="6 8" />
+        <circle cx="80" cy="8" r="4" fill="#f59e0b" />
+      </svg>
+
+      <!-- Counter-Rotating Progress Ring -->
+      <svg class="absolute inset-2 w-[144px] h-[144px] -rotate-90" viewBox="0 0 144 144">
+        <circle cx="72" cy="72" r="60" fill="none" stroke="rgba(225, 29, 72, 0.1)" stroke-width="5" />
+        <circle id="iw-splash-ring" cx="72" cy="72" r="60" fill="none" stroke="url(#ewSplashGrad)" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="377" stroke-dashoffset="377" style="transition: stroke-dashoffset 0.15s ease;" />
+        <defs>
+          <linearGradient id="ewSplashGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f43f5e" />
+            <stop offset="50%" stop-color="#e11d48" />
+            <stop offset="100%" stop-color="#f59e0b" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Tilted Floating Glass Emblem -->
+      <div class="ew-float-mark relative w-22 h-22 rounded-[1.75rem] bg-white shadow-[0_18px_40px_-10px_rgba(225,29,72,0.3)] border border-rose-100 flex items-center justify-center">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 via-rose-600 to-rose-700 text-white flex items-center justify-center shadow-inner">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/>
+            <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#fde047" stroke="none"/>
+          </svg>
+        </div>
       </div>
     </div>
 
-    <div class="space-y-1.5">
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">EverWork</h1>
-      <p class="text-xs sm:text-sm font-semibold text-rose-200">১০০% ফ্রি অনলাইন ইনকাম ও বিশ্বস্ত পেমেন্ট</p>
+    <div class="space-y-2">
+      <h1 class="ew-word-reveal text-3xl sm:text-4xl font-extrabold text-rose-950 tracking-wide">EVERWORK</h1>
+      <div class="inline-flex items-center gap-2 bg-rose-50 border border-rose-200/80 px-3.5 py-1 rounded-full text-xs font-bold text-rose-800">
+        <span id="iw-splash-status">ওয়ার্কস্পেস সাজানো হচ্ছে...</span>
+        <span id="iw-splash-pct" class="font-extrabold text-rose-600 tabular-nums">0%</span>
+      </div>
     </div>
+  </div>
 
-    <div class="w-full space-y-2 pt-4 px-2">
-      <div class="w-full h-2.5 rounded-full bg-white/15 backdrop-blur-md overflow-hidden p-0.5 border border-white/20">
-        <div id="iw-splash-bar" class="h-full rounded-full bg-gradient-to-r from-yellow-300 via-rose-400 to-rose-500 transition-all duration-150 shadow-[0_0_12px_rgba(253,224,71,0.6)]" style="width: 0%"></div>
-      </div>
-      <div class="flex items-center justify-between text-xs font-bold text-rose-200/90 px-1 tabular-nums">
-        <span id="iw-splash-status">প্ল্যাটফর্ম লোড হচ্ছে...</span>
-        <span id="iw-splash-pct" class="font-extrabold text-yellow-300">0%</span>
-      </div>
-    </div>
+  <!-- Bottom Minimal Trust Tagline -->
+  <div class="relative z-10 flex items-center gap-3 text-[11px] font-bold text-rose-700/80">
+    <span>০৳ ডিপোজিট</span>
+    <span class="w-1 h-1 rounded-full bg-rose-300"></span>
+    <span>সহজ কাজ</span>
+    <span class="w-1 h-1 rounded-full bg-rose-300"></span>
+    <span>০% ফি পেআউট</span>
   </div>
 </div>
 
@@ -60,7 +110,7 @@
   if (!shouldShow) return;
 
   const screen = document.getElementById("iw-opening-screen");
-  const bar = document.getElementById("iw-splash-bar");
+  const ring = document.getElementById("iw-splash-ring");
   const pctEl = document.getElementById("iw-splash-pct");
   const statusEl = document.getElementById("iw-splash-status");
   if (!screen) return;
@@ -68,18 +118,19 @@
   screen.classList.remove("hidden");
   sessionStorage.setItem("iw_custom_splash_done", "1");
 
+  const circumference = 377;
   let pct = 0;
   const timer = setInterval(() => {
-    pct += Math.floor(Math.random() * 12) + 8;
+    pct += Math.floor(Math.random() * 14) + 10;
     if (pct >= 100) pct = 100;
 
-    bar.style.width = `${pct}%`;
-    pctEl.innerText = `${pct}%`;
+    if (ring) ring.style.strokeDashoffset = String(circumference - (circumference * pct) / 100);
+    if (pctEl) pctEl.innerText = pct + "%";
 
-    if (pct >= 35 && pct < 75) statusEl.innerText = "ড্যাশবোর্ড লোড হচ্ছে...";
-    else if (pct >= 75 && pct < 100) statusEl.innerText = "কাজের তালিকা যুক্ত হচ্ছে...";
+    if (pct >= 35 && pct < 75 && statusEl) statusEl.innerText = "টাস্ক ও ওয়ালেট যুক্ত হচ্ছে...";
+    else if (pct >= 75 && pct < 100 && statusEl) statusEl.innerText = "প্রায় প্রস্তুত...";
     else if (pct === 100) {
-      statusEl.innerText = "স্বাগতম!";
+      if (statusEl) statusEl.innerText = "স্বাগতম!";
       clearInterval(timer);
       setTimeout(() => {
         screen.classList.add("splash-exit");
@@ -88,9 +139,9 @@
           if (params.get("pwa") === "1" && window.location.pathname === "/") {
             window.location.replace("/i");
           }
-        }, 550);
-      }, 220);
+        }, 500);
+      }, 180);
     }
-  }, 90);
+  }, 85);
 })();
 </script>

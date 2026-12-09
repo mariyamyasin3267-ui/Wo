@@ -119,7 +119,14 @@ document.addEventListener("DOMContentLoaded", () => {
       statusEl.classList.remove("hidden");
       statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-rose-600 mr-1"></i> আপনি এখন EverWork-এর ইনস্টল করা অ্যাপ থেকেই এটি ব্যবহার করছেন!';
     }
+  } else if (window.__ewDeferredPrompt && btnText) {
+    btnText.innerText = "১-ট্যাপে অ্যাপ ইনস্টল করুন";
   }
+});
+
+window.addEventListener("ew:pwa-ready", () => {
+  const btnText = document.getElementById("app-install-text");
+  if (btnText) btnText.innerText = "১-ট্যাপে অ্যাপ ইনস্টল করুন";
 });
 
 async function triggerAppInstall() {
@@ -129,10 +136,11 @@ async function triggerAppInstall() {
     statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-rose-600 mr-1"></i> অ্যাপটি ইতিমধ্যেই আপনার ডিভাইসে ইনস্টল করা আছে!';
     return;
   }
-  if (typeof deferredPrompt !== "undefined" && deferredPrompt) {
-    deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    deferredPrompt = null;
+  const promptEvt = window.__ewDeferredPrompt;
+  if (promptEvt) {
+    promptEvt.prompt();
+    const choice = await promptEvt.userChoice;
+    window.__ewDeferredPrompt = null;
     if (choice && choice.outcome === "accepted") {
       statusEl.classList.remove("hidden");
       statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-rose-600 mr-1"></i> EverWork অ্যাপটি আপনার হোম-স্ক্রিনে ইনস্টল হচ্ছে...';

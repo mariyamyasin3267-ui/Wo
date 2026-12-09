@@ -11,6 +11,7 @@ import {
   ADMIN_EMAIL,
   REFERRAL_NEW_USER_BONUS,
   REFERRAL_OWNER_BONUS,
+  REFERRAL_WITHDRAW_BONUS_RATE,
   OFFICIAL_CHANNEL_URL,
   SUPPORT_URL,
 } from "./src/config.js";
@@ -352,7 +353,7 @@ app.post("/signup", async (req: Request, res: Response) => {
   setFlash(
     req,
     res,
-    `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance > 0 ? "১০৳ রেফারেল বোনাস যোগ হয়েছে।" : "স্বাগতম!"}`,
+    `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance > 0 ? "২০৳ রেফারেল বোনাস যোগ হয়েছে।" : "স্বাগতম!"}`,
     "success"
   );
   const token = createSessionToken(newUser.id);
@@ -496,38 +497,8 @@ app.get("/leaderboard", async (req: Request, res: Response) => {
   });
 });
 
-app.get("/event", async (req: Request, res: Response) => {
-  const user = await getCurrentUser(req);
-  const allUsers = await db.select("users");
-  const refCounts: Record<string, number> = {};
-  const activeRefCounts: Record<string, number> = {};
-
-  for (const u of allUsers) {
-    const rb = u.referred_by;
-    if (rb) {
-      refCounts[rb] = (refCounts[rb] || 0) + 1;
-      if (Number(u.total_earned || 0) > REFERRAL_NEW_USER_BONUS) {
-        activeRefCounts[rb] = (activeRefCounts[rb] || 0) + 1;
-      }
-    }
-  }
-
-  const leaderboard = allUsers
-    .map((u: any) => {
-      const code = u.referral_code;
-      const total = refCounts[code] || 0;
-      const active = activeRefCounts[code] || 0;
-      return total > 0 ? { name: u.name || "User", total, active, is_me: Boolean(user && u.id === user.id) } : null;
-    })
-    .filter(Boolean)
-    .sort((a: any, b: any) => b.active - a.active || b.total - a.total);
-
-  res.render("event", {
-    ...baseCtx(req, res, user, "refer"),
-    leaderboard: leaderboard.slice(0, 5),
-    my_total_refs: user ? refCounts[user.referral_code] || 0 : 0,
-    my_active_refs: user ? activeRefCounts[user.referral_code] || 0 : 0,
-  });
+app.get("/event", (_req: Request, res: Response) => {
+  return res.redirect(301, "/refer");
 });
 
 // ---------------- AUTHENTICATED APP ROUTES ----------------
@@ -729,6 +700,7 @@ app.get("/work/job/:jobId", async (req: Request, res: Response) => {
   res.render("work_job_detail", {
     ...baseCtx(req, res, user, "work"),
     job,
+    existing_sub: existingSub || null,
     existing_status: existingSub ? existingSub.status : null,
   });
 });
@@ -1290,14 +1262,26 @@ app.post("/profile/avatar", upload.single("avatar"), async (req: Request, res: R
 app.get(["/refer", "/reffer"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
-  const referrals = await db.select("users", { filters: { referred_by: user.referral_code }, order: "created_at.desc" });
+  const [referrals, refLogs] = await Promise.all([
+    db.select("users", { filters: { referred_by: user.referral_code }, order: "created_at.desc" }),
+    db.select("work_logs", { filters: { user_id: user.id }, order: "created_at.desc" }),
+  ]);
+  const loggedRefTotal = refLogs
+    .filter((l: any) => l.work_type === "Referral Bonus" || l.work_type === "Referral Withdraw Bonus")
+    .reduce((sum: number, l: any) => sum + Number(l.reward || 0), 0);
+  const withdrawBonusTotal = refLogs
+    .filter((l: any) => l.work_type === "Referral Withdraw Bonus")
+    .reduce((sum: number, l: any) => sum + Number(l.reward || 0), 0);
+  const totalRefEarned = loggedRefTotal > 0 ? loggedRefTotal : referrals.length * REFERRAL_OWNER_BONUS;
   res.render("refer", {
     ...baseCtx(req, res, user, "refer"),
     referrals,
     referral_count: referrals.length,
-    total_ref_earned: referrals.length * REFERRAL_OWNER_BONUS,
+    total_ref_earned: totalRefEarned,
+    withdraw_bonus_earned: withdrawBonusTotal,
     owner_bonus: REFERRAL_OWNER_BONUS,
     friend_bonus: REFERRAL_NEW_USER_BONUS,
+    withdraw_bonus_pct: Math.round(REFERRAL_WITHDRAW_BONUS_RATE * 100),
   });
 });
 
@@ -1597,6 +1581,32 @@ app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Respon
   });
 });
 
+async function creditReferrerWithdrawBonus(payout: any) {
+  try {
+    const target = await db.select("users", { filters: { id: payout.user_id }, single: true });
+    if (!target || !target.referred_by) return;
+    const referrer = await db.select("users", { filters: { referral_code: target.referred_by }, single: true });
+    if (!referrer || referrer.id === target.id) return;
+    const commission = Number((Number(payout.amount || 0) * REFERRAL_WITHDRAW_BONUS_RATE).toFixed(2));
+    if (commission <= 0) return;
+
+    await db.update(
+      "users",
+      { id: referrer.id },
+      {
+        balance: Number(referrer.balance || 0) + commission,
+        total_earned: Number(referrer.total_earned || 0) + commission,
+      }
+    );
+    await db.insert("work_logs", {
+      user_id: referrer.id,
+      work_type: "Referral Withdraw Bonus",
+      details: `রেফার উইথড্র ১০% বোনাস (${target.name} · ৳${Number(payout.amount || 0).toFixed(0)})`,
+      reward: commission,
+    });
+  } catch {}
+}
+
 app.post("/admin/withdrew/:payoutId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
@@ -1606,6 +1616,7 @@ app.post("/admin/withdrew/:payoutId/:action", async (req: Request, res: Response
 
   if (req.params.action === "paid") {
     await db.update("payouts", { id: payoutId }, { status: "paid" });
+    await creditReferrerWithdrawBonus(p);
     return redirectWithFlash(req, res, "/admin/withdrew", `#EW-PAY-${payoutId} Paid হিসেবে মার্ক করা হয়েছে!`, "success");
   }
   await db.update("payouts", { id: payoutId }, { status: "rejected" });
@@ -1623,6 +1634,7 @@ app.post("/admin/payout/:payoutId/:action", async (req: Request, res: Response) 
 
   if (req.params.action === "paid") {
     await db.update("payouts", { id: payoutId }, { status: "paid" });
+    await creditReferrerWithdrawBonus(p);
     return redirectWithFlash(req, res, "/admin", "পেইমেন্ট Paid হিসেবে মার্ক করা হয়েছে!", "success");
   }
   await db.update("payouts", { id: payoutId }, { status: "rejected" });
@@ -2505,19 +2517,23 @@ app.get("/launch", async (req: Request, res: Response) => {
 });
 
 app.get("/manifest.json", (_req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "public, max-age=3600");
   res.type("application/manifest+json").json({
-    id: "/launch",
+    id: "/launch?pwa=1",
     name: "EverWork",
     short_name: "EverWork",
     description: "কাজ করুন, আয় করুন - Trusted Online Income Platform",
-    start_url: "/launch",
+    start_url: "/launch?pwa=1",
     scope: "/",
     display: "standalone",
+    display_override: ["standalone", "minimal-ui"],
     orientation: "portrait",
-    theme_color: "#fff1f2",
-    background_color: "#fff1f2",
+    theme_color: "#e11d48",
+    background_color: "#fff7f7",
+    prefer_related_applications: false,
     icons: [
       { src: "/pwa-icon/192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/pwa-icon/192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/pwa-icon/512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/pwa-icon/512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
@@ -2525,31 +2541,62 @@ app.get("/manifest.json", (_req: Request, res: Response) => {
 });
 
 app.get("/sw.js", (_req: Request, res: Response) => {
-  const swCode = `const CACHE_NAME = "everwork-pwa-v1";
-const CORE_ASSETS = ["/launch", "/manifest.json", "/pwa-icon/192.png", "/pwa-icon/512.png", "/static/js/app.js"];
+  const swCode = `const CACHE_NAME = "everwork-pwa-v3";
+const CORE_ASSETS = ["/manifest.json", "/pwa-icon.svg", "/pwa-icon/192.png", "/pwa-icon/512.png", "/static/js/app.js"];
+const OFFLINE_HTML = '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EverWork - Offline</title><style>body{font-family:system-ui,sans-serif;background:#fff7f7;color:#4c0519;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center}.card{background:#fff;border:1px solid #fecdd3;border-radius:24px;padding:28px;max-width:340px;box-shadow:0 12px 30px rgba(190,18,60,.12)}h1{font-size:20px;margin:0 0 8px}p{font-size:13px;color:#881337;margin:0 0 18px}button{background:#e11d48;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-weight:700;cursor:pointer}</style></head><body><div class="card"><h1>ইন্টারনেট সংযোগ নেই</h1><p>EverWork ব্যবহার করতে অনুগ্রহ করে ইন্টারনেট চালু করে পুনরায় চেষ্টা করুন।</p><button onclick="location.reload()">পুনরায় চেষ্টা করুন</button></div></body></html>';
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {}));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)))
+    )
+  );
   self.skipWaiting();
 });
+
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
   self.clients.claim();
 });
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => res)
+        .catch(async () => {
+          const cached = await caches.match(event.request);
+          return cached || new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+        })
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res.ok && (event.request.url.includes("/static/") || event.request.url.includes("/pwa-icon/"))) {
+        if (res && res.ok && (url.pathname.startsWith("/static/") || url.pathname.startsWith("/pwa-icon"))) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || Response.error();
+      })
   );
 });`;
   res.setHeader("Service-Worker-Allowed", "/");
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   res.type("application/javascript").send(swCode);
 });
 

@@ -16,8 +16,9 @@ export const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || "").tri
 export const SECRET_KEY = process.env.SECRET_KEY || "everwork-super-secret-key-2026";
 export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "admin@infinitywork.com").toLowerCase();
 
-export const REFERRAL_NEW_USER_BONUS = 10.0;
-export const REFERRAL_OWNER_BONUS = 8.0;
+export const REFERRAL_NEW_USER_BONUS = 20.0;
+export const REFERRAL_OWNER_BONUS = 5.0;
+export const REFERRAL_WITHDRAW_BONUS_RATE = 0.10;
 
 export const OFFICIAL_CHANNEL_URL = "https://t.me/EverWork_Official";
 export const SUPPORT_URL = "https://t.me/help_EverWork";

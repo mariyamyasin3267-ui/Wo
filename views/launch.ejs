@@ -5,190 +5,236 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EverWork</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#ffe4e6" />
+  <meta name="theme-color" content="#e11d48" />
   <link rel="icon" type="image/svg+xml" href="/pwa-icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon/192.png" />
-
-  <!-- Preload Dashboard Assets while splash animates -->
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
-  <link rel="preload" as="script" href="https://cdn.tailwindcss.com" />
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="apple-touch-icon" href="/pwa-icon/192.png" />
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 44px 24px;
       overflow: hidden;
       user-select: none;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: linear-gradient(145deg, #ffe4e6 0%, #fff5f5 52%, #fecdd3 100%);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(251, 113, 133, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 82%, rgba(251, 191, 36, 0.20) 0%, transparent 45%),
+        linear-gradient(160deg, #ffffff 0%, #fff7f8 52%, #ffeef2 100%);
       color: #4c0519;
     }
-    .wrap {
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(225, 29, 72, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(225, 29, 72, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .studio-pill {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(225, 29, 72, 0.16);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #be123c;
+    }
+    .studio-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: dotPulse 1.1s ease-in-out infinite;
+    }
+    .center-wrap {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 100%;
-      max-width: 300px;
-      padding: 0 24px;
+      gap: 24px;
       text-align: center;
-      gap: 22px;
     }
-    .neu-card {
-      width: 112px;
-      height: 112px;
-      border-radius: 32px;
+    .orbit-box {
+      position: relative;
+      width: 156px;
+      height: 156px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #fff1f2;
-      box-shadow: 14px 14px 28px #f3c4cb, -14px -14px 28px #ffffff;
-      animation: neuScaleIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .neu-card svg { width: 64px; height: 64px; color: #e11d48; }
-    .ew-stroke {
-      stroke-dasharray: 160;
-      stroke-dashoffset: 160;
-      animation: ewDraw 0.9s 0.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    .orbit-cw {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: spinCW 6s linear infinite;
     }
-    .title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: #4c0519; }
-    .neu-pill {
+    .ring-svg {
+      position: absolute;
+      inset: 8px;
+      width: 140px;
+      height: 140px;
+      transform: rotate(-90deg);
+    }
+    .emblem-card {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      border-radius: 26px;
+      background: #ffffff;
+      border: 1px solid #ffe4e6;
+      box-shadow: 0 18px 40px -10px rgba(225, 29, 72, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatMark 2.8s ease-in-out infinite;
+    }
+    .emblem-inner {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48, #be123c);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .emblem-inner svg { width: 34px; height: 34px; }
+    .brand-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #4c0519;
+    }
+    .status-pill {
       margin-top: 8px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 16px;
+      padding: 6px 14px;
       border-radius: 999px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
       font-size: 12px;
       font-weight: 700;
       color: #9f1239;
-      background: #fff1f2;
-      box-shadow: 6px 6px 14px #f5ccd2, -6px -6px 14px #ffffff;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; animation: pulse 1.2s infinite; }
-    .progress-box { width: 100%; }
-    .neu-track {
-      width: 100%;
-      height: 14px;
-      border-radius: 999px;
-      padding: 3px;
-      background: #ffe4e6;
-      box-shadow: inset 4px 4px 8px #efc0c8, inset -4px -4px 8px #ffffff;
-    }
-    .bar {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #fb7185, #f43f5e, #e11d48);
-      transition: width 0.1s ease;
-    }
-    .meta {
-      margin-top: 8px;
+    .pct-txt { font-weight: 800; color: #e11d48; font-variant-numeric: tabular-nums; }
+    .footer-meta {
+      position: relative;
+      z-index: 2;
       display: flex;
-      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       font-size: 11px;
       font-weight: 700;
-      color: #9f1239;
-      padding: 0 4px;
+      color: rgba(190, 18, 60, 0.78);
     }
-    @keyframes neuScaleIn {
-      0% { opacity: 0; transform: scale(0.75) translateY(14px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes ewDraw { to { stroke-dashoffset: 0; } }
-    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+    .footer-sep { width: 4px; height: 4px; border-radius: 50%; background: #fda4af; }
+    @keyframes spinCW { to { transform: rotate(360deg); } }
+    @keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.5; } }
+    @keyframes floatMark { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
   </style>
 </head>
 <body>
-  <div id="launch-wrap" class="wrap">
-    <div class="neu-card">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <path class="ew-stroke" d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/>
-        <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#f59e0b" stroke="none"/>
+  <div class="grid-bg"></div>
+
+  <div class="studio-pill">
+    <span class="studio-dot"></span>
+    <span>EverWork App</span>
+  </div>
+
+  <div class="center-wrap">
+    <div class="orbit-box">
+      <svg class="orbit-cw" viewBox="0 0 156 156">
+        <circle cx="78" cy="78" r="70" fill="none" stroke="rgba(225, 29, 72, 0.22)" stroke-width="1.5" stroke-dasharray="6 8" />
+        <circle cx="78" cy="8" r="4" fill="#f59e0b" />
       </svg>
+
+      <svg class="ring-svg" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(225, 29, 72, 0.1)" stroke-width="5" />
+        <circle id="launch-ring" cx="70" cy="70" r="58" fill="none" stroke="url(#ewLaunchGrad)" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="364" stroke-dashoffset="364" style="transition: stroke-dashoffset 0.12s ease;" />
+        <defs>
+          <linearGradient id="ewLaunchGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f43f5e" />
+            <stop offset="50%" stop-color="#e11d48" />
+            <stop offset="100%" stop-color="#f59e0b" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div class="emblem-card">
+        <div class="emblem-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/>
+            <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#fde047" stroke="none"/>
+          </svg>
+        </div>
+      </div>
     </div>
 
     <div>
-      <div class="title">EverWork</div>
-      <div class="neu-pill"><span class="dot"></span><span>কাজ করুন, আয় করুন</span></div>
-    </div>
-
-    <div class="progress-box">
-      <div class="neu-track"><div id="launch-bar" class="bar"></div></div>
-      <div class="meta">
+      <div class="brand-title">EVERWORK</div>
+      <div class="status-pill">
         <span id="launch-status">অ্যাপ প্রস্তুত হচ্ছে...</span>
-        <span id="launch-pct">0%</span>
+        <span id="launch-pct" class="pct-txt">0%</span>
       </div>
     </div>
   </div>
 
+  <div class="footer-meta">
+    <span>০৳ ডিপোজিট</span>
+    <span class="footer-sep"></span>
+    <span>সহজ কাজ</span>
+    <span class="footer-sep"></span>
+    <span>০% ফি পেআউট</span>
+  </div>
+
   <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    }
     sessionStorage.setItem("iw_custom_splash_done", "1");
 
-    const bar = document.getElementById("launch-bar");
+    const ring = document.getElementById("launch-ring");
     const pctEl = document.getElementById("launch-pct");
     const statusEl = document.getElementById("launch-status");
     const targetUrl = "<%= target_url %>";
+    const circumference = 364;
 
     let pct = 0;
-    let prefetchedHtml = null;
-    let finalUrl = targetUrl;
-    let entered = false;
-
-    fetch(targetUrl, { credentials: "same-origin" })
-      .then(async (res) => {
-        if (res.ok) {
-          finalUrl = res.url || targetUrl;
-          prefetchedHtml = await res.text();
-        }
-      })
-      .catch(() => {});
-
-    function enterDashboard() {
-      if (entered) return;
-      entered = true;
-      if (prefetchedHtml) {
-        history.replaceState(null, "", finalUrl);
-        document.open();
-        document.write(prefetchedHtml);
-        document.close();
-      } else {
-        window.location.replace(targetUrl);
-      }
-    }
-
     const iv = setInterval(() => {
-      if (pct < 92) {
-        pct += Math.floor(Math.random() * 14) + 10;
-        if (pct > 92) pct = 92;
-      } else if (prefetchedHtml) {
-        pct = 100;
-      }
+      pct += Math.floor(Math.random() * 18) + 14;
+      if (pct >= 100) pct = 100;
 
-      bar.style.width = pct + "%";
-      pctEl.innerText = pct + "%";
+      if (ring) ring.style.strokeDashoffset = String(circumference - (circumference * pct) / 100);
+      if (pctEl) pctEl.innerText = pct + "%";
 
-      if (pct >= 35 && pct < 80) statusEl.innerText = "ড্যাশবোর্ড লোড হচ্ছে...";
-      else if (pct >= 80 && pct < 100) statusEl.innerText = "প্রবেশ করা হচ্ছে...";
+      if (pct >= 40 && pct < 85 && statusEl) statusEl.innerText = "ড্যাশবোর্ড লোড হচ্ছে...";
       else if (pct === 100) {
-        statusEl.innerText = "স্বাগতম!";
+        if (statusEl) statusEl.innerText = "স্বাগতম!";
         clearInterval(iv);
-        setTimeout(enterDashboard, 120);
+        setTimeout(() => {
+          window.location.replace(targetUrl);
+        }, 160);
       }
     }, 65);
-
-    setTimeout(() => {
-      if (!entered) {
-        clearInterval(iv);
-        bar.style.width = "100%";
-        pctEl.innerText = "100%";
-        enterDashboard();
-      }
-    }, 5000);
   </script>
 </body>
 </html>
