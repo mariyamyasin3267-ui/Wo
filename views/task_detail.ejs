@@ -1,115 +1,158 @@
 <%- include("partials/base_app_top", { pageTitle: (task.title || '') + " - EverWork" }) %>
-<div class="max-w-xl mx-auto space-y-5">
-  <!-- Top Back Link -->
-  <div class="flex items-center justify-between">
-    <a href="/task" class="inline-flex items-center gap-2 bg-white border border-rose-200 hover:bg-rose-50 text-rose-900 px-4 py-2 rounded-full text-xs font-bold shadow-xs transition">
-      <i class="fa-solid fa-arrow-left"></i> সকল টাস্ক
+
+<div class="max-w-xl mx-auto space-y-4 sm:space-y-5 w-full min-w-0">
+  <!-- Top Navigation Bar -->
+  <div class="flex items-center justify-between px-1">
+    <a href="/task" class="inline-flex items-center gap-2 bg-white hover:bg-rose-50 border border-rose-200 text-rose-900 px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs transition-colors">
+      <i class="fa-solid fa-arrow-left text-[11px] text-rose-600"></i> সকল মাইক্রো টাস্ক
     </a>
-    <span class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-900 px-3.5 py-1.5 rounded-full text-xs font-extrabold">
+    <span class="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 text-rose-800 px-3 py-1 rounded-full text-xs font-extrabold">
       <i class="fa-solid fa-tag text-rose-600"></i> <%= task.category %>
     </span>
   </div>
 
-  <!-- Task Header & Reward Hero Card -->
-  <div class="rounded-3xl bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 text-white p-6 shadow-xl relative overflow-hidden">
-    <div class="absolute -right-6 -bottom-6 text-white/5 text-8xl pointer-events-none">
-      <i class="fa-solid fa-list-check"></i>
-    </div>
-    <div class="relative z-10 flex items-start justify-between gap-4">
-      <div class="space-y-2">
-        <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold text-rose-100">
-          <i class="fa-solid fa-bolt text-yellow-300"></i> ভেরিফায়েড মাইক্রো টাস্ক
+  <!-- Task Hero & Reward Banner -->
+  <div class="rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-5 sm:p-6 relative overflow-hidden shadow-[0_16px_36px_-16px_rgba(159,18,57,0.5)] border border-rose-400/30 min-w-0">
+    <div class="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full bg-white/[0.08]"></div>
+
+    <div class="relative z-10 flex items-start justify-between gap-3">
+      <div class="space-y-1.5 min-w-0 flex-1">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-0.5 rounded-full text-[10px] font-extrabold text-yellow-300">
+          <i class="fa-solid fa-bolt"></i> ভেরিফায়েড টাস্ক
         </span>
-        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug"><%= task.title %></h1>
+        <h1 class="text-lg sm:text-2xl font-extrabold leading-snug text-white">
+          <%= task.title %>
+        </h1>
+        <p class="text-xs text-rose-200/90 font-medium">
+          কাজ সম্পন্ন করে সঠিক প্রমাণ জমা দিলে সরাসরি ওয়ালেটে টাকা যুক্ত হবে।
+        </p>
       </div>
 
-      <div class="bg-white text-rose-950 px-4 py-2.5 rounded-2xl text-center shrink-0 shadow-lg">
-        <div class="text-[10px] font-bold text-rose-600 uppercase">রিওয়ার্ড</div>
-        <div class="text-xl font-extrabold text-rose-900">৳<%= Number((task.rate) || 0).toFixed(2) %></div>
+      <div class="bg-white text-rose-950 px-4 py-2.5 rounded-2xl text-center shrink-0 shadow-md border border-white/20">
+        <div class="text-[10px] font-extrabold text-rose-600 uppercase">রিওয়ার্ড</div>
+        <div class="text-lg sm:text-2xl font-extrabold text-rose-900 tabular-nums">
+          ৳<%= Number((task.rate) || 0).toFixed(2) %>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Step-by-Step Instructions Card -->
-  <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-4">
-    <div class="flex items-center gap-2 font-extrabold text-sm text-rose-950">
-      <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center">
-        <i class="fa-solid fa-circle-info"></i>
-      </span>
-      <span>কাজের নিয়মাবলি</span>
+  <!-- Direct Link CTA Button (If available) -->
+  <% if (task.task_link) { %>
+  <div class="soft-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-50/80 via-white to-amber-50/50 border border-rose-200/80 space-y-2">
+    <div class="flex items-center justify-between text-xs">
+      <span class="font-extrabold text-rose-950">কাজের লিংক:</span>
+      <span class="text-[10px] font-bold text-rose-600">১ম ধাপ</span>
+    </div>
+    <a href="<%= task.task_link %>" target="_blank" rel="noopener noreferrer"
+       class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold shadow-sm transition-all active:scale-98">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      <span>কাজের লিংকে প্রবেশ করুন (Open Link)</span>
+    </a>
+    <p class="text-[11px] text-rose-700/80 text-center font-medium">
+      লিংকে ক্লিক করে কাজ সম্পন্ন করার পর অবশ্যই প্রমাণস্বরূপ স্পষ্ট স্ক্রিনশট নিন
+    </p>
+  </div>
+  <% } %>
+
+  <!-- Step-by-Step 3-Stage Guide -->
+  <div class="grid grid-cols-3 gap-2 text-center text-xs">
+    <div class="rounded-2xl p-3 bg-white border border-rose-100 shadow-2xs space-y-1">
+      <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-xs font-extrabold">
+        ১
+      </div>
+      <div class="font-bold text-rose-950 text-[11px]">লিংকে যান</div>
+      <div class="text-[10px] text-rose-600 font-medium">পেজ/চ্যানেল ওপেন</div>
     </div>
 
-    <div class="bg-rose-50/80 border border-rose-100 rounded-2xl p-4 text-sm text-rose-950 leading-relaxed whitespace-pre-line">
+    <div class="rounded-2xl p-3 bg-white border border-rose-100 shadow-2xs space-y-1">
+      <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto text-xs font-extrabold">
+        ২
+      </div>
+      <div class="font-bold text-rose-950 text-[11px]">কাজ সম্পন্ন করুন</div>
+      <div class="text-[10px] text-rose-600 font-medium">স্ক্রিনশট নিন</div>
+    </div>
+
+    <div class="rounded-2xl p-3 bg-white border border-rose-100 shadow-2xs space-y-1">
+      <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-xs font-extrabold">
+        ৩
+      </div>
+      <div class="font-bold text-rose-950 text-[11px]">জমা দিন</div>
+      <div class="text-[10px] text-rose-600 font-medium">প্রমাণ সাবমিট</div>
+    </div>
+  </div>
+
+  <!-- Detailed Instructions Card -->
+  <div class="soft-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-3 bg-white border border-rose-200/80 shadow-xs">
+    <div class="flex items-center gap-2 font-extrabold text-sm text-rose-950">
+      <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xs">
+        <i class="fa-solid fa-file-lines"></i>
+      </span>
+      <span>কাজের বিস্তারিত নিয়মাবলি</span>
+    </div>
+
+    <div class="bg-rose-50/60 border border-rose-100 rounded-2xl p-4 text-xs sm:text-[13px] text-rose-950 leading-relaxed whitespace-pre-line font-medium">
       <%= task.description %>
     </div>
-
-    <!-- Quick 3-Step Mini Guide -->
-    <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-rose-800 pt-1">
-      <div class="bg-white border border-rose-100 rounded-2xl p-2.5">
-        <div class="text-rose-600 text-sm mb-1"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
-        ১. লিংকে যান
-      </div>
-      <div class="bg-white border border-rose-100 rounded-2xl p-2.5">
-        <div class="text-rose-600 text-sm mb-1"><i class="fa-solid fa-camera"></i></div>
-        ২. নিয়ম অনুযায়ি কাজ করে স্ক্রিনশট নিন
-      </div>
-      <div class="bg-white border border-rose-100 rounded-2xl p-2.5">
-        <div class="text-rose-600 text-sm mb-1"><i class="fa-solid fa-cloud-arrow-up"></i></div>
-        ৩. জমা দিন
-      </div>
-    </div>
-
-    <% if (task.task_link) { %>
-    <a href="<%= task.task_link %>" target="_blank" rel="noopener"
-       class="w-full flex items-center justify-center gap-2 bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-950 py-3.5 rounded-2xl text-sm font-extrabold transition">
-      <i class="fa-solid fa-link text-rose-600"></i>
-      <span>কাজের লিংকে প্রবেশ করুন</span>
-      <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-    </a>
-    <% } %>
   </div>
 
-  <!-- Screenshot Only Upload & Submit Card -->
-  <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-4">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2 font-extrabold text-sm text-rose-950">
-        <span class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center">
-          <i class="fa-solid fa-image"></i>
+  <!-- Proof Upload & Submit Form -->
+  <div class="soft-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4 bg-white border border-rose-200/80 shadow-xs">
+    <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xs">
+          <i class="fa-solid fa-camera"></i>
         </span>
-        <span>স্ক্রিনশট জমা দিন</span>
+        <h2 class="font-extrabold text-sm sm:text-base text-rose-950">কাজের প্রমাণ জমা দিন</h2>
       </div>
-      <span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">শুধু ছবি আপলোড</span>
+      <span class="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
+        স্ক্রিনশট আবশ্যক
+      </span>
     </div>
 
     <form id="task-submit-form" action="/task/<%= task.id %>/submit" method="POST" enctype="multipart/form-data" class="space-y-4">
-      <!-- Interactive Dropzone -->
+      <!-- Interactive Dropzone Upload Area -->
       <label id="dropzone-label" for="proof-image-input"
-             class="block border-2 border-dashed border-rose-300 hover:border-rose-500 bg-rose-50/50 hover:bg-rose-50 rounded-3xl p-6 text-center cursor-pointer transition">
-        <div id="upload-placeholder" class="space-y-2.5">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-white shadow-sm border border-rose-100 text-rose-600 flex items-center justify-center text-2xl">
+             class="block border-2 border-dashed border-rose-300 hover:border-rose-500 bg-rose-50/40 hover:bg-rose-50/70 rounded-3xl p-6 text-center cursor-pointer transition-colors">
+        <div id="upload-placeholder" class="space-y-2">
+          <div class="w-13 h-13 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-white shadow-xs border border-rose-100 text-rose-600 flex items-center justify-center text-2xl">
             <i class="fa-solid fa-cloud-arrow-up"></i>
           </div>
-          <div class="text-sm font-extrabold text-rose-950">ট্যাপ করে স্ক্রিনশট সিলেক্ট করুন</div>
-          <p class="text-[11px] text-rose-600 font-medium">PNG, JPG বা WEBP ফরম্যাটের প্রমাণ ছবি দিন</p>
+          <div class="text-xs sm:text-sm font-extrabold text-rose-950">ট্যাপ করে কাজের স্ক্রিনশট সিলেক্ট করুন</div>
+          <p class="text-[11px] text-rose-600 font-medium">JPG, PNG বা WEBP ফরম্যাটের ছবি আপলোড করুন</p>
         </div>
 
-        <!-- Live Image Preview -->
-        <div id="preview-box" class="hidden space-y-3">
-          <img id="preview-img" src="" alt="Preview" class="max-h-64 mx-auto rounded-2xl shadow-md border border-rose-200 object-contain" />
+        <!-- Live Image Preview Box -->
+        <div id="preview-box" class="hidden space-y-2.5">
+          <img id="preview-img" src="" alt="Proof Preview" class="max-h-56 mx-auto rounded-2xl shadow-sm border border-rose-200 object-contain" />
           <div class="flex items-center justify-center gap-2 text-xs font-bold text-rose-800">
-            <i class="fa-solid fa-circle-check text-rose-500"></i>
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
             <span id="preview-filename" class="truncate max-w-[200px]"></span>
-            <span class="text-rose-500 underline ml-1">পরিবর্তন করুন</span>
+            <span class="text-rose-600 underline ml-1 cursor-pointer">ছবি পরিবর্তন করুন</span>
           </div>
         </div>
       </label>
 
       <input id="proof-image-input" type="file" name="proof_image" accept="image/*" required class="hidden" onchange="handleTaskImagePreview(this)" />
 
+      <!-- Optional Proof Note Field -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-rose-950 block">কাজের নোট বা ইউজারনেম (ঐচ্ছিক)</label>
+        <input type="text" name="proof_note" placeholder="যেমন: আপনার চ্যানেলের নাম বা সোশ্যাল ইউজারনেম"
+               class="w-full bg-rose-50/30 border border-rose-200 rounded-xl px-4 py-3 text-xs font-semibold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      </div>
+
+      <!-- Warning Disclaimer -->
+      <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 text-[11px] text-amber-900 flex items-start gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+        <span>অনুগ্রহ করে সঠিক কাজের স্ক্রিনশট দিন। ভুল বা অন্য কারো স্ক্রিনশট দিলে সাবমিশন রিজেক্ট হতে পারে।</span>
+      </div>
+
+      <!-- Submit Button -->
       <button id="task-submit-btn" type="submit"
-              class="w-full bg-gradient-to-r from-rose-500 to-red-700 hover:opacity-95 text-white py-4 rounded-full font-extrabold text-sm shadow-lg shadow-rose-900/25 flex items-center justify-center gap-2 transition active:scale-98 disabled:opacity-60">
+              class="w-full bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white py-3.5 rounded-2xl font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-98 disabled:opacity-60 cursor-pointer">
         <i id="task-submit-icon" class="fa-solid fa-paper-plane"></i>
-        <span id="task-submit-text">কাজ সাবমিট করুন (৳<%= Number((task.rate) || 0).toFixed(2) %>)</span>
+        <span id="task-submit-text">কাজ জমা দিন (৳<%= Number((task.rate) || 0).toFixed(2) %>)</span>
       </button>
     </form>
   </div>
@@ -141,7 +184,8 @@ document.getElementById("task-submit-form").addEventListener("submit", function 
   const text = document.getElementById("task-submit-text");
   btn.disabled = true;
   if (icon) icon.className = "fa-solid fa-spinner fa-spin";
-  if (text) text.innerText = "সাবমিট হচ্ছে...";
+  if (text) text.innerText = "যাচাই ও আপলোড হচ্ছে...";
 });
 </script>
+
 <%- include("partials/base_app_bottom") %>

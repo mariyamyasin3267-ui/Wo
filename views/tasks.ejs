@@ -1,34 +1,164 @@
 <%- include("partials/base_app_top", { pageTitle: "মাইক্রো টাস্ক - EverWork" }) %>
-<div class="space-y-4">
-  <div class="soft-card rounded-3xl p-5 flex items-center justify-between">
-    <div>
-      <h1 class="text-xl font-extrabold">মাইক্রো টাস্ক সমূহ</h1>
-      <p class="text-xs text-rose-600">টাস্ক সম্পন্ন করে স্ক্রিনশট আপলোড করুন</p>
+
+<div class="space-y-4 sm:space-y-5 w-full max-w-full min-w-0">
+  <!-- 1. COMPACT & MODERN HERO BANNER -->
+  <section class="rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-5 sm:p-6 relative overflow-hidden shadow-[0_16px_36px_-16px_rgba(159,18,57,0.5)] border border-rose-400/30 min-w-0">
+    <div class="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full bg-white/[0.08]"></div>
+    
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1.5 min-w-0 flex-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/20 text-yellow-300 text-[10px] font-extrabold uppercase tracking-wider">
+          <i class="fa-solid fa-list-check text-yellow-300"></i> সহজ মাইক্রো কাজ
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-tight text-white">
+          মাইক্রো টাস্ক হাব (Micro Tasks)
+        </h1>
+        <p class="text-xs sm:text-[13px] text-rose-100/90 leading-relaxed font-medium max-w-lg">
+          সোশ্যাল পেজ ফলো, চ্যানেল সাবস্ক্রাইব, অ্যাপ ভিজিট ও সহজ কাজ করে তাৎক্ষণিক রিওয়ার্ড অর্জন করুন।
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+        <div class="bg-rose-950/60 border border-white/15 rounded-2xl px-4 py-2.5 text-center tabular-nums">
+          <div class="text-[10px] text-rose-200 font-semibold">সক্রিয় টাস্ক</div>
+          <div class="text-lg font-extrabold text-yellow-300"><%= (tasks || []).length %> টি</div>
+        </div>
+        <a href="/work" class="bg-white/15 hover:bg-white/20 border border-white/20 text-white px-3.5 py-3 rounded-2xl text-xs font-bold transition-colors">
+          অন্যান্য কাজ →
+        </a>
+      </div>
     </div>
-  
+  </section>
+
+  <!-- 2. CATEGORY FILTER TABS -->
+  <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-extrabold scrollbar-none">
+    <button onclick="filterTasks('all', this)" class="micro-filter-btn active-filter px-4 py-2 rounded-xl bg-rose-600 text-white shadow-xs transition-all whitespace-nowrap">
+      সবগুলো (<%= (tasks || []).length %>)
+    </button>
+    <button onclick="filterTasks('Telegram', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
+      <i class="fa-brands fa-telegram text-sky-500 mr-1"></i> Telegram
+    </button>
+    <button onclick="filterTasks('Facebook', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
+      <i class="fa-brands fa-facebook text-blue-600 mr-1"></i> Facebook
+    </button>
+    <button onclick="filterTasks('YouTube', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
+      <i class="fa-brands fa-youtube text-red-600 mr-1"></i> YouTube
+    </button>
+    <button onclick="filterTasks('Other', this)" class="micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap">
+      <i class="fa-solid fa-globe text-emerald-600 mr-1"></i> Web & App
+    </button>
   </div>
 
-  <div class="space-y-3">
-    <% const __list_1 = (tasks) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const t of __list_1) { __loopIdx_1++; %>
-    <div class="soft-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <span class="inline-block bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><%= t.category %></span>
-        <h3 class="font-extrabold text-base"><%= t.title %></h3>
-        <p class="text-xs text-rose-800/80 line-clamp-2"><%= t.description %></p>
-      </div>
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="text-right">
-          <div class="text-lg font-extrabold text-rose-600">৳<%= Number((t.rate) || 0).toFixed(2) %></div>
-          <% if (t.id in submitted_ids) { %>
-          <span class="text-[11px] font-bold text-amber-700">স্ট্যাটাস: <%= submitted_ids[t.id] %></span>
-          <% } %>
+  <!-- 3. REDESIGNED TASK CARDS LIST -->
+  <div id="micro-tasks-container" class="space-y-3 w-full min-w-0">
+    <% const list = (tasks) || []; if (list.length > 0) { for (const t of list) { 
+      const cat = (t.category || '').toLowerCase();
+      let iconClass = "fa-solid fa-list-check";
+      let iconBg = "bg-rose-50 text-rose-600 border-rose-100";
+      let filterTag = "Other";
+
+      if (cat.includes('telegram')) {
+        iconClass = "fa-brands fa-telegram";
+        iconBg = "bg-sky-50 text-sky-600 border-sky-100";
+        filterTag = "Telegram";
+      } else if (cat.includes('facebook') || cat.includes('fb')) {
+        iconClass = "fa-brands fa-facebook";
+        iconBg = "bg-blue-50 text-blue-600 border-blue-100";
+        filterTag = "Facebook";
+      } else if (cat.includes('youtube') || cat.includes('video')) {
+        iconClass = "fa-brands fa-youtube";
+        iconBg = "bg-red-50 text-red-600 border-red-100";
+        filterTag = "YouTube";
+      }
+      const isSubmitted = t.id in submitted_ids;
+      const subStatus = submitted_ids[t.id];
+    %>
+    <div data-category="<%= filterTag %>" class="micro-task-card soft-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-white border border-rose-200/80 hover:border-rose-400 hover:shadow-md transition-all group min-w-0">
+      <div class="flex items-start gap-3.5 min-w-0 flex-1">
+        <!-- Platform Icon -->
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl <%= iconBg %> border flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+          <i class="<%= iconClass %>"></i>
         </div>
-        <a href="/task/<%= t.id %>" class="bg-rose-600 text-white px-4 py-2.5 rounded-full text-xs font-bold">বিস্তারিত →</a>
+
+        <div class="space-y-1 min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100">
+              <%= t.category %>
+            </span>
+            <% if (isSubmitted) { %>
+              <% if (subStatus == 'approved') { %>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i> অনুমোদিত
+              </span>
+              <% } else if (subStatus == 'rejected') { %>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-200 inline-flex items-center gap-1">
+                <i class="fa-solid fa-circle-xmark text-red-600"></i> বাতিল
+              </span>
+              <% } else { %>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
+                <i class="fa-solid fa-clock text-amber-600"></i> যাচাই চলছে
+              </span>
+              <% } %>
+            <% } %>
+          </div>
+
+          <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate leading-snug">
+            <%= t.title %>
+          </h3>
+          <p class="text-xs text-rose-800/80 line-clamp-2 leading-relaxed">
+            <%= t.description %>
+          </p>
+        </div>
+      </div>
+
+      <!-- Reward & Action Button -->
+      <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t border-rose-100 sm:border-0">
+        <div class="text-left sm:text-right">
+          <div class="text-[10px] font-semibold text-rose-600">রিওয়ার্ড</div>
+          <div class="text-base sm:text-lg font-extrabold text-rose-900 tabular-nums leading-tight">
+            ৳<%= Number((t.rate) || 0).toFixed(2) %>
+          </div>
+        </div>
+
+        <a href="/task/<%= t.id %>" class="bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white px-4 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap transition-transform active:scale-95">
+          <span><%= isSubmitted ? 'বিস্তারিত' : 'কাজ করুন' %></span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
       </div>
     </div>
     <% } } else { %>
-    <div class="soft-card rounded-3xl p-8 text-center text-sm text-rose-600">এই মুহূর্তে কোনো টাস্ক নেই।</div>
+    <div class="soft-card rounded-3xl p-8 sm:p-12 text-center space-y-3 bg-white border border-rose-200/80">
+      <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-list-check"></i>
+      </div>
+      <h3 class="font-extrabold text-base text-rose-950">এই মুহূর্তে কোনো কাজ নেই</h3>
+      <p class="text-xs text-rose-600 max-w-sm mx-auto">
+        নতুন মাইক্রো টাস্ক যুক্ত হওয়ার সাথে সাথে এখানে দেখতে পাবেন। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।
+      </p>
+      <a href="/work" class="inline-flex items-center gap-2 bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-xs">
+        অন্যান্য কাজ দেখুন →
+      </a>
+    </div>
     <% } %>
   </div>
 </div>
+
+<script>
+function filterTasks(cat, btn) {
+  document.querySelectorAll('.micro-filter-btn').forEach(b => {
+    b.className = "micro-filter-btn px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 shadow-2xs transition-all whitespace-nowrap";
+  });
+  btn.className = "micro-filter-btn active-filter px-4 py-2 rounded-xl bg-rose-600 text-white shadow-xs transition-all whitespace-nowrap";
+
+  const cards = document.querySelectorAll('.micro-task-card');
+  cards.forEach(card => {
+    if (cat === 'all' || card.dataset.category === cat) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+</script>
+
 <%- include("partials/base_app_bottom") %>

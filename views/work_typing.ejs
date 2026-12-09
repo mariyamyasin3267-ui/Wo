@@ -1,44 +1,112 @@
 <%- include("partials/base_app_top", { pageTitle: "টাইপিং টাস্ক - EverWork" }) %>
-<div class="space-y-4">
-  <div class="soft-card rounded-3xl p-5 flex items-center justify-between">
-    <div>
-      <h1 class="text-xl font-extrabold text-rose-950"><i class="fa-solid fa-keyboard text-rose-600 mr-1.5"></i>টাইপিং টাস্ক সমূহ</h1>
-      <p class="text-xs text-rose-600 mt-0.5">ছবিতে থাকা লেখা দেখে হুবহু টাইপ করে আয় করুন</p>
-    </div>
-    <span class="bg-rose-100 text-rose-900 px-3 py-1 rounded-full text-xs font-extrabold"><%= tasks.length %> টি কাজ</span>
-  </div>
 
-  <div class="space-y-3">
-    <% const __list_1 = (tasks) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const t of __list_1) { __loopIdx_1++; %>
-    <div class="soft-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-rose-300 transition">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <img src="<%= t.image_url %>" alt="<%= t.title %>" class="w-16 h-16 rounded-2xl object-cover border border-rose-200 shrink-0 shadow-xs" />
-        <div class="min-w-0 space-y-1">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">Image Typing</span>
-            <% if (t.was_rejected) { %>
-            <span class="bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">আগে রিজেক্ট হয়েছিল • আবার করুন</span>
-            <% } %>
-          </div>
-          <h3 class="font-extrabold text-base text-rose-950 truncate"><%= t.title %></h3>
-          <p class="text-xs text-rose-600 font-semibold">ছবি দেখে টাইপ করুন</p>
+<div class="space-y-4 sm:space-y-5 w-full max-w-full min-w-0">
+  <!-- 1. COMPACT MODERN TYPING HERO BANNER -->
+  <section class="rounded-3xl bg-gradient-to-br from-sky-700 via-sky-800 to-rose-950 text-white p-5 sm:p-6 relative overflow-hidden shadow-[0_16px_36px_-16px_rgba(3,105,161,0.45)] border border-sky-400/30 min-w-0">
+    <div class="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full bg-white/[0.08]"></div>
+    
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1.5 min-w-0 flex-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/20 text-yellow-300 text-[10px] font-extrabold uppercase tracking-wider">
+          <i class="fa-solid fa-keyboard text-yellow-300"></i> সহজ ডাটা টাইপিং
         </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-tight text-white">
+          টাইপিং টাস্ক (Typing Tasks)
+        </h1>
+        <p class="text-xs sm:text-[13px] text-sky-100/90 leading-relaxed font-medium max-w-lg">
+          ছবিতে থাকা কোড বা লেখা দেখে দেখে নির্ভুলভাবে টাইপ করে সরাসরি রিওয়ার্ড অর্জন করুন।
+        </p>
       </div>
 
-      <div class="text-right shrink-0 space-y-1.5">
-        <div class="text-lg font-extrabold text-rose-600">৳<%= Number((t.reward) || 0).toFixed(2) %></div>
-        <a href="/work/typing/<%= t.id %>" class="inline-block bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-full text-xs font-bold shadow">
-          শুরু করুন →
+      <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+        <div class="bg-sky-950/60 border border-white/15 rounded-2xl px-4 py-2.5 text-center tabular-nums">
+          <div class="text-[10px] text-sky-200 font-semibold">উপলব্ধ কাজ</div>
+          <div class="text-lg font-extrabold text-yellow-300"><%= (tasks || []).length %> টি</div>
+        </div>
+        <a href="/work" class="bg-white/15 hover:bg-white/20 border border-white/20 text-white px-3.5 py-3 rounded-2xl text-xs font-bold transition-colors">
+          অন্যান্য কাজ →
         </a>
       </div>
     </div>
-    <% } } else { %>
-    <div class="soft-card rounded-3xl p-8 text-center space-y-2">
-      <div class="text-3xl text-rose-500"><i class="fa-solid fa-circle-check"></i></div>
-      <p class="text-sm font-extrabold text-rose-950">এই মুহূর্তে নতুন কোনো টাইপিং কাজ বাকি নেই!</p>
-      <p class="text-xs text-rose-600">আপনার জমাকৃত কাজগুলো ভেরিফিকেশনের অপেক্ষায় আছে।</p>
+  </section>
+
+  <!-- 2. TYPING TASK CARDS -->
+  <section class="space-y-3 w-full min-w-0">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">উপলব্ধ টাইপিং কাজের তালিকা</h2>
+      <span class="text-[11px] font-bold text-sky-800 bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 rounded-full">
+        দেখে দেখে টাইপ
+      </span>
     </div>
-    <% } %>
-  </div>
+
+    <div class="space-y-3 w-full min-w-0">
+      <% const list = (tasks) || []; if (list.length > 0) { for (const t of list) { %>
+      <div class="soft-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-sky-200/80 hover:border-sky-400 hover:shadow-md transition-all group min-w-0">
+        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+          <!-- Image Thumbnail with Zoom Badge -->
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-sky-50 border-2 border-sky-100 shrink-0 p-1 flex items-center justify-center shadow-xs">
+            <img src="<%= t.image_url %>" alt="<%= t.title %>" class="w-full h-full object-contain rounded-xl" />
+            <span class="absolute bottom-1 right-1 bg-black/60 text-white w-5 h-5 rounded-md flex items-center justify-center text-[9px] pointer-events-none">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+          </div>
+
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 inline-flex items-center gap-1">
+                <i class="fa-solid fa-keyboard text-sky-600"></i> টাইপিং টাস্ক
+              </span>
+              <% if (t.was_rejected) { %>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-200 inline-flex items-center gap-1">
+                <i class="fa-solid fa-rotate-right text-red-600"></i> আবার চেষ্টা করুন
+              </span>
+              <% } else { %>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100">
+                সরাসরি রিওয়ার্ড
+              </span>
+              <% } %>
+            </div>
+
+            <h3 class="font-extrabold text-sm sm:text-base text-rose-950 truncate leading-snug">
+              <%= t.title %>
+            </h3>
+            <p class="text-xs text-rose-700/80 truncate font-medium">
+              ছবিতে প্রদর্শিত কোড বা বাক্য হুবহু নির্ভুলভাবে লিখুন
+            </p>
+          </div>
+        </div>
+
+        <!-- Reward & Start Button -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t border-sky-100 sm:border-0">
+          <div class="text-left sm:text-right">
+            <div class="text-[10px] font-semibold text-sky-700">রিওয়ার্ড</div>
+            <div class="text-base sm:text-lg font-extrabold text-rose-900 tabular-nums leading-tight">
+              ৳<%= Number((t.reward) || 0).toFixed(2) %>
+            </div>
+          </div>
+
+          <a href="/work/typing/<%= t.id %>" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white px-4 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap transition-transform active:scale-95">
+            <span>টাইপ শুরু করুন</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+      <% } } else { %>
+      <div class="soft-card rounded-3xl p-8 sm:p-12 text-center space-y-3 bg-white border border-sky-200/80">
+        <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 mx-auto flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 class="font-extrabold text-base text-rose-950">সব টাইপিং কাজ সম্পন্ন হয়েছে!</h3>
+        <p class="text-xs text-rose-600 max-w-sm mx-auto font-medium">
+          আপনার পূর্বে সাবমিটকৃত কাজগুলো পর্যালোচনায় আছে। নতুন কাজ যোগ হলে এখানে পেয়ে যাবেন।
+        </p>
+        <a href="/work" class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-xs">
+          অন্যান্য কাজ দেখুন →
+        </a>
+      </div>
+      <% } %>
+    </div>
+  </section>
 </div>
+
 <%- include("partials/base_app_bottom") %>

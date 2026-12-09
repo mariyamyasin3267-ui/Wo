@@ -77,18 +77,43 @@ const PREMIUM_TASKS_CATALOG = [
   { title: "Website Broken Link & Mobile Layout Report", category: "Web QA", rate: 120.0, time: "১০ মিনিট", icon: "fa-globe" },
 ];
 
-const COMING_SOON_TASKS: Record<string, { title: string; icon: string; color: string; desc: string }> = {
+const COMING_SOON_TASKS: Record<string, {
+  title: string;
+  badge: string;
+  icon: string;
+  color: string;
+  accent_bg: string;
+  rate_est: string;
+  desc: string;
+  features: string[];
+}> = {
   "gmail-sell": {
     title: "Gmail Account Sell",
+    badge: "জিমেইল বিক্রয় মার্কেটপ্লেস",
     icon: "fa-solid fa-envelope",
-    color: "text-red-600 bg-red-100",
-    desc: "নতুন ও পুরোনো Gmail অ্যাকাউন্ট নিরাপদে বিক্রি করে সরাসরি টাকা আয় করুন।",
+    color: "text-red-600 bg-red-100 border-red-200",
+    accent_bg: "from-red-500/10 via-rose-50/50 to-white",
+    rate_est: "৳৮ – ৳২৫ প্রতি জিমেইল",
+    desc: "ফ্রেশ ও পুরোনো Gmail অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে সাবমিট করে সরাসরি টাকা আয় করার সহজ প্ল্যাটফর্ম। কোনো থার্ড পার্টি ঝামেলা ছাড়াই নির্ভুল ও নিরাপদ ভেরিফিকেশন সিস্টেম চালু হচ্ছে।",
+    features: [
+      "বাল্ক (একসাথে একাধিক) জিমেইল সাবমিশন সুবিধা",
+      "অটোমেটিক ক্রেডেনশিয়াল টেস্ট ও দ্রুত ভেরিফিকেশন",
+      "অ্যাকাউন্ট নিশ্চিত হওয়ামাত্রই ওয়ালেটে সরাসরি টাকা যুক্ত",
+    ],
   },
   "github-sell": {
     title: "GitHub Account Sell",
+    badge: "গিটহাব অ্যাকাউন্ট সেল হাব",
     icon: "fa-brands fa-github",
-    color: "text-slate-800 bg-slate-200",
-    desc: "পুরোনো ও ভেরিফায়েড GitHub অ্যাকাউন্ট নিরাপদ ডিলের মাধ্যমে উচ্চ মূল্যে বিক্রি করুন।",
+    color: "text-slate-900 bg-slate-200 border-slate-300",
+    accent_bg: "from-slate-600/10 via-slate-50/50 to-white",
+    rate_est: "৳৫০ – ৳৩০০ প্রতি অ্যাকাউন্ট",
+    desc: "আপনার পুরোনো বা অ্যাক্টিভ GitHub অ্যাকাউন্ট উচ্চ বাজারমূল্যে বিক্রি করার নিরাপদ সার্ভিস। অ্যাকাউন্টের বয়স ও কন্ট্রিবিউশন অনুযায়ী সেরা রেট প্রদান করা হবে।",
+    features: [
+      "অ্যাকাউন্টের অ্যাক্টিভিটি ও বয়স অনুপাতে সর্বোচ্চ রেট",
+      "১০০% নিরাপদ অ্যাকাউন্ট ট্রান্সফার ও ডেডিকেটেড রিভিউ",
+      "যেকোনো সময় bKash, Nagad ও Rocket-এ ০% ফিতে উইথড্র",
+    ],
   },
 };
 

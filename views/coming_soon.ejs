@@ -1,46 +1,106 @@
-<%- include("partials/base_app_top", { pageTitle: (task_info.title || '') + " - শিগগিরই আসছে" }) %>
-<div class="max-w-md mx-auto pt-4 space-y-5">
-  <a href="/work" class="inline-flex items-center gap-2 bg-white border border-rose-200 hover:bg-rose-50 text-rose-900 px-4 py-2 rounded-full text-xs font-bold shadow-xs transition">
-    <i class="fa-solid fa-arrow-left"></i> সকল কাজে ফিরে যান
-  </a>
+<%- include("partials/base_app_top", { pageTitle: (task_info.title || '') + " - শীঘ্রই চালু হচ্ছে" }) %>
 
-  <div class="soft-card rounded-[2rem] p-7 sm:p-8 text-center space-y-5 relative overflow-hidden">
-    <div class="w-48 h-48 rounded-full bg-rose-200/30 blur-3xl -top-16 -right-16 absolute pointer-events-none"></div>
+<div class="max-w-xl mx-auto space-y-4 sm:space-y-5 pt-1 sm:pt-3 w-full min-w-0">
+  <!-- Top Navigation & Breadcrumb -->
+  <div class="flex items-center justify-between px-1">
+    <a href="/work" class="inline-flex items-center gap-2 bg-white hover:bg-rose-50 border border-rose-200 text-rose-900 px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs transition-colors">
+      <i class="fa-solid fa-arrow-left text-[11px] text-rose-600"></i> সকল কাজে ফিরে যান
+    </a>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-extrabold">
+      <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+      <span>শীঘ্রই চালু হচ্ছে</span>
+    </span>
+  </div>
 
-    <!-- Animated Icon Badge -->
-    <div class="relative inline-flex">
-      <div class="w-20 h-20 rounded-3xl <%= task_info.color %> flex items-center justify-center text-3xl shadow-md">
-        <i class="<%= task_info.icon %>"></i>
+  <!-- Main Redesigned Showcase Card -->
+  <div class="soft-card rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden bg-white border border-rose-200/90 shadow-sm min-w-0">
+    <!-- Top Ambient Accent -->
+    <div class="w-64 h-64 rounded-full bg-gradient-to-br <%= task_info.accent_bg || 'from-rose-500/10 via-amber-50/50 to-white' %> blur-3xl -top-20 -right-20 absolute pointer-events-none"></div>
+
+    <!-- Center Brand Icon & Launch Badge -->
+    <div class="text-center space-y-3 relative z-10">
+      <div class="relative inline-flex items-center justify-center">
+        <!-- Main Circular Icon Plate -->
+        <div class="w-22 h-22 sm:w-24 sm:h-24 rounded-3xl <%= task_info.color %> border-2 flex items-center justify-center text-4xl shadow-md transition-transform hover:scale-105">
+          <i class="<%= task_info.icon %>"></i>
+        </div>
+        <!-- Floating Animated Tool Pin -->
+        <span class="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 text-rose-950 flex items-center justify-center text-xs shadow-md border-2 border-white animate-bounce">
+          <i class="fa-solid fa-rocket"></i>
+        </span>
       </div>
-      <span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-amber-400 text-rose-950 flex items-center justify-center text-xs shadow animate-bounce">
-        <i class="fa-solid fa-hourglass-half"></i>
-      </span>
-    </div>
 
-    <div class="space-y-2">
-      <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-200 px-3.5 py-1 rounded-full text-xs font-extrabold">
-        <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-        <span>শিগগিরই আসছে</span>
-      </span>
-      <h1 class="text-2xl font-extrabold text-rose-950"><%= task_info.title %></h1>
-      <p class="text-xs sm:text-sm text-rose-800/85 leading-relaxed">
+      <div class="space-y-1.5 pt-1">
+        <div class="inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-100">
+          <%= task_info.badge || 'ডিজিটাল অ্যাকাউন্ট সার্ভিস' %>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 tracking-tight">
+          <%= task_info.title %>
+        </h1>
+        <div class="inline-block bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200/80 px-3.5 py-1 rounded-xl text-xs font-extrabold text-amber-900 shadow-2xs">
+          আনুমানিক রেট: <span class="text-rose-700 font-black"><%= task_info.rate_est || 'আকর্ষণীয় রেট' %></span>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-rose-900/80 max-w-md mx-auto leading-relaxed font-medium">
         <%= task_info.desc %>
       </p>
     </div>
 
-    <div class="bg-rose-50/80 border border-rose-100 rounded-2xl p-4 text-xs text-rose-900 font-semibold leading-relaxed">
-      <i class="fa-solid fa-wrench text-rose-600 mr-1"></i>
-      আমাদের টিম এই ফিচারটি আরও নিরাপদ ও বেশি রেটের সাথে যুক্ত করার কাজ করছে। চালু হওয়া মাত্রই আমাদের অফিশিয়াল চ্যানেলে জানিয়ে দেওয়া হবে!
+    <!-- Feature Development Progress Tracker -->
+    <div class="relative z-10 rounded-2xl bg-gradient-to-br from-rose-50/70 via-white to-amber-50/40 border border-rose-200/80 p-4 space-y-2.5">
+      <div class="flex items-center justify-between text-xs font-bold">
+        <span class="text-rose-950 inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-code text-rose-600"></i> সিস্টেম ডেভেলপমেন্ট অগ্রগতি
+        </span>
+        <span class="text-rose-600 font-extrabold tabular-nums">৮৫% সম্পন্ন</span>
+      </div>
+      <div class="w-full h-2.5 bg-rose-100 rounded-full overflow-hidden p-0.5 border border-rose-200/60">
+        <div class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-rose-600 rounded-full w-[85%] transition-all"></div>
+      </div>
+      <p class="text-[11px] text-rose-700/85 leading-relaxed font-medium">
+        আমাদের টেকনিক্যাল টিম এই ফিচারের সিকিউরিটি অডিট ও অটো-ভেরিফিকেশন সম্পন্ন করছে। লাইভ হওয়ামাত্রই অফিশিয়াল টেলিগ্রাম চ্যানেলে নোটিফিকেশন দেওয়া হবে।
+      </p>
     </div>
 
-    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-      <a href="/work" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-full text-xs font-extrabold shadow transition">
-        <i class="fa-solid fa-briefcase mr-1"></i> চালু কাজগুলো দেখুন
-      </a>
-      <a href="<%= channel_url %>" target="_blank" class="flex-1 bg-white border border-rose-200 hover:bg-rose-50 text-rose-950 py-3 rounded-full text-xs font-extrabold transition">
-        <i class="fa-brands fa-telegram text-sky-600 mr-1"></i> আপডেট চ্যানেল
-      </a>
+    <!-- Feature Highlights / What's Coming -->
+    <% if (task_info.features && task_info.features.length > 0) { %>
+    <div class="relative z-10 space-y-2.5 pt-1">
+      <h2 class="text-xs font-extrabold text-rose-950 uppercase tracking-wider px-1">
+        ফিচারটিতে যা যা থাকছে:
+      </h2>
+      <div class="space-y-2">
+        <% task_info.features.forEach(function(feat) { %>
+        <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-white border border-rose-100 shadow-2xs text-xs text-rose-950 font-semibold">
+          <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 text-[10px]">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <span class="leading-relaxed"><%= feat %></span>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Action Navigation Buttons -->
+    <div class="relative z-10 space-y-2.5 pt-2">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a href="/work" class="flex-1 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white py-3.5 rounded-2xl text-xs font-extrabold shadow-sm transition-all text-center inline-flex items-center justify-center gap-2">
+          <i class="fa-solid fa-list-check"></i> অন্যান্য চালু কাজগুলো করুন
+        </a>
+        <a href="<%= channel_url %>" target="_blank" rel="noopener noreferrer"
+           class="flex-1 bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 py-3.5 rounded-2xl text-xs font-extrabold shadow-2xs transition-all text-center inline-flex items-center justify-center gap-2">
+          <i class="fa-brands fa-telegram text-sky-600 text-sm"></i> টেলিগ্রাম চ্যানেলে আপডেট নিন
+        </a>
+      </div>
+
+      <div class="text-center pt-1">
+        <a href="<%= support_url %>" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 hover:underline inline-flex items-center gap-1">
+          <i class="fa-solid fa-headset"></i> কোনো প্রশ্ন বা মতামত থাকলে আমাদের হেল্পলাইনে জানান
+        </a>
+      </div>
     </div>
   </div>
 </div>
+
 <%- include("partials/base_app_bottom") %>
