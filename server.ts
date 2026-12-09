@@ -371,7 +371,7 @@ app.get("/", async (req: Request, res: Response) => {
 
 app.get("/signup", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (user) return res.redirect(303, "/i");
+  if (user) return res.redirect(303, "/home");
   const ref = String(req.query.ref || "");
   res.render("signup", { ...baseCtx(req, res, null, "signup"), ref_code: ref });
 });
@@ -463,12 +463,12 @@ app.post("/signup", async (req: Request, res: Response) => {
   res.cookie("iw_device", deviceClean, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
   res.cookie("iw_registered", "1", { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
   res.cookie("iw_lock_token", newLockToken, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-  return res.redirect(303, "/i");
+  return res.redirect(303, "/home");
 });
 
 app.get("/login", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (user) return res.redirect(303, "/i");
+  if (user) return res.redirect(303, "/home");
   res.render("login", baseCtx(req, res, null, "login"));
 });
 
@@ -486,7 +486,7 @@ app.post("/login", async (req: Request, res: Response) => {
   if (user.lock_token) {
     res.cookie("iw_lock_token", user.lock_token, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
   }
-  return res.redirect(303, "/i");
+  return res.redirect(303, "/home");
 });
 
 app.get("/logout", (req: Request, res: Response) => {
@@ -605,7 +605,11 @@ app.get("/event", (_req: Request, res: Response) => {
 
 // ---------------- AUTHENTICATED APP ROUTES ----------------
 
-app.get("/i", async (req: Request, res: Response) => {
+app.get("/i", (_req: Request, res: Response) => {
+  return res.redirect(301, "/home");
+});
+
+app.get("/home", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
@@ -1132,7 +1136,11 @@ app.post("/pro/daily-claim", async (req: Request, res: Response) => {
   return redirectWithFlash(req, res, "/pro", `অভিনন্দন! আজকের Pro ডেইলি বোনাস ৳${bonus.toFixed(0)} ব্যালেন্সে যোগ হয়েছে।`, "success");
 });
 
-app.get("/payout", async (req: Request, res: Response) => {
+app.get("/payout", (_req: Request, res: Response) => {
+  return res.redirect(301, "/withdraw");
+});
+
+app.get("/withdraw", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
   const [payouts, referrals] = await Promise.all([
@@ -1149,7 +1157,7 @@ app.get("/payout", async (req: Request, res: Response) => {
   });
 });
 
-app.post("/payout", async (req: Request, res: Response) => {
+app.post(["/withdraw", "/payout"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
@@ -1157,19 +1165,19 @@ app.post("/payout", async (req: Request, res: Response) => {
   const accountNumber = String(req.body.account_number || "").trim();
   const amount = Number(req.body.amount || 0);
   if (!["bKash", "Nagad", "Rocket"].includes(method)) {
-    return redirectWithFlash(req, res, "/payout", "সঠিক পেমেন্ট মেথড নির্বাচন করুন!", "error");
+    return redirectWithFlash(req, res, "/withdraw", "সঠিক পেমেন্ট মেথড নির্বাচন করুন!", "error");
   }
 
   const activePro = getActiveProInfo(user);
   const referrals = await db.select("users", { filters: { referred_by: user.referral_code } });
   if (!activePro && referrals.length < 4) {
-    return redirectWithFlash(req, res, "/payout", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
+    return redirectWithFlash(req, res, "/withdraw", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
   }
 
   const minWd = activePro ? Number(activePro.min_withdraw || 300) : 300;
   const currentBal = Number(user.balance || 0);
-  if (amount < minWd) return redirectWithFlash(req, res, "/payout", `সর্বনিম্ন উইথড্র ${minWd}৳!`, "error");
-  if (amount > currentBal) return redirectWithFlash(req, res, "/payout", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
+  if (amount < minWd) return redirectWithFlash(req, res, "/withdraw", `সর্বনিম্ন উইথড্র ${minWd}৳!`, "error");
+  if (amount > currentBal) return redirectWithFlash(req, res, "/withdraw", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
 
   await db.update("users", { id: user.id }, { balance: currentBal - amount });
   await db.insert("payouts", {
@@ -1179,7 +1187,7 @@ app.post("/payout", async (req: Request, res: Response) => {
     amount,
     status: "pending",
   });
-  return redirectWithFlash(req, res, "/payout", "উইথড্র রিকুয়েস্ট সফলভাবে পাঠানো হয়েছে!", "success");
+  return redirectWithFlash(req, res, "/withdraw", "উইথড্র রিকুয়েস্ট সফলভাবে পাঠানো হয়েছে!", "success");
 });
 
 app.get("/sp", async (req: Request, res: Response) => {
@@ -1437,7 +1445,7 @@ app.get("/menu", async (req: Request, res: Response) => {
 
 app.get("/admin", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [usersCount, pendingSubs, pendingIg, pendingFb, pendingJobs, pendingPayouts, pendingPro, activeImgbb, globalNotice, contacts] = await Promise.all([
     safeCount("users"),
@@ -1471,7 +1479,7 @@ app.get("/admin", async (req: Request, res: Response) => {
 
 app.post("/admin/global-notice", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const text = String(req.body.global_notice || "").trim();
   const existing = await db.select("site_settings", { filters: { key: "global_notice" }, single: true });
   if (existing) await db.update("site_settings", { key: "global_notice" }, { value: text });
@@ -1481,7 +1489,7 @@ app.post("/admin/global-notice", async (req: Request, res: Response) => {
 
 app.get(["/admin/settings", "/admin/setting"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
   const [globalNotice, paymentGateways] = await Promise.all([getGlobalNotice(), getPaymentGateways()]);
   res.render("admin_settings", {
     ...baseCtx(req, res, user, "admin"),
@@ -1492,7 +1500,7 @@ app.get(["/admin/settings", "/admin/setting"], async (req: Request, res: Respons
 
 app.post(["/admin/settings", "/admin/setting"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const supportUrl = String(req.body.support_url || "").trim();
   const channelUrl = String(req.body.channel_url || "").trim();
@@ -1512,7 +1520,7 @@ app.post(["/admin/settings", "/admin/setting"], async (req: Request, res: Respon
 
 app.post("/admin/payment-gateways", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const returnTo = String(req.body.redirect_to || "/admin/settings").startsWith("/admin/") ? String(req.body.redirect_to) : "/admin/settings";
 
@@ -1536,7 +1544,7 @@ app.post("/admin/payment-gateways", async (req: Request, res: Response) => {
 
 app.get("/admin/user", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const page = Number(req.query.page || 1);
   const q = String(req.query.q || "");
@@ -1577,7 +1585,7 @@ app.get("/admin/user", async (req: Request, res: Response) => {
 
 app.post("/admin/user/:targetId/update", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const targetId = Number(req.params.targetId);
   const addBalance = Number(req.body.add_balance || 0);
@@ -1611,7 +1619,7 @@ app.post("/admin/user/:targetId/update", async (req: Request, res: Response) => 
 
 app.post("/admin/user/:targetId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const targetId = Number(req.params.targetId);
   const page = Number(req.body.page || 1);
   if (targetId === user.id) {
@@ -1623,7 +1631,7 @@ app.post("/admin/user/:targetId/delete", async (req: Request, res: Response) => 
 
 app.get("/admin/status", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const bdNow = new Date(Date.now() + 6 * 3600_000);
   const todayStr = bdNow.toISOString().slice(0, 10);
@@ -1714,7 +1722,7 @@ app.get("/admin/status", async (req: Request, res: Response) => {
 
 app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [allPayouts, allUsers] = await Promise.all([db.select("payouts", { order: "created_at.desc" }), safeSelect("users")]);
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
@@ -1773,7 +1781,7 @@ async function creditReferrerWithdrawBonus(payout: any) {
 
 app.post("/admin/withdrew/:payoutId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
   const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
   if (!p || p.status !== "pending") return redirectWithFlash(req, res, "/admin/withdrew", "রিকুয়েস্টটি আগেই প্রসেস করা আছে।", "info");
@@ -1791,7 +1799,7 @@ app.post("/admin/withdrew/:payoutId/:action", async (req: Request, res: Response
 
 app.post("/admin/payout/:payoutId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
   const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
   if (!p || p.status !== "pending") return redirectWithFlash(req, res, "/admin", "পেইমেন্ট আগেই আপডেট হয়েছে।", "info");
@@ -1809,7 +1817,7 @@ app.post("/admin/payout/:payoutId/:action", async (req: Request, res: Response) 
 
 app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const emailClean = String(req.query.email || "").trim().toLowerCase();
   let targetUser: any = null;
@@ -1866,9 +1874,387 @@ app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
   });
 });
 
+async function safeUserRows(table: string, filters: Record<string, any>, order = "created_at.desc") {
+  try {
+    return await db.select(table, { filters, order });
+  } catch {
+    return [];
+  }
+}
+
+app.get("/admin/audit", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+
+  const rawQ = String(req.query.q || req.query.email || req.query.ref || "").trim();
+  const explicitUserId = Number(req.query.user_id || 0);
+  const allUsers = await safeSelect("users", "id.desc");
+  const recentUsers = allUsers.slice(0, 12).map((u: any) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    referral_code: u.referral_code,
+    balance: u.balance,
+    total_earned: u.total_earned,
+    pro_plan: u.pro_plan,
+    is_admin: u.is_admin,
+    avatar_url: u.avatar_url,
+    created_at: u.created_at,
+  }));
+
+  let targetUser: any = null;
+  let matchedUsers: any[] = [];
+
+  if (explicitUserId > 0) {
+    targetUser = allUsers.find((u: any) => Number(u.id) === explicitUserId) || null;
+  } else if (rawQ) {
+    const cleanLower = rawQ.toLowerCase();
+    const numericIdMatch = rawQ.replace(/^#/, "");
+    if (/^\d+$/.test(numericIdMatch)) {
+      const idMatch = allUsers.find((u: any) => Number(u.id) === Number(numericIdMatch));
+      if (idMatch) targetUser = idMatch;
+    }
+    if (!targetUser) {
+      targetUser = allUsers.find((u: any) => String(u.email || "").trim().toLowerCase() === cleanLower) || null;
+    }
+    if (!targetUser) {
+      targetUser = allUsers.find((u: any) => String(u.referral_code || "").trim().toUpperCase() === rawQ.toUpperCase()) || null;
+    }
+    if (!targetUser) {
+      matchedUsers = allUsers.filter((u: any) =>
+        String(u.name || "").toLowerCase().includes(cleanLower) ||
+        String(u.email || "").toLowerCase().includes(cleanLower) ||
+        String(u.referral_code || "").toLowerCase().includes(cleanLower) ||
+        String(u.id) === numericIdMatch
+      );
+      if (matchedUsers.length === 1) {
+        targetUser = matchedUsers[0];
+        matchedUsers = [];
+      }
+    }
+  }
+
+  let auditData: Record<string, any> | null = null;
+
+  if (targetUser) {
+    const tid = targetUser.id;
+    const [
+      proOrders,
+      payouts,
+      specialWithdrawals,
+      workLogs,
+      taskSubs,
+      allTasks,
+      jobSubs,
+      allJobs,
+      fbSubs,
+      igSubs,
+      typingSubs,
+      allTypingTasks,
+      aiSubs,
+      allAiTasks,
+      surveySubs,
+      userReviews,
+    ] = await Promise.all([
+      safeUserRows("pro_orders", { user_id: tid }),
+      safeUserRows("payouts", { user_id: tid }),
+      safeUserRows("special_withdrawals", { user_id: tid }),
+      safeUserRows("work_logs", { user_id: tid }),
+      safeUserRows("task_submissions", { user_id: tid }),
+      safeSelect("tasks"),
+      safeUserRows("job_submissions", { user_id: tid }),
+      safeSelect("job_posts"),
+      safeUserRows("fb_submissions", { user_id: tid }),
+      safeUserRows("ig_submissions", { user_id: tid }),
+      safeUserRows("typing_submissions", { user_id: tid }),
+      safeSelect("typing_tasks"),
+      safeUserRows("ai_image_submissions", { user_id: tid }),
+      safeSelect("ai_image_tasks"),
+      safeUserRows("survey_submissions", { user_id: tid }),
+      safeUserRows("reviews", { user_id: tid }),
+    ]);
+
+    const taskMap = Object.fromEntries(allTasks.map((t: any) => [t.id, t]));
+    const jobMap = Object.fromEntries(allJobs.map((j: any) => [j.id, j]));
+    const typingMap = Object.fromEntries(allTypingTasks.map((t: any) => [t.id, t]));
+    const aiMap = Object.fromEntries(allAiTasks.map((t: any) => [t.id, t]));
+
+    const enrichedTaskSubs = taskSubs.map((s: any) => ({
+      ...s,
+      task_title: taskMap[s.task_id]?.title || `Micro Task #${s.task_id}`,
+      task_category: taskMap[s.task_id]?.category || "Micro Task",
+    }));
+
+    const enrichedJobSubs = jobSubs.map((s: any) => ({
+      ...s,
+      job_title: jobMap[s.job_id]?.title || `Job Post #${s.job_id}`,
+    }));
+
+    const enrichedTypingSubs = typingSubs.map((s: any) => ({
+      ...s,
+      task_title: typingMap[s.typing_task_id]?.title || `Typing Task #${s.typing_task_id}`,
+    }));
+
+    const enrichedAiSubs = aiSubs.map((s: any) => ({
+      ...s,
+      task_title: aiMap[s.ai_task_id]?.title || `AI Image Task #${s.ai_task_id}`,
+      task_prompt: aiMap[s.ai_task_id]?.prompt || "",
+    }));
+
+    const refCodeUpper = String(targetUser.referral_code || "").toUpperCase();
+    const referredByUpper = String(targetUser.referred_by || "").toUpperCase();
+
+    const referrer = referredByUpper
+      ? allUsers.find((u: any) => String(u.referral_code || "").toUpperCase() === referredByUpper) || null
+      : null;
+
+    const referrals = refCodeUpper
+      ? allUsers.filter((u: any) => String(u.referred_by || "").toUpperCase() === refCodeUpper)
+      : [];
+
+    const sameDeviceUsers = targetUser.device_id
+      ? allUsers.filter((u: any) => Number(u.id) !== Number(tid) && String(u.device_id || "") === String(targetUser.device_id || ""))
+      : [];
+
+    const sameIpUsers = targetUser.signup_ip
+      ? allUsers.filter((u: any) => Number(u.id) !== Number(tid) && String(u.signup_ip || "") === String(targetUser.signup_ip || ""))
+      : [];
+
+    const unifiedTimeline: any[] = [];
+
+    for (const s of enrichedTaskSubs) {
+      unifiedTimeline.push({
+        source_tab: "tasks",
+        category: "Micro Task",
+        title: s.task_title,
+        detail: s.proof_note || `Submission #${s.id}`,
+        proof_url: s.proof_image_url || "",
+        status: String(s.status || "pending").toUpperCase(),
+        amount: Number(s.reward || 0),
+        direction: "credit",
+        created_at: s.created_at || "",
+      });
+    }
+    for (const s of enrichedJobSubs) {
+      unifiedTimeline.push({
+        source_tab: "tasks",
+        category: "Job Poster",
+        title: s.job_title,
+        detail: `Job Submission #${s.id}`,
+        proof_url: s.screenshot_url || "",
+        status: String(s.status || "pending").toUpperCase(),
+        amount: Number(s.reward || 0),
+        direction: "credit",
+        created_at: s.created_at || "",
+      });
+    }
+    for (const s of fbSubs) {
+      unifiedTimeline.push({
+        source_tab: "social",
+        category: "FB Farm",
+        title: `FB UID: ${s.uid}`,
+        detail: `${s.email ? `Email: ${s.email} · ` : ""}2FA: ${s.two_fa_key || "N/A"}`,
+        proof_url: "",
+        status: String(s.status || "pending").toUpperCase(),
+        amount: Number(s.reward || 0),
+        direction: "credit",
+        created_at: s.created_at || "",
+      });
+    }
+    for (const s of igSubs) {
+      unifiedTimeline.push({
+        source_tab: "social",
+        category: "IG Farm",
+        title: `IG UID: ${s.uid}`,
+        detail: `${s.email ? `Email: ${s.email} · ` : ""}2FA: ${s.two_fa_key || "N/A"}`,
+        proof_url: "",
+        status: String(s.status || "pending").toUpperCase(),
+        amount: Number(s.reward || 0),
+        direction: "credit",
+        created_at: s.created_at || "",
+      });
+    }
+    for (const s of enrichedTypingSubs) {
+      unifiedTimeline.push({
+        source_tab: "creative",
+        category: "Image Typing",
+        title: s.task_title,
+        detail: String(s.typed_text || "").slice(0, 140),
+        proof_url: "",
+        status: String(s.status || "pending").toUpperCase(),
+        amount: Number(s.reward || 0),
+        direction: "credit",
+        created_at: s.created_at || "",
+      });
+    }
+    for (const s of enrichedAiSubs) {
+      unifiedTimeline.push({
+        source_tab: "creative",
+        category: "AI Image",
+        title: s.task_title,
+        detail: s.task_prompt ? String(s.task_prompt).slice(0, 120) : `Submission #${s.id}`,
+        proof_url: s.image_url || "",
+        status: String(s.status || "pending").toUpperCase(),
+        amount: Number(s.reward || 0),
+        direction: "credit",
+        created_at: s.created_at || "",
+      });
+    }
+    for (const s of surveySubs) {
+      unifiedTimeline.push({
+        source_tab: "creative",
+        category: "Survey",
+        title: s.survey_title || `Survey #${s.survey_id}`,
+        detail: typeof s.answers === "object" ? JSON.stringify(s.answers) : String(s.answers || ""),
+        proof_url: "",
+        status: String(s.status || "pending").toUpperCase(),
+        amount: Number(s.reward || 0),
+        direction: "credit",
+        created_at: s.created_at || "",
+      });
+    }
+    for (const l of workLogs) {
+      unifiedTimeline.push({
+        source_tab: "logs",
+        category: l.work_type || "Work Log",
+        title: l.work_type || "Activity",
+        detail: l.details || "System activity",
+        proof_url: "",
+        status: String(l.status || "completed").toUpperCase(),
+        amount: Number(l.reward || 0),
+        direction: Number(l.reward || 0) < 0 ? "debit" : "credit",
+        created_at: l.created_at || "",
+      });
+    }
+    for (const p of payouts) {
+      unifiedTimeline.push({
+        source_tab: "finance",
+        category: "Withdraw",
+        title: `${p.method} · ${p.account_number}`,
+        detail: `Payout #EW-PAY-${p.id}`,
+        proof_url: "",
+        status: String(p.status || "pending").toUpperCase(),
+        amount: Number(p.amount || 0),
+        direction: "debit",
+        created_at: p.created_at || "",
+      });
+    }
+    for (const sw of specialWithdrawals) {
+      unifiedTimeline.push({
+        source_tab: "finance",
+        category: "Special Withdraw",
+        title: `${sw.method} · ${sw.account_number}`,
+        detail: `Special Withdrawal #${sw.id}`,
+        proof_url: "",
+        status: String(sw.status || "pending").toUpperCase(),
+        amount: Number(sw.amount || 0),
+        direction: "debit",
+        created_at: sw.created_at || "",
+      });
+    }
+    for (const o of proOrders) {
+      unifiedTimeline.push({
+        source_tab: "finance",
+        category: "Pro Order",
+        title: `${o.package_name} (${o.payment_method || o.payment_gateway || "bKash"})`,
+        detail: `TrxID: ${o.trx_id || "N/A"}${o.sender_number ? ` · Sender: ${o.sender_number}` : ""}`,
+        proof_url: "",
+        status: String(o.status || "pending").toUpperCase(),
+        amount: Number(o.amount || 0),
+        direction: "info",
+        created_at: o.created_at || "",
+      });
+    }
+    for (const r of userReviews) {
+      unifiedTimeline.push({
+        source_tab: "logs",
+        category: "Review",
+        title: `${r.rating}★ Review`,
+        detail: r.comment || "",
+        proof_url: r.proof_image || "",
+        status: "PUBLISHED",
+        amount: 0,
+        direction: "info",
+        created_at: r.created_at || "",
+      });
+    }
+
+    unifiedTimeline.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+    const totalWithdrawnPaid = payouts
+      .filter((p: any) => p.status === "paid")
+      .reduce((acc: number, p: any) => acc + Number(p.amount || 0), 0);
+    const totalWithdrawnPending = payouts
+      .filter((p: any) => p.status === "pending")
+      .reduce((acc: number, p: any) => acc + Number(p.amount || 0), 0);
+    const totalWithdrawnRejected = payouts
+      .filter((p: any) => p.status === "rejected")
+      .reduce((acc: number, p: any) => acc + Number(p.amount || 0), 0);
+    const totalProSpent = proOrders
+      .filter((o: any) => o.status === "approved")
+      .reduce((acc: number, o: any) => acc + Number(o.amount || 0), 0);
+    const totalReferralEarnings = workLogs
+      .filter((l: any) => String(l.work_type || "").toLowerCase().includes("refer"))
+      .reduce((acc: number, l: any) => acc + Number(l.reward || 0), 0);
+    const activeRefCount = referrals.filter((r: any) => Number(r.total_earned || 0) > REFERRAL_NEW_USER_BONUS).length;
+
+    const { password_hash: _omitted, ...safeProfileRecord } = targetUser;
+
+    auditData = {
+      active_pro: getActiveProInfo(targetUser),
+      referrer,
+      referrals,
+      same_device_users: sameDeviceUsers,
+      same_ip_users: sameIpUsers,
+      pro_orders: proOrders,
+      payouts,
+      special_withdrawals: specialWithdrawals,
+      work_logs: workLogs,
+      task_submissions: enrichedTaskSubs,
+      job_submissions: enrichedJobSubs,
+      fb_submissions: fbSubs,
+      ig_submissions: igSubs,
+      typing_submissions: enrichedTypingSubs,
+      ai_image_submissions: enrichedAiSubs,
+      survey_submissions: surveySubs,
+      user_reviews: userReviews,
+      unified_timeline: unifiedTimeline,
+      safe_profile_record: safeProfileRecord,
+      summary: {
+        total_withdrawn_paid: totalWithdrawnPaid,
+        total_withdrawn_pending: totalWithdrawnPending,
+        total_withdrawn_rejected: totalWithdrawnRejected,
+        total_pro_spent: totalProSpent,
+        total_referral_earnings: totalReferralEarnings,
+        active_ref_count: activeRefCount,
+        total_records_count: unifiedTimeline.length,
+        total_submissions_count:
+          enrichedTaskSubs.length +
+          enrichedJobSubs.length +
+          fbSubs.length +
+          igSubs.length +
+          enrichedTypingSubs.length +
+          enrichedAiSubs.length +
+          surveySubs.length,
+      },
+    };
+  }
+
+  const bdNowStr = new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 16).replace("T", " ");
+  res.render("admin_audit", {
+    ...baseCtx(req, res, user, "admin"),
+    search_query: rawQ,
+    target_user: targetUser,
+    matched_users: matchedUsers,
+    recent_users: recentUsers,
+    audit: auditData,
+    report_time: bdNowStr,
+  });
+});
+
 app.get(["/admin/submiton", "/admin/submissions"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [allSubs, allTasks, allUsers] = await Promise.all([
     db.select("task_submissions", { order: "created_at.desc", limit: 300 }),
@@ -1902,7 +2288,7 @@ app.get(["/admin/submiton", "/admin/submissions"], async (req: Request, res: Res
 
 app.post("/admin/submiton/bulk", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const pendingSubs = await db.select("task_submissions", { filters: { status: "pending" }, order: "created_at.asc", limit: 500 });
   if (!pendingSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "প্রসেস করার মতো কোনো Pending সাবমিশন নেই।", "info");
@@ -1955,7 +2341,7 @@ app.post("/admin/submiton/bulk", async (req: Request, res: Response) => {
 
 app.post(["/admin/submiton/:subId/:action", "/admin/submission/:subId/:action"], async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const subId = Number(req.params.subId);
   const backUrl = req.path.includes("submiton") ? "/admin/submiton" : "/admin";
   const sub = await db.select("task_submissions", { filters: { id: subId }, single: true });
@@ -1976,7 +2362,7 @@ app.post(["/admin/submiton/:subId/:action", "/admin/submission/:subId/:action"],
 
 app.get("/admin/reset", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const q = String(req.query.q || "");
   const query = q.trim().toLowerCase();
@@ -1990,7 +2376,7 @@ app.get("/admin/reset", async (req: Request, res: Response) => {
 
 app.post("/admin/reset", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const userId = Number(req.body.user_id);
   const cleanPw = String(req.body.new_password || "").trim();
   if (cleanPw.length < 6) return redirectWithFlash(req, res, "/admin/reset", "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!", "error");
@@ -2004,14 +2390,14 @@ app.post("/admin/reset", async (req: Request, res: Response) => {
 
 app.get("/admin/pay", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
   const bdTimeStr = new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 16).replace("T", " ");
   res.render("admin_pay", { ...baseCtx(req, res, user, "admin"), bd_time_str: bdTimeStr });
 });
 
 app.get("/admin/t", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [tasks, allSubs, allUsers] = await Promise.all([
     db.select("typing_tasks", { order: "id.desc" }),
@@ -2049,7 +2435,7 @@ app.get("/admin/t", async (req: Request, res: Response) => {
 
 app.post("/admin/t/task/add", upload.single("typing_image"), async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   let imgUrl: string | null = null;
   if (req.file?.buffer) {
@@ -2072,14 +2458,14 @@ app.post("/admin/t/task/add", upload.single("typing_image"), async (req: Request
 
 app.post("/admin/t/task/:taskId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.delete("typing_tasks", { id: Number(req.params.taskId) });
   return redirectWithFlash(req, res, "/admin/t", "টাইপিং টাস্ক ডিলিট করা হয়েছে।", "info");
 });
 
 app.post("/admin/t/submission/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const subId = Number(req.params.subId);
   const sub = await db.select("typing_submissions", { filters: { id: subId }, single: true });
   if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/t", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
@@ -2105,7 +2491,7 @@ app.get(["/admin/c", "/admin/s"], (_req: Request, res: Response) => {
 
 app.get("/admin/ig", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [igRateRaw, allSubs, allUsers] = await Promise.all([
     getSettingValue("ig_rate", "25"),
@@ -2139,7 +2525,7 @@ app.get("/admin/ig", async (req: Request, res: Response) => {
 
 app.post("/admin/ig/rate", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const rate = Number(req.body.rate || 0);
   if (!Number.isFinite(rate) || rate <= 0) {
@@ -2151,7 +2537,7 @@ app.post("/admin/ig/rate", async (req: Request, res: Response) => {
 
 app.post("/admin/ig/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const subId = Number(req.params.subId);
   const sub = await db.select("ig_submissions", { filters: { id: subId }, single: true });
@@ -2177,7 +2563,7 @@ app.post("/admin/ig/:subId/:action", async (req: Request, res: Response) => {
 
 app.get("/admin/fb", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [fbRateRaw, allSubs, allUsers] = await Promise.all([
     getSettingValue("fb_rate", "30"),
@@ -2211,7 +2597,7 @@ app.get("/admin/fb", async (req: Request, res: Response) => {
 
 app.post("/admin/fb/rate", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const rate = Number(req.body.rate || 0);
   if (!Number.isFinite(rate) || rate <= 0) {
@@ -2223,7 +2609,7 @@ app.post("/admin/fb/rate", async (req: Request, res: Response) => {
 
 app.post("/admin/fb/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const subId = Number(req.params.subId);
   const sub = await db.select("fb_submissions", { filters: { id: subId }, single: true });
@@ -2249,7 +2635,7 @@ app.post("/admin/fb/:subId/:action", async (req: Request, res: Response) => {
 
 app.get("/admin/job", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [jobs, allSubs, allUsers] = await Promise.all([
     db.select("job_posts", { order: "id.desc" }),
@@ -2284,7 +2670,7 @@ app.get("/admin/job", async (req: Request, res: Response) => {
 
 app.post("/admin/job/add", upload.single("post_image"), async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const title = String(req.body.title || "").trim();
   const description = String(req.body.description || "").trim();
@@ -2321,7 +2707,7 @@ app.post("/admin/job/add", upload.single("post_image"), async (req: Request, res
 
 app.post("/admin/job/:jobId/toggle", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const jobId = Number(req.params.jobId);
   const row = await db.select("job_posts", { filters: { id: jobId }, single: true });
   if (row) await db.update("job_posts", { id: jobId }, { is_active: !Boolean(row.is_active) });
@@ -2330,14 +2716,14 @@ app.post("/admin/job/:jobId/toggle", async (req: Request, res: Response) => {
 
 app.post("/admin/job/:jobId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.delete("job_posts", { id: Number(req.params.jobId) });
   return redirectWithFlash(req, res, "/admin/job", "জব পোস্টটি ডিলিট করা হয়েছে।", "info");
 });
 
 app.post("/admin/job/submission/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const subId = Number(req.params.subId);
   const sub = await db.select("job_submissions", { filters: { id: subId }, single: true });
   if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/job", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
@@ -2359,14 +2745,14 @@ app.post("/admin/job/submission/:subId/:action", async (req: Request, res: Respo
 
 app.get("/admin/n", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
   const notices = await safeSelect("notices", "is_pinned.desc,created_at.desc");
   res.render("admin_notice", { ...baseCtx(req, res, user, "admin"), notices });
 });
 
 app.post("/admin/n/add", upload.array("images"), async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const uploadedUrls: string[] = [];
   const files = (req.files as Express.Multer.File[]) || [];
@@ -2396,21 +2782,21 @@ app.post("/admin/n/add", upload.array("images"), async (req: Request, res: Respo
 
 app.post("/admin/n/:noticeId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.delete("notices", { id: Number(req.params.noticeId) });
   return redirectWithFlash(req, res, "/admin/n", "নোটিশটি ডিলিট করা হয়েছে।", "info");
 });
 
 app.get("/admin/r", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
   const reviews = await safeSelect("reviews", "display_date.desc,created_at.desc");
   res.render("admin_review", { ...baseCtx(req, res, user, "admin"), reviews, today_str: getBdTodayStr() });
 });
 
 app.post("/admin/r/add", upload.fields([{ name: "avatar_file" }, { name: "proof_file" }]), async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const files = req.files as Record<string, Express.Multer.File[]> | undefined;
   let finalAvatar: string | null = String(req.body.avatar_url_input || "").trim() || null;
@@ -2440,14 +2826,14 @@ app.post("/admin/r/add", upload.fields([{ name: "avatar_file" }, { name: "proof_
 
 app.post("/admin/r/:reviewId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.delete("reviews", { id: Number(req.params.reviewId) });
   return redirectWithFlash(req, res, "/admin/r", "রিভিউটি ডিলিট করা হয়েছে।", "info");
 });
 
 app.get("/admin/task", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
   const tasks = await db.select("tasks", { order: "id.desc" });
   res.render("admin_tasks", {
     ...baseCtx(req, res, user, "admin"),
@@ -2458,7 +2844,7 @@ app.get("/admin/task", async (req: Request, res: Response) => {
 
 app.post("/admin/task/add", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.insert("tasks", {
     title: String(req.body.title || "").trim(),
     category: String(req.body.category || "").trim(),
@@ -2472,7 +2858,7 @@ app.post("/admin/task/add", async (req: Request, res: Response) => {
 
 app.post("/admin/task/:taskId/edit", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.update(
     "tasks",
     { id: Number(req.params.taskId) },
@@ -2489,7 +2875,7 @@ app.post("/admin/task/:taskId/edit", async (req: Request, res: Response) => {
 
 app.post("/admin/task/:taskId/toggle", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const taskId = Number(req.params.taskId);
   const row = await db.select("tasks", { filters: { id: taskId }, single: true });
   if (row) await db.update("tasks", { id: taskId }, { is_active: !Boolean(row.is_active) });
@@ -2498,14 +2884,14 @@ app.post("/admin/task/:taskId/toggle", async (req: Request, res: Response) => {
 
 app.post("/admin/task/:taskId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.delete("tasks", { id: Number(req.params.taskId) });
   return redirectWithFlash(req, res, "/admin/task", "টাস্ক মুছে ফেলা হয়েছে।", "info");
 });
 
 app.get("/admin/imgbb", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
   const keys = await db.select("imgbb_keys", { order: "id.asc" });
   res.render("admin_imgbb", {
     ...baseCtx(req, res, user, "admin"),
@@ -2518,7 +2904,7 @@ app.get("/admin/imgbb", async (req: Request, res: Response) => {
 
 app.post("/admin/imgbb/add", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.insert("imgbb_keys", {
     label: String(req.body.label || "").trim(),
     api_key: String(req.body.api_key || "").trim(),
@@ -2531,7 +2917,7 @@ app.post("/admin/imgbb/add", async (req: Request, res: Response) => {
 
 app.post("/admin/imgbb/:keyId/toggle", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const keyId = Number(req.params.keyId);
   const row = await db.select("imgbb_keys", { filters: { id: keyId }, single: true });
   if (row) await db.update("imgbb_keys", { id: keyId }, { is_active: !Boolean(row.is_active) });
@@ -2540,14 +2926,14 @@ app.post("/admin/imgbb/:keyId/toggle", async (req: Request, res: Response) => {
 
 app.post("/admin/imgbb/:keyId/delete", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   await db.delete("imgbb_keys", { id: Number(req.params.keyId) });
   return redirectWithFlash(req, res, "/admin/imgbb", "API Key ডিলিট হয়েছে।", "info");
 });
 
 app.get("/admin/pro", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [orders, users, paymentGateways] = await Promise.all([
     db.select("pro_orders", { order: "id.desc" }),
@@ -2572,7 +2958,7 @@ app.get("/admin/pro", async (req: Request, res: Response) => {
 
 app.post("/admin/pro/:orderId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/i", "অনুমোদিত নয়!", "error");
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const orderId = Number(req.params.orderId);
   const order = await db.select("pro_orders", { filters: { id: orderId }, single: true });
   if (!order || order.status !== "pending") return redirectWithFlash(req, res, "/admin/pro", "অর্ডারটি আগেই প্রসেস করা আছে।", "info");
@@ -2698,7 +3084,7 @@ app.get("/favicon.ico", (_req: Request, res: Response) => {
 
 app.get("/launch", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  res.render("launch", { target_url: user ? "/i" : "/login" });
+  res.render("launch", { target_url: user ? "/home" : "/login" });
 });
 
 app.get("/manifest.json", (_req: Request, res: Response) => {

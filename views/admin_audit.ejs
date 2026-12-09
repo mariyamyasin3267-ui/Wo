@@ -1,0 +1,896 @@
+<%- include("partials/base_app_top", { pageTitle: "Full User Audit - Admin" }) %>
+<style>
+  @media print {
+    header, nav, aside, .no-print, a[href*="help_EverWork"], #iw-drawer, #iw-drawer-backdrop, #ew-support-widget {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    main {
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .print-card {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1 !important;
+      break-inside: avoid;
+    }
+    .print-only {
+      display: flex !important;
+    }
+    .audit-tab-panel {
+      display: block !important;
+    }
+  }
+</style>
+
+<div class="space-y-5">
+  <!-- Header & Search Bar -->
+  <div class="no-print space-y-4">
+    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">Full User Audit</h1>
+          <p class="text-xs text-slate-600">ইউজারের প্রোফাইল, ডিভাইস, সিকিউরিটি, পেমেন্ট ও প্রতিটি টেবিলের সম্পূর্ণ হিস্টোরি এক জায়গায়</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <% if (target_user) { %>
+        <button type="button" onclick="exportUserPdf('<%= String(target_user.name || "user").replace(/'/g, "") %>')"
+                class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-file-pdf"></i> Export PDF
+        </button>
+        <% } %>
+        <a href="/admin/user" class="bg-white border border-slate-200 hover:border-slate-300 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800">
+          User Manager
+        </a>
+        <a href="/admin" class="bg-white border border-slate-200 hover:border-slate-300 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800">
+          ← অ্যাডমিন
+        </a>
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm">
+      <form action="/admin/audit" method="GET" class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-rose-500 text-xs"></i>
+          <input type="text" name="q" value="<%= search_query %>" placeholder="ইউজার ID (#2), ইমেইল, নাম অথবা রেফার কোড লিখুন..."
+                 class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-2xl text-xs font-extrabold shadow-sm shrink-0">
+          <i class="fa-solid fa-shield-halved mr-1"></i> Audit করুন
+        </button>
+        <% if (search_query || target_user) { %>
+        <a href="/admin/audit" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-3 rounded-2xl text-xs font-bold text-center shrink-0">
+          রিসেট
+        </a>
+        <% } %>
+      </form>
+    </div>
+  </div>
+
+  <!-- Multiple Matches Picker -->
+  <% if (!target_user && matched_users && matched_users.length > 1) { %>
+  <section class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-extrabold text-slate-950">"<%= search_query %>" এর জন্য <%= matched_users.length %> জন ইউজার পাওয়া গেছে</h2>
+      <span class="text-xs text-slate-500">যে ইউজারটি অডিট করতে চান সেটি ক্লিক করুন</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <% for (const m of matched_users) { %>
+      <a href="/admin/audit?user_id=<%= m.id %>" class="border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition">
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm text-slate-950 truncate"><%= m.name %> <span class="text-xs font-mono text-slate-500">#<%= m.id %></span></div>
+          <div class="text-xs text-slate-600 truncate"><%= m.email %> · <span class="font-mono"><%= m.referral_code %></span></div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-xs font-extrabold text-rose-700 tabular-nums">৳<%= Number(m.balance || 0).toFixed(2) %></div>
+          <div class="text-[11px] font-bold text-rose-600">Audit →</div>
+        </div>
+      </a>
+      <% } %>
+    </div>
+  </section>
+  <% } else if (search_query && !target_user) { %>
+  <div class="bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-2 shadow-sm">
+    <div class="text-3xl text-red-500"><i class="fa-solid fa-user-xmark"></i></div>
+    <p class="text-sm font-extrabold text-slate-950">"<%= search_query %>" দিয়ে কোনো ইউজার পাওয়া যায়নি!</p>
+    <p class="text-xs text-slate-500">সঠিক ইউজার ID, ইমেইল, নাম বা রেফারেল কোড দিয়ে আবার চেষ্টা করুন।</p>
+  </div>
+  <% } %>
+
+  <!-- TARGET USER FULL AUDIT REPORT -->
+  <% if (target_user && audit) { %>
+  <div id="user-audit-report" class="space-y-5">
+    <!-- Print Banner -->
+    <div class="hidden print-only border-b-2 border-slate-900 pb-3 mb-4 items-center justify-between">
+      <div>
+        <div class="text-xl font-extrabold text-slate-950">EverWork — Complete User Audit Report</div>
+        <div class="text-xs text-slate-600">Generated: <%= report_time %> (BDT)</div>
+      </div>
+      <div class="text-xs font-mono font-bold">User ID: #<%= target_user.id %></div>
+    </div>
+
+    <!-- 1. IDENTITY, SECURITY & PRO OVERVIEW -->
+    <section class="bg-white border border-slate-200 print-card rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-14 h-14 rounded-2xl overflow-hidden bg-rose-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0">
+            <% if (target_user.avatar_url) { %>
+            <img src="<%= target_user.avatar_url %>" alt="<%= target_user.name %>" class="w-full h-full object-cover" />
+            <% } else { %>
+            <%= String(target_user.name || "U")[0].toUpperCase() %>
+            <% } %>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-950 truncate"><%= target_user.name %></h2>
+              <span class="text-xs font-mono font-bold text-slate-600">#<%= target_user.id %></span>
+              <% if (target_user.is_admin) { %>
+              <span class="text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">ADMIN</span>
+              <% } %>
+              <% if (audit.active_pro) { %>
+              <span class="text-[11px] font-extrabold text-rose-800 bg-rose-100 px-2 py-0.5 rounded"><%= audit.active_pro.name %> (<%= audit.active_pro.days_left %>d left)</span>
+              <% } else { %>
+              <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">Free Member</span>
+              <% } %>
+            </div>
+            <div class="text-xs font-semibold text-rose-700 mt-0.5 break-all"><%= target_user.email %></div>
+            <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+              <span>Ref Code: <b class="font-mono text-slate-900"><%= target_user.referral_code %></b></span>
+              <span>·</span>
+              <span>Referred By:
+                <% if (audit.referrer) { %>
+                <a href="/admin/audit?user_id=<%= audit.referrer.id %>" class="font-bold text-rose-700 underline"><%= audit.referrer.name %> (#<%= audit.referrer.id %> · <%= audit.referrer.referral_code %>)</a>
+                <% } else { %>
+                <b class="text-slate-900"><%= target_user.referred_by || "Direct Signup" %></b>
+                <% } %>
+              </span>
+              <span>·</span>
+              <span>Joined: <b class="text-slate-900 tabular-nums"><%= (target_user.created_at || "").slice(0, 19).replace("T", " ") %></b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-print flex flex-wrap gap-2">
+          <a href="/admin/user?q=<%= encodeURIComponent(target_user.email || '') %>"
+             class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 px-3.5 py-2 rounded-xl text-xs font-extrabold">
+            <i class="fa-solid fa-sliders mr-1"></i> ব্যালেন্স এডিট
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold text-rose-700">বর্তমান ব্যালেন্স</div>
+          <div class="text-lg font-extrabold text-slate-950 mt-0.5 tabular-nums">৳<%= Number(target_user.balance || 0).toFixed(2) %></div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold text-amber-800">মোট আয় (Total Earned)</div>
+          <div class="text-lg font-extrabold text-slate-950 mt-0.5 tabular-nums">৳<%= Number(target_user.total_earned || 0).toFixed(2) %></div>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold text-emerald-800">Paid উইথড্র</div>
+          <div class="text-lg font-extrabold text-slate-950 mt-0.5 tabular-nums">৳<%= Number(audit.summary.total_withdrawn_paid || 0).toFixed(2) %></div>
+          <div class="text-[11px] text-slate-600 tabular-nums">Pending: ৳<%= Number(audit.summary.total_withdrawn_pending || 0).toFixed(2) %></div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-bold text-slate-600">Pro ক্রয় ও অ্যাক্টিভিটি</div>
+          <div class="text-lg font-extrabold text-slate-950 mt-0.5 tabular-nums">৳<%= Number(audit.summary.total_pro_spent || 0).toFixed(2) %></div>
+          <div class="text-[11px] text-slate-600 tabular-nums"><%= audit.summary.total_records_count %> records · <%= audit.referrals.length %> refs (<%= audit.summary.active_ref_count %> active)</div>
+        </div>
+      </div>
+
+      <!-- Technical / Device / Game State Strip -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-[11px] text-slate-700 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 font-mono">
+        <div class="truncate"><b>Device ID:</b> <%= target_user.device_id || "N/A" %></div>
+        <div><b>Signup IP:</b> <%= target_user.signup_ip || "N/A" %></div>
+        <div class="truncate"><b>Lock Token:</b> <%= target_user.lock_token || "N/A" %></div>
+        <div><b>Pro Plan:</b> <%= target_user.pro_plan || "None" %> <%= target_user.pro_expires_at ? `(Exp: ${String(target_user.pro_expires_at).slice(0, 10)})` : "" %></div>
+        <div><b>Pro Claim Date:</b> <%= target_user.pro_last_claim_date || "Never" %></div>
+        <div><b>Game / Cube:</b> <%= target_user.game_plays_used || 0 %> plays (<%= target_user.game_play_date || "-" %>) · Cube <%= target_user.cube_seconds_used || 0 %>s</div>
+      </div>
+
+      <!-- Multi-Account Fraud / Overlap Alert -->
+      <% if (audit.same_device_users.length > 0 || audit.same_ip_users.length > 0) { %>
+      <div class="bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2 text-xs">
+        <div class="font-extrabold text-red-900 flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-red-600"></i>
+          মাল্টি-অ্যাকাউন্ট / ডিভাইস বা IP মিল পাওয়া গেছে!
+        </div>
+        <% if (audit.same_device_users.length > 0) { %>
+        <div class="text-red-900">
+          <b>Same Device ID (<%= audit.same_device_users.length %>):</b>
+          <% for (const du of audit.same_device_users) { %>
+          <a href="/admin/audit?user_id=<%= du.id %>" class="inline-block underline font-bold mr-2.5 text-red-800 hover:text-red-950">#<%= du.id %> <%= du.name %> (<%= du.email %>)</a>
+          <% } %>
+        </div>
+        <% } %>
+        <% if (audit.same_ip_users.length > 0) { %>
+        <div class="text-red-900">
+          <b>Same Signup IP (<%= audit.same_ip_users.length %>):</b>
+          <% for (const iu of audit.same_ip_users) { %>
+          <a href="/admin/audit?user_id=<%= iu.id %>" class="inline-block underline font-bold mr-2.5 text-red-800 hover:text-red-950">#<%= iu.id %> <%= iu.name %> (<%= iu.email %>)</a>
+          <% } %>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+    </section>
+
+    <!-- 2. INTERACTIVE AUDIT NAVIGATION TABS -->
+    <div class="no-print bg-white border border-slate-200 rounded-2xl p-2 shadow-sm flex flex-wrap gap-1.5 text-xs">
+      <button type="button" onclick="switchAuditTab('all', this)" class="audit-tab-btn bg-rose-600 text-white px-3.5 py-2 rounded-xl font-extrabold transition">
+        All Timeline (<%= audit.unified_timeline.length %>)
+      </button>
+      <button type="button" onclick="switchAuditTab('finance', this)" class="audit-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold transition">
+        Withdraw & Pro (<%= audit.payouts.length + audit.special_withdrawals.length + audit.pro_orders.length %>)
+      </button>
+      <button type="button" onclick="switchAuditTab('tasks', this)" class="audit-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold transition">
+        Micro & Job (<%= audit.task_submissions.length + audit.job_submissions.length %>)
+      </button>
+      <button type="button" onclick="switchAuditTab('social', this)" class="audit-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold transition">
+        FB & IG Farm (<%= audit.fb_submissions.length + audit.ig_submissions.length %>)
+      </button>
+      <button type="button" onclick="switchAuditTab('creative', this)" class="audit-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold transition">
+        Typing, AI & Survey (<%= audit.typing_submissions.length + audit.ai_image_submissions.length + audit.survey_submissions.length %>)
+      </button>
+      <button type="button" onclick="switchAuditTab('logs', this)" class="audit-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold transition">
+        Work Logs & Reviews (<%= audit.work_logs.length + audit.user_reviews.length %>)
+      </button>
+      <button type="button" onclick="switchAuditTab('referrals', this)" class="audit-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold transition">
+        Referrals (<%= audit.referrals.length %>)
+      </button>
+      <button type="button" onclick="switchAuditTab('raw', this)" class="audit-tab-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold transition">
+        Raw User Data
+      </button>
+    </div>
+
+    <!-- PANEL A: UNIFIED CHRONOLOGICAL TIMELINE -->
+    <section id="audit-tab-all" class="audit-tab-panel bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-extrabold text-sm text-slate-950">Complete Chronological Timeline (<%= audit.unified_timeline.length %> events)</h3>
+        <input id="timeline-filter-input" type="text" oninput="filterTimelineRows(this.value)" placeholder="টাইমলাইন ফিল্টার (যেমন: bkash, fb, approved)..."
+               class="no-print px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 w-full sm:w-64" />
+      </div>
+
+      <% if (audit.unified_timeline.length > 0) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-600">
+              <th class="py-2 pr-3">Date / Time</th>
+              <th class="py-2 pr-3">Category</th>
+              <th class="py-2 pr-3">Title & Details</th>
+              <th class="py-2 pr-3">Proof</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="timeline-tbody" class="divide-y divide-slate-100">
+            <% for (const item of audit.unified_timeline) { %>
+            <tr class="timeline-row hover:bg-slate-50/70">
+              <td class="py-2.5 pr-3 text-slate-500 whitespace-nowrap font-mono tabular-nums"><%= (item.created_at || "").slice(0, 16).replace("T", " ") %></td>
+              <td class="py-2.5 pr-3 font-bold text-slate-900 whitespace-nowrap"><%= item.category %></td>
+              <td class="py-2.5 pr-3 max-w-md">
+                <div class="font-bold text-slate-900"><%= item.title %></div>
+                <% if (item.detail) { %>
+                <div class="text-[11px] text-slate-600 break-words"><%= item.detail %></div>
+                <% } %>
+              </td>
+              <td class="py-2.5 pr-3 whitespace-nowrap">
+                <% if (item.proof_url) { %>
+                <a href="<%= item.proof_url %>" target="_blank" rel="noopener noreferrer" class="text-rose-600 hover:underline font-bold">View Image ↗</a>
+                <% } else { %>
+                <span class="text-slate-400">—</span>
+                <% } %>
+              </td>
+              <td class="py-2.5 pr-3 font-extrabold whitespace-nowrap <%= ['APPROVED','COMPLETED','PAID','PUBLISHED'].includes(item.status) ? 'text-emerald-700' : item.status === 'REJECTED' ? 'text-red-600' : 'text-amber-700' %>">
+                <%= item.status %>
+              </td>
+              <td class="py-2.5 text-right font-extrabold tabular-nums whitespace-nowrap <%= item.direction === 'debit' ? 'text-red-600' : item.direction === 'credit' ? 'text-emerald-700' : 'text-slate-800' %>">
+                <%= item.direction === 'debit' ? '-' : item.direction === 'credit' && item.amount >= 0 ? '+' : '' %>৳<%= Math.abs(Number(item.amount || 0)).toFixed(2) %>
+              </td>
+            </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <p class="text-xs text-slate-500 py-4 text-center">এই ইউজারের কোনো অ্যাক্টিভিটি হিস্টোরি পাওয়া যায়নি।</p>
+      <% } %>
+    </section>
+
+    <!-- PANEL B: WITHDRAWALS, SPECIAL WITHDRAWALS & PRO ORDERS -->
+    <section id="audit-tab-finance" class="audit-tab-panel hidden space-y-4">
+      <!-- Standard Payouts -->
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">Standard Withdrawals / Payouts (<%= audit.payouts.length %>)</h3>
+        <% if (audit.payouts.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Method</th>
+                <th class="py-2 pr-3">Account Number</th>
+                <th class="py-2 pr-3">Amount</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const p of audit.payouts) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#EW-PAY-<%= p.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= p.method %></td>
+                <td class="py-2 pr-3 font-mono text-slate-800"><%= p.account_number %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(p.amount || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold <%= p.status === 'paid' ? 'text-emerald-700' : p.status === 'rejected' ? 'text-red-600' : 'text-amber-700' %>"><%= String(p.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (p.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো সাধারণ উইথড্র রিকুয়েস্ট নেই।</p>
+        <% } %>
+      </div>
+
+      <!-- Special Withdrawals -->
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">Special Withdrawals (<%= audit.special_withdrawals.length %>)</h3>
+        <% if (audit.special_withdrawals.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Method</th>
+                <th class="py-2 pr-3">Account Number</th>
+                <th class="py-2 pr-3">Amount</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const sw of audit.special_withdrawals) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= sw.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= sw.method %></td>
+                <td class="py-2 pr-3 font-mono text-slate-800"><%= sw.account_number %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(sw.amount || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold"><%= String(sw.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (sw.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো স্পেশাল উইথড্র রেকর্ড নেই।</p>
+        <% } %>
+      </div>
+
+      <!-- Pro Pass Orders -->
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">Pro Membership Orders (<%= audit.pro_orders.length %>)</h3>
+        <% if (audit.pro_orders.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Package</th>
+                <th class="py-2 pr-3">Gateway / Method</th>
+                <th class="py-2 pr-3">Receiving Acc</th>
+                <th class="py-2 pr-3">Sender</th>
+                <th class="py-2 pr-3">TrxID</th>
+                <th class="py-2 pr-3">Amount</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const o of audit.pro_orders) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= o.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= o.package_name %> (<%= o.duration_days %>d)</td>
+                <td class="py-2 pr-3"><%= o.payment_method || o.payment_gateway %></td>
+                <td class="py-2 pr-3 font-mono"><%= o.receiving_account || '—' %></td>
+                <td class="py-2 pr-3 font-mono"><%= o.sender_number || '—' %></td>
+                <td class="py-2 pr-3 font-mono font-bold text-rose-700"><%= o.trx_id %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(o.amount || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold <%= o.status === 'approved' ? 'text-emerald-700' : o.status === 'rejected' ? 'text-red-600' : 'text-amber-700' %>"><%= String(o.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (o.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো Pro Pass অর্ডার নেই।</p>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- PANEL C: MICRO TASKS & JOB POSTER SUBMISSIONS -->
+    <section id="audit-tab-tasks" class="audit-tab-panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">Micro Task Submissions (<%= audit.task_submissions.length %>)</h3>
+        <% if (audit.task_submissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Task Title</th>
+                <th class="py-2 pr-3">Proof Note</th>
+                <th class="py-2 pr-3">Screenshot</th>
+                <th class="py-2 pr-3">Reward</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const s of audit.task_submissions) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= s.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= s.task_title %></td>
+                <td class="py-2 pr-3 text-slate-700 max-w-xs break-words"><%= s.proof_note || '—' %></td>
+                <td class="py-2 pr-3">
+                  <% if (s.proof_image_url) { %>
+                  <a href="<%= s.proof_image_url %>" target="_blank" rel="noopener noreferrer" class="text-rose-600 hover:underline font-bold">View Proof ↗</a>
+                  <% } else { %>—<% } %>
+                </td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(s.reward || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-700' %>"><%= String(s.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো Micro Task সাবমিশন নেই।</p>
+        <% } %>
+      </div>
+
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">Job Poster Submissions (<%= audit.job_submissions.length %>)</h3>
+        <% if (audit.job_submissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Job Post</th>
+                <th class="py-2 pr-3">Screenshot</th>
+                <th class="py-2 pr-3">Reward</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const s of audit.job_submissions) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= s.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= s.job_title %></td>
+                <td class="py-2 pr-3">
+                  <% if (s.screenshot_url) { %>
+                  <a href="<%= s.screenshot_url %>" target="_blank" rel="noopener noreferrer" class="text-rose-600 hover:underline font-bold">View Screenshot ↗</a>
+                  <% } else { %>—<% } %>
+                </td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(s.reward || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-700' %>"><%= String(s.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো Job Poster সাবমিশন নেই।</p>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- PANEL D: FB & IG FARM SUBMISSIONS -->
+    <section id="audit-tab-social" class="audit-tab-panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">FB Farm Submissions (<%= audit.fb_submissions.length %>)</h3>
+        <% if (audit.fb_submissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">UID</th>
+                <th class="py-2 pr-3">Password</th>
+                <th class="py-2 pr-3">2FA Key</th>
+                <th class="py-2 pr-3">Email</th>
+                <th class="py-2 pr-3">Reward</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const s of audit.fb_submissions) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= s.id %></td>
+                <td class="py-2 pr-3 font-mono font-bold text-slate-900"><%= s.uid %></td>
+                <td class="py-2 pr-3 font-mono text-slate-700"><%= s.password %></td>
+                <td class="py-2 pr-3 font-mono text-slate-700"><%= s.two_fa_key || '—' %></td>
+                <td class="py-2 pr-3 text-slate-700"><%= s.email || '—' %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(s.reward || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-700' %>"><%= String(s.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো FB Farm সাবমিশন নেই।</p>
+        <% } %>
+      </div>
+
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">IG Farm Submissions (<%= audit.ig_submissions.length %>)</h3>
+        <% if (audit.ig_submissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">UID</th>
+                <th class="py-2 pr-3">Password</th>
+                <th class="py-2 pr-3">2FA Key</th>
+                <th class="py-2 pr-3">Email</th>
+                <th class="py-2 pr-3">Reward</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const s of audit.ig_submissions) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= s.id %></td>
+                <td class="py-2 pr-3 font-mono font-bold text-slate-900"><%= s.uid %></td>
+                <td class="py-2 pr-3 font-mono text-slate-700"><%= s.password %></td>
+                <td class="py-2 pr-3 font-mono text-slate-700"><%= s.two_fa_key || '—' %></td>
+                <td class="py-2 pr-3 text-slate-700"><%= s.email || '—' %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(s.reward || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-700' %>"><%= String(s.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো IG Farm সাবমিশন নেই।</p>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- PANEL E: TYPING, AI IMAGE & SURVEY -->
+    <section id="audit-tab-creative" class="audit-tab-panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">Image Typing Submissions (<%= audit.typing_submissions.length %>)</h3>
+        <% if (audit.typing_submissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Task</th>
+                <th class="py-2 pr-3">Typed Text</th>
+                <th class="py-2 pr-3">Reward</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const s of audit.typing_submissions) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= s.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= s.task_title %></td>
+                <td class="py-2 pr-3 text-slate-700 max-w-md break-words"><%= s.typed_text %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(s.reward || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-700' %>"><%= String(s.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো Typing সাবমিশন নেই।</p>
+        <% } %>
+      </div>
+
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">AI Image Submissions (<%= audit.ai_image_submissions.length %>)</h3>
+        <% if (audit.ai_image_submissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Task Title</th>
+                <th class="py-2 pr-3">Image</th>
+                <th class="py-2 pr-3">Reward</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const s of audit.ai_image_submissions) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= s.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= s.task_title %></td>
+                <td class="py-2 pr-3">
+                  <% if (s.image_url) { %>
+                  <a href="<%= s.image_url %>" target="_blank" rel="noopener noreferrer" class="text-rose-600 hover:underline font-bold">Open Image ↗</a>
+                  <% } else { %>—<% } %>
+                </td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(s.reward || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold"><%= String(s.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো AI Image সাবমিশন নেই।</p>
+        <% } %>
+      </div>
+
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">Survey Submissions (<%= audit.survey_submissions.length %>)</h3>
+        <% if (audit.survey_submissions.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Survey</th>
+                <th class="py-2 pr-3">Answers</th>
+                <th class="py-2 pr-3">Reward</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const s of audit.survey_submissions) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= s.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= s.survey_title %></td>
+                <td class="py-2 pr-3 font-mono text-[11px] text-slate-700 max-w-md break-all"><%= typeof s.answers === 'object' ? JSON.stringify(s.answers) : String(s.answers || '') %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums">৳<%= Number(s.reward || 0).toFixed(2) %></td>
+                <td class="py-2 pr-3 font-extrabold"><%= String(s.status || '').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (s.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো Survey সাবমিশন নেই।</p>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- PANEL F: WORK LOGS & REVIEWS -->
+    <section id="audit-tab-logs" class="audit-tab-panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">System & Game Work Logs (<%= audit.work_logs.length %>)</h3>
+        <% if (audit.work_logs.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600">
+                <th class="py-2 pr-3">ID</th>
+                <th class="py-2 pr-3">Work Type</th>
+                <th class="py-2 pr-3">Details</th>
+                <th class="py-2 pr-3">Amount</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% for (const l of audit.work_logs) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-bold">#<%= l.id %></td>
+                <td class="py-2 pr-3 font-bold text-slate-900"><%= l.work_type %></td>
+                <td class="py-2 pr-3 text-slate-700"><%= l.details || '—' %></td>
+                <td class="py-2 pr-3 font-extrabold tabular-nums <%= Number(l.reward || 0) < 0 ? 'text-red-600' : 'text-emerald-700' %>">
+                  <%= Number(l.reward || 0) >= 0 ? '+' : '' %>৳<%= Number(l.reward || 0).toFixed(2) %>
+                </td>
+                <td class="py-2 pr-3 font-bold"><%= String(l.status || 'completed').toUpperCase() %></td>
+                <td class="py-2 text-slate-500 font-mono"><%= (l.created_at || '').slice(0, 16).replace('T', ' ') %></td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">কোনো Work Log নেই।</p>
+        <% } %>
+      </div>
+
+      <div class="bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-950">User Reviews (<%= audit.user_reviews.length %>)</h3>
+        <% if (audit.user_reviews.length > 0) { %>
+        <div class="space-y-2.5 text-xs">
+          <% for (const r of audit.user_reviews) { %>
+          <div class="border border-slate-200 rounded-2xl p-3.5 space-y-1">
+            <div class="flex justify-between font-bold">
+              <span>Rating: <%= r.rating %>/5</span>
+              <span class="text-slate-500 font-mono"><%= (r.created_at || '').slice(0, 16).replace('T', ' ') %></span>
+            </div>
+            <p class="text-slate-800"><%= r.comment %></p>
+            <% if (r.proof_image) { %>
+            <a href="<%= r.proof_image %>" target="_blank" rel="noopener noreferrer" class="text-rose-600 hover:underline font-bold inline-block">Proof Image ↗</a>
+            <% } %>
+          </div>
+          <% } %>
+        </div>
+        <% } else { %>
+        <p class="text-xs text-slate-500">এই ইউজার কোনো রিভিউ পোস্ট করেননি।</p>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- PANEL G: REFERRAL TREE -->
+    <section id="audit-tab-referrals" class="audit-tab-panel hidden bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-extrabold text-sm text-slate-950">Referred Users (<%= audit.referrals.length %> জন · <%= audit.summary.active_ref_count %> অ্যাক্টিভ)</h3>
+        <div class="text-xs font-bold text-slate-600">Total Referral Bonus Earned: <span class="text-emerald-700 font-extrabold tabular-nums">৳<%= Number(audit.summary.total_referral_earnings || 0).toFixed(2) %></span></div>
+      </div>
+
+      <% if (audit.referrals.length > 0) { %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-600">
+              <th class="py-2 pr-3">ID</th>
+              <th class="py-2 pr-3">Name</th>
+              <th class="py-2 pr-3">Email</th>
+              <th class="py-2 pr-3">Balance</th>
+              <th class="py-2 pr-3">Total Earned</th>
+              <th class="py-2 pr-3">Joined</th>
+              <th class="py-2 text-right">Audit</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% for (const r of audit.referrals) { %>
+            <tr>
+              <td class="py-2 pr-3 font-mono font-bold">#<%= r.id %></td>
+              <td class="py-2 pr-3 font-bold text-slate-900"><%= r.name %></td>
+              <td class="py-2 pr-3 text-slate-700"><%= r.email %></td>
+              <td class="py-2 pr-3 font-bold tabular-nums">৳<%= Number(r.balance || 0).toFixed(2) %></td>
+              <td class="py-2 pr-3 font-extrabold text-emerald-700 tabular-nums">৳<%= Number(r.total_earned || 0).toFixed(2) %></td>
+              <td class="py-2 pr-3 text-slate-500 font-mono"><%= (r.created_at || '').slice(0, 10) %></td>
+              <td class="py-2 text-right">
+                <a href="/admin/audit?user_id=<%= r.id %>" class="text-rose-600 hover:underline font-extrabold">Inspect →</a>
+              </td>
+            </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <p class="text-xs text-slate-500">এই ইউজার এখনো কাউকে রেফার করেননি।</p>
+      <% } %>
+    </section>
+
+    <!-- PANEL H: FULL RAW USER PROFILE RECORD -->
+    <section id="audit-tab-raw" class="audit-tab-panel hidden bg-white border border-slate-200 print-card rounded-3xl p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm text-slate-950">Complete Database Record (users #<%= target_user.id %>)</h3>
+        <span class="text-[11px] text-slate-500">password_hash redacted for security</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <% for (const [k, v] of Object.entries(audit.safe_profile_record || {})) { %>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-3">
+          <span class="font-mono font-bold text-slate-600 shrink-0"><%= k %></span>
+          <span class="font-mono text-slate-950 text-right break-all"><%= v === null || typeof v === 'undefined' || v === '' ? '—' : String(v) %></span>
+        </div>
+        <% } %>
+      </div>
+    </section>
+  </div>
+  <% } %>
+
+  <!-- RECENT USERS DIRECTORY (Always shown at bottom when no user selected, or compact switcher) -->
+  <% if (!target_user && (!matched_users || matched_users.length === 0)) { %>
+  <section class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-extrabold text-slate-950">সর্বশেষ ইউজার তালিকা (১-ক্লিকে অডিট করুন)</h2>
+      <span class="text-xs text-slate-500">সর্বশেষ <%= recent_users.length %> জন</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-600">
+            <th class="py-2 pr-3">ID</th>
+            <th class="py-2 pr-3">Name & Email</th>
+            <th class="py-2 pr-3">Ref Code</th>
+            <th class="py-2 pr-3">Balance</th>
+            <th class="py-2 pr-3">Total Earned</th>
+            <th class="py-2 pr-3">Joined</th>
+            <th class="py-2 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% for (const ru of recent_users) { %>
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 pr-3 font-mono font-bold text-slate-700">#<%= ru.id %></td>
+            <td class="py-2.5 pr-3">
+              <div class="font-extrabold text-slate-950"><%= ru.name %></div>
+              <div class="text-[11px] text-slate-600"><%= ru.email %></div>
+            </td>
+            <td class="py-2.5 pr-3 font-mono text-slate-700"><%= ru.referral_code %></td>
+            <td class="py-2.5 pr-3 font-extrabold text-rose-700 tabular-nums">৳<%= Number(ru.balance || 0).toFixed(2) %></td>
+            <td class="py-2.5 pr-3 font-bold text-slate-800 tabular-nums">৳<%= Number(ru.total_earned || 0).toFixed(2) %></td>
+            <td class="py-2.5 pr-3 text-slate-500 font-mono"><%= (ru.created_at || '').slice(0, 10) %></td>
+            <td class="py-2.5 text-right">
+              <a href="/admin/audit?user_id=<%= ru.id %>" class="inline-flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-extrabold text-[11px]">
+                Full Audit →
+              </a>
+            </td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<script>
+function switchAuditTab(tabKey, btn) {
+  document.querySelectorAll(".audit-tab-panel").forEach((el) => {
+    el.classList.add("hidden");
+  });
+  const target = document.getElementById("audit-tab-" + tabKey);
+  if (target) target.classList.remove("hidden");
+
+  document.querySelectorAll(".audit-tab-btn").forEach((b) => {
+    b.classList.remove("bg-rose-600", "text-white", "font-extrabold");
+    b.classList.add("bg-slate-100", "text-slate-800", "font-bold");
+  });
+  if (btn) {
+    btn.classList.remove("bg-slate-100", "text-slate-800", "font-bold");
+    btn.classList.add("bg-rose-600", "text-white", "font-extrabold");
+  }
+}
+
+function filterTimelineRows(query) {
+  const q = String(query || "").trim().toLowerCase();
+  document.querySelectorAll("#timeline-tbody .timeline-row").forEach((row) => {
+    const txt = (row.textContent || "").toLowerCase();
+    row.style.display = !q || txt.includes(q) ? "" : "none";
+  });
+}
+
+function exportUserPdf(userName) {
+  const prevTitle = document.title;
+  document.title = `EverWork_Full_Audit_${String(userName || "user").replace(/\s+/g, "_")}`;
+  window.print();
+  setTimeout(() => { document.title = prevTitle; }, 1000);
+}
+</script>
+<%- include("partials/base_app_bottom") %>

@@ -9,7 +9,7 @@
 
 <div class="max-w-6xl mx-auto px-4 pt-5 pb-14 space-y-12">
   <!-- Top Navbar Pill (Matching Root / Page) -->
-  <header class="glass-card rounded-full px-5 py-3 flex items-center justify-between sticky top-3 z-30">
+  <header style="background-color: #ffffff;" class="bg-white border border-slate-200/90 shadow-sm rounded-full px-5 py-3 flex items-center justify-between sticky top-3 z-30">
     <a href="/" class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-sm">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
@@ -24,7 +24,7 @@
     </nav>
 
     <% if (user) { %>
-    <a href="/i" class="btn-primary-green text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold shadow">ড্যাশবোর্ড →</a>
+    <a href="/home" class="btn-primary-green text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold shadow">ড্যাশবোর্ড →</a>
     <% } else { %>
     <a href="/login" class="btn-primary-green text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold shadow">লগইন</a>
     <% } %>

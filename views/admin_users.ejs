@@ -70,17 +70,24 @@
         </div>
       </div>
 
-      <!-- Inline Controls: Add Balance + Input Total Income + Delete -->
+      <!-- Inline Controls: Add Balance + Full Audit + Delete -->
       <div class="pt-3 border-t border-rose-100 flex flex-wrap items-center justify-between gap-2">
-        <button type="button"
-                data-id="<%= u.id %>"
-                data-name="<%= u.name %>"
-                data-balance="<%= u.balance %>"
-                data-total="<%= u.total_earned %>"
-                onclick="openUserBalanceModal(this)"
-                class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-extrabold shadow-xs inline-flex items-center gap-1.5">
-          <i class="fa-solid fa-coins text-yellow-300"></i> Add Balance & Total Income
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button"
+                  data-id="<%= u.id %>"
+                  data-name="<%= u.name %>"
+                  data-balance="<%= u.balance %>"
+                  data-total="<%= u.total_earned %>"
+                  onclick="openUserBalanceModal(this)"
+                  class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-extrabold shadow-sm inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-coins text-yellow-300"></i> Add Balance & Total Income
+          </button>
+
+          <a href="/admin/audit?user_id=<%= u.id %>"
+             class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl font-extrabold shadow-sm inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> Full Audit
+          </a>
+        </div>
 
         <% if (!u.is_admin) { %>
         <form action="/admin/user/<%= u.id %>/delete" method="POST" onsubmit="return confirm('<%= u.name %> (<%= u.email %>) কে স্থায়ীভাবে ডিলিট করতে চান?')">

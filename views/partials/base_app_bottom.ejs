@@ -114,7 +114,7 @@
     <div class="p-4 border-t border-rose-100 bg-white space-y-2.5">
       <div class="flex items-center justify-between text-xs font-semibold text-rose-700 px-1">
         <a href="/menu" class="hover:underline">সকল পেজ</a>
-        <a href="/payout" class="hover:underline">উইথড্র →</a>
+        <a href="/withdraw" class="hover:underline">উইথড্র →</a>
       </div>
       <a href="/logout" class="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-colors">
         <i class="fa-solid fa-right-from-bracket"></i> লগআউট করুন
@@ -127,7 +127,7 @@
   <!-- Redesigned Animated Floating Bottom Navigation Bar -->
   <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none px-2 sm:px-4 pb-2 sm:pb-3">
     <nav class="pointer-events-auto max-w-2xl mx-auto rounded-3xl bg-white/95 backdrop-blur-lg border border-rose-200/80 shadow-[0_-4px_28px_-10px_rgba(190,18,60,0.28)] px-2 h-[68px] grid grid-cols-5 items-center text-[11px] font-semibold">
-      <a href="/i" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'home' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
+      <a href="/home" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'home' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
         <span class="ew-bnav-icon w-9 h-7 rounded-xl flex items-center justify-center transition-colors <%= active_nav == 'home' ? 'bg-gradient-to-br from-rose-100 to-rose-50 text-rose-600 shadow-sm' : '' %>">
           <i class="fa-solid fa-house text-[15px]"></i>
         </span>
@@ -135,7 +135,7 @@
         <% if (active_nav == 'home') { %><span class="w-4 h-1 rounded-full bg-gradient-to-r from-rose-500 to-rose-700"></span><% } %>
       </a>
 
-      <a href="/payout" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'payout' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
+      <a href="/withdraw" class="relative flex flex-col items-center justify-center gap-0.5 h-14 rounded-2xl transition-all duration-200 active:scale-90 <%= active_nav == 'payout' ? 'ew-bnav-active text-rose-600 font-extrabold' : 'text-slate-500 hover:text-rose-900' %>">
         <span class="ew-bnav-icon w-9 h-7 rounded-xl flex items-center justify-center transition-colors <%= active_nav == 'payout' ? 'bg-gradient-to-br from-rose-100 to-rose-50 text-rose-600 shadow-sm' : '' %>">
           <i class="fa-solid fa-wallet text-[15px]"></i>
         </span>

@@ -55,7 +55,7 @@
 </style>
 
 <!-- Sticky Editorial Top Bar (3-zone contract, zero-overflow on small phones) -->
-<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-rose-200/70">
+<header style="background-color: #ffffff;" class="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-sm">
   <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
     <a href="/" class="flex items-center gap-2 whitespace-nowrap shrink-0">
       <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-xs">
@@ -74,7 +74,7 @@
 
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <% if (user) { %>
-      <a href="/i" class="ew-btn-primary text-white px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0">
+      <a href="/home" class="ew-btn-primary text-white px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0">
         ড্যাশবোর্ড →
       </a>
       <% } else { %>
@@ -125,7 +125,7 @@
         </p>
 
         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-          <a href="<%= (user ? '/i' : '/signup') %>"
+          <a href="<%= (user ? '/home' : '/signup') %>"
              class="ew-btn-primary text-white px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2.5 whitespace-nowrap">
             <span><%= (user ? 'ড্যাশবোর্ডে প্রবেশ করুন' : 'ফ্রি অ্যাকাউন্ট খুলুন') %></span>
             <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -611,7 +611,7 @@
       </p>
     </div>
     <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
-      <a href="<%= (user ? '/i' : '/signup') %>" class="bg-white text-rose-950 hover:bg-rose-50 px-6 sm:px-7 py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-colors">
+      <a href="<%= (user ? '/home' : '/signup') %>" class="bg-white text-rose-950 hover:bg-rose-50 px-6 sm:px-7 py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-colors">
         <%= (user ? 'ড্যাশবোর্ডে যান →' : 'ফ্রি অ্যাকাউন্ট খুলুন →') %>
       </a>
       <a href="/login" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-colors">
@@ -653,7 +653,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <a href="<%= (user ? '/i' : '/signup') %>"
+          <a href="<%= (user ? '/home' : '/signup') %>"
              class="ew-btn-primary text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
             <span><%= (user ? 'ড্যাশবোর্ড খুলুন' : 'ফ্রি শুরু করুন') %></span>
             <i class="fa-solid fa-arrow-right text-[10px]"></i>
@@ -697,7 +697,7 @@
             <li><a href="<%= support_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 py-0.5 hover:text-rose-600 transition-colors"><i class="fa-brands fa-telegram text-sky-600"></i>টেলিগ্রাম সাপোর্ট</a></li>
             <li><a href="<%= channel_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 py-0.5 hover:text-rose-600 transition-colors"><i class="fa-solid fa-bullhorn text-rose-600 text-[11px]"></i>অফিশিয়াল চ্যানেল</a></li>
             <% if (user) { %>
-            <li><a href="/i" class="inline-block py-0.5 font-bold text-rose-700 hover:text-rose-600 transition-colors">আমার ড্যাশবোর্ড →</a></li>
+            <li><a href="/home" class="inline-block py-0.5 font-bold text-rose-700 hover:text-rose-600 transition-colors">আমার ড্যাশবোর্ড →</a></li>
             <% } else { %>
             <li><a href="/login" class="inline-block py-0.5 hover:text-rose-600 transition-colors">অ্যাকাউন্ট লগইন</a></li>
             <li><a href="/signup" class="inline-block py-0.5 font-bold text-rose-700 hover:text-rose-600 transition-colors">নতুন অ্যাকাউন্ট খুলুন →</a></li>

@@ -106,7 +106,7 @@
   const isPwaLaunch = params.get("pwa") === "1" || window.matchMedia("(display-mode: standalone)").matches;
   const alreadyShown = sessionStorage.getItem("iw_custom_splash_done") === "1";
 
-  const shouldShow = (params.get("pwa") === "1") || (!alreadyShown && (isPwaLaunch || window.location.pathname === "/i"));
+  const shouldShow = (params.get("pwa") === "1") || (!alreadyShown && (isPwaLaunch || window.location.pathname === "/home" || window.location.pathname === "/i"));
   if (!shouldShow) return;
 
   const screen = document.getElementById("iw-opening-screen");
@@ -137,7 +137,7 @@
         setTimeout(() => {
           screen.remove();
           if (params.get("pwa") === "1" && window.location.pathname === "/") {
-            window.location.replace("/i");
+            window.location.replace("/home");
           }
         }, 500);
       }, 180);

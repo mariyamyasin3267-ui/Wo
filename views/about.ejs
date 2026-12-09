@@ -1,5 +1,5 @@
 <%- include("partials/base_public_top", { pageTitle: "আমাদের সম্পর্কে - EverWork" }) %>
-<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-rose-200/70">
+<header style="background-color: #ffffff;" class="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-sm">
   <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-6">
     <a href="/" class="flex items-center gap-2.5 whitespace-nowrap shrink-0">
       <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-xs">
@@ -15,7 +15,7 @@
       <a href="/contact" class="hover:text-rose-600 whitespace-nowrap">যোগাযোগ</a>
     </nav>
 
-    <a href="<%= user ? '/i' : '/signup' %>" class="ew-btn-primary text-white px-5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0">
+    <a href="<%= user ? '/home' : '/signup' %>" class="ew-btn-primary text-white px-5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0">
       <%= user ? 'ড্যাশবোর্ড →' : 'ফ্রি জয়েন করুন →' %>
     </a>
   </div>
