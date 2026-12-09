@@ -174,12 +174,23 @@ CREATE TABLE IF NOT EXISTS public.pro_orders (
   package_name TEXT NOT NULL,
   amount DOUBLE PRECISION NOT NULL,
   duration_days INTEGER NOT NULL,
+  payment_gateway TEXT NOT NULL DEFAULT 'bkash',
+  payment_method TEXT NOT NULL DEFAULT 'bKash',
+  receiving_account TEXT DEFAULT '',
+  sender_number TEXT DEFAULT '',
   trx_id TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Safe migration if pro_orders table already exists
+ALTER TABLE public.pro_orders ADD COLUMN IF NOT EXISTS payment_gateway TEXT NOT NULL DEFAULT 'bkash';
+ALTER TABLE public.pro_orders ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'bKash';
+ALTER TABLE public.pro_orders ADD COLUMN IF NOT EXISTS receiving_account TEXT DEFAULT '';
+ALTER TABLE public.pro_orders ADD COLUMN IF NOT EXISTS sender_number TEXT DEFAULT '';
+
 CREATE INDEX IF NOT EXISTS idx_pro_orders_user ON public.pro_orders (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_pro_orders_status ON public.pro_orders (status, created_at DESC);
 
 -- 13. NOTICES
 CREATE TABLE IF NOT EXISTS public.notices (
@@ -333,7 +344,7 @@ NOTIFY pgrst, 'reload schema';
 -- =============================================================================
 INSERT INTO public.users (id, name, email, password_hash, referral_code, referred_by, balance, total_earned, is_admin, pro_plan, pro_expires_at)
 VALUES
-  (1, 'EverWork Admin', 'admin@infinitywork.com', 'a1b2c3d4e5f60708090a0b0c0d0e0f10$cb4c816557ccc245e2009d693919b0c9856e9910f61612d1b5c9f2d014e1aa07', 'ADMN9901', NULL, 1250.0, 2500.0, TRUE, 'high', NOW() + INTERVAL '10 days'),
+  (1, 'EverWork Admin', 'admin@infinitywork.com', 'a1b2c3d4e5f60708090a0b0c0d0e0f10$cb4c816557ccc245e2009d693919b0c9856e9910f61612d1b5c9f2d014e1aa07', 'ADMN9901', NULL, 1250.0, 2500.0, TRUE, 'royal', NOW() + INTERVAL '10 days'),
   (2, 'Arif Hasan', 'user@infinitywork.com', '101112131415161718191a1b1c1d1e1f$286b7ad4062b317b61279f3d798d9607087bb18db322998af8d5b11044f20848', 'ARIF1024', 'ADMN9901', 485.5, 620.5, FALSE, NULL, NULL)
 ON CONFLICT (email) DO NOTHING;
 
@@ -343,7 +354,15 @@ VALUES
   ('support_url', 'https://t.me/help_EverWork'),
   ('channel_url', 'https://t.me/EverWork_Official'),
   ('ig_rate', '25'),
-  ('fb_rate', '30')
+  ('fb_rate', '30'),
+  ('pg_bkash_enabled', '1'),
+  ('pg_bkash_account', '01618897806'),
+  ('pg_nagad_enabled', '0'),
+  ('pg_nagad_account', ''),
+  ('pg_rocket_enabled', '0'),
+  ('pg_rocket_account', ''),
+  ('pg_binance_enabled', '0'),
+  ('pg_binance_account', '')
 ON CONFLICT (key) DO NOTHING;
 
 INSERT INTO public.tasks (id, title, category, description, rate, task_link, is_active)
@@ -361,7 +380,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.notices (id, title, category, content, is_pinned)
 VALUES
   (1, 'সকল ইউজারের জন্য ০% চার্জে ফ্রি উইথড্র চালু!', 'গুরুত্বপূর্ণ', 'এখন থেকে বিকাশ, নগদ, রকেট ও বাইন্যান্সে কোনো প্রকার ফি ছাড়াই সরাসরি পেমেন্ট নিতে পারবেন। নিয়মিত মাইক্রো টাস্ক, টাইপিং ও কয়েন স্প্রিন্ট গেম খেলে আয় করুন।', TRUE),
-  (2, '৳৮,০০০ রেফারেল লিডারবোর্ড ইভেন্ট লাইভ!', 'ইভেন্ট', 'আপনার রেফার লিংক শেয়ার করে সক্রিয় বন্ধু জয়েন করালেই থাকছে আকর্ষণীয় ইভেন্ট পুরস্কার।', FALSE)
+  (2, 'নতুন রেফার বোনাস: ২০৳ ওয়েলকাম ও ১০% উইথড্র বোনাস!', 'রেফার আপডেট', 'আপনার রেফার লিংক দিয়ে বন্ধু জয়েন করলে বন্ধু পাবে ২০৳ এবং আপনি পাবেন ৫৳ + বন্ধুর প্রতিটি উইথড্র অ্যামাউন্টের ১০% আজীবন বোনাস!', FALSE)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.reviews (id, user_id, reviewer_name, rating, comment, display_date, is_admin_post)

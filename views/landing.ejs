@@ -620,32 +620,96 @@
     </div>
   </section>
 
-  <!-- 8. QUIET FOOTER -->
-  <footer class="pt-8 border-t border-rose-200/80 space-y-6 text-xs text-rose-800">
-    <div class="grid sm:grid-cols-4 gap-6">
-      <div class="sm:col-span-2 space-y-2">
-        <div class="font-extrabold text-base text-rose-950">EverWork</div>
-        <p class="leading-relaxed max-w-sm">
-          কোনো ডিপোজিট ছাড়াই সৎ পরিশ্রম ও ডিজিটাল কাজের মাধ্যমে আয়ের বিশ্বস্ত প্ল্যাটফর্ম।
+  <!-- 8. EDITORIAL FOOTER -->
+  <footer class="rounded-3xl bg-white border border-rose-200/90 shadow-sm overflow-hidden">
+    <div class="p-6 sm:p-10 grid lg:grid-cols-12 gap-8 lg:gap-10">
+      <!-- Brand & Platform Summary -->
+      <div class="lg:col-span-5 space-y-4">
+        <a href="/" class="inline-flex items-center gap-2.5 group">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
+          </span>
+          <div>
+            <div class="font-extrabold text-lg tracking-tight text-rose-950 leading-none">EverWork</div>
+            <div class="text-[11px] font-semibold text-rose-600 mt-1">সৎ পরিশ্রম ও অনলাইন কাজের মাধ্যম</div>
+          </div>
+        </a>
+
+        <p class="text-xs sm:text-sm text-rose-900/80 leading-relaxed max-w-sm">
+          কোনো ডিপোজিট, জয়েনিং ফি বা বিনিয়োগ ছাড়াই শিক্ষার্থী ও ফ্রিল্যান্সারদের জন্য প্রতিদিন ফ্রিতে কাজ করে নিরাপদে আয় করার বিশ্বস্ত প্ল্যাটফর্ম।
         </p>
+
+        <div class="pt-1 border-t border-rose-100 max-w-sm space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600">০% চার্জে পেমেন্ট মাধ্যম</div>
+          <div class="text-xs font-bold text-rose-950 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span>bKash</span>
+            <span class="text-rose-300" aria-hidden="true">·</span>
+            <span>Nagad</span>
+            <span class="text-rose-300" aria-hidden="true">·</span>
+            <span>Rocket</span>
+            <span class="text-rose-300" aria-hidden="true">·</span>
+            <span>Binance</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <a href="<%= (user ? '/i' : '/signup') %>"
+             class="ew-btn-primary text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+            <span><%= (user ? 'ড্যাশবোর্ড খুলুন' : 'ফ্রি শুরু করুন') %></span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+          <a href="/app"
+             class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/70 hover:border-rose-300 text-rose-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-mobile-screen-button text-rose-600"></i>
+            <span>অফিশিয়াল অ্যাপ</span>
+          </a>
+        </div>
       </div>
-      <div class="space-y-1.5">
-        <div class="font-bold text-rose-950">প্ল্যাটফর্ম</div>
-        <div><a href="/about" class="hover:text-rose-600">আমাদের সম্পর্কে</a></div>
-        <div><a href="/notice" class="hover:text-rose-600">নোটিশ বোর্ড</a></div>
-        <div><a href="/review" class="hover:text-rose-600">ইউজার রিভিউ</a></div>
-        <div><a href="/app" class="hover:text-rose-600">অ্যাপ ডাউনলোড</a></div>
-      </div>
-      <div class="space-y-1.5">
-        <div class="font-bold text-rose-950">সহায়তা</div>
-        <div><a href="/contact" class="hover:text-rose-600">যোগাযোগ ও প্রমোশন</a></div>
-        <div><a href="<%= support_url %>" target="_blank" rel="noopener" class="hover:text-rose-600">টেলিগ্রাম সাপোর্ট</a></div>
-        <div><a href="<%= channel_url %>" target="_blank" rel="noopener" class="hover:text-rose-600">অফিশিয়াল চ্যানেল</a></div>
+
+      <!-- Structured Navigation Columns -->
+      <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8 text-xs">
+        <div class="space-y-2.5">
+          <h3 class="font-extrabold text-sm text-rose-950">কাজের মাধ্যম</h3>
+          <ul class="space-y-1.5 text-rose-800/90 font-medium">
+            <li><a href="/work" class="inline-block py-0.5 hover:text-rose-600 transition-colors">সকল কাজের তালিকা</a></li>
+            <li><a href="/task" class="inline-block py-0.5 hover:text-rose-600 transition-colors">মাইক্রো টাস্ক</a></li>
+            <li><a href="/premium" class="inline-block py-0.5 hover:text-rose-600 transition-colors">স্পেশাল টাস্ক</a></li>
+            <li><a href="/work/typing" class="inline-block py-0.5 hover:text-rose-600 transition-colors">টাইপিং জব</a></li>
+            <li><a href="/pro" class="inline-block py-0.5 hover:text-rose-600 transition-colors">Pro পাসসমূহ</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="font-extrabold text-sm text-rose-950">প্ল্যাটফর্ম</h3>
+          <ul class="space-y-1.5 text-rose-800/90 font-medium">
+            <li><a href="/about" class="inline-block py-0.5 hover:text-rose-600 transition-colors">আমাদের সম্পর্কে</a></li>
+            <li><a href="/review" class="inline-block py-0.5 hover:text-rose-600 transition-colors">পেমেন্ট প্রুফ ও রিভিউ</a></li>
+            <li><a href="/notice" class="inline-block py-0.5 hover:text-rose-600 transition-colors">অফিশিয়াল নোটিশ</a></li>
+            <li><a href="/leaderboard" class="inline-block py-0.5 hover:text-rose-600 transition-colors">টপ আর্নার লিডারবোর্ড</a></li>
+            <li><a href="/refer" class="inline-block py-0.5 hover:text-rose-600 transition-colors">রেফার ও বোনাস (৳২০)</a></li>
+          </ul>
+        </div>
+
+        <div class="col-span-2 sm:col-span-1 space-y-2.5">
+          <h3 class="font-extrabold text-sm text-rose-950">সহায়তা ও অ্যাকাউন্ট</h3>
+          <ul class="space-y-1.5 text-rose-800/90 font-medium">
+            <li><a href="/contact" class="inline-block py-0.5 hover:text-rose-600 transition-colors">যোগাযোগ ও প্রমোশন</a></li>
+            <li><a href="<%= support_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 py-0.5 hover:text-rose-600 transition-colors"><i class="fa-brands fa-telegram text-sky-600"></i>টেলিগ্রাম সাপোর্ট</a></li>
+            <li><a href="<%= channel_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 py-0.5 hover:text-rose-600 transition-colors"><i class="fa-solid fa-bullhorn text-rose-600 text-[11px]"></i>অফিশিয়াল চ্যানেল</a></li>
+            <% if (user) { %>
+            <li><a href="/i" class="inline-block py-0.5 font-bold text-rose-700 hover:text-rose-600 transition-colors">আমার ড্যাশবোর্ড →</a></li>
+            <% } else { %>
+            <li><a href="/login" class="inline-block py-0.5 hover:text-rose-600 transition-colors">অ্যাকাউন্ট লগইন</a></li>
+            <li><a href="/signup" class="inline-block py-0.5 font-bold text-rose-700 hover:text-rose-600 transition-colors">নতুন অ্যাকাউন্ট খুলুন →</a></li>
+            <% } %>
+          </ul>
+        </div>
       </div>
     </div>
-    <div class="pt-4 border-t border-rose-200/60 flex flex-wrap items-center justify-between gap-2">
-      <span class="font-semibold">© 2026 EverWork</span>
-      <span>কাজ করুন · আয় করুন · ০% ফি পেমেন্ট</span>
+
+    <div class="bg-rose-50/75 border-t border-rose-200/70 px-6 sm:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-800/90">
+      <div class="font-bold text-rose-950">© 2026 EverWork · সর্বস্বত্ব সংরক্ষিত</div>
+      <div class="text-center sm:text-right font-medium">১০০% ডিপোজিটমুক্ত কাজ · ০% ফি পেমেন্ট · বিশ্বস্ত অনলাইন আর্নিং</div>
     </div>
   </footer>
 </main>
