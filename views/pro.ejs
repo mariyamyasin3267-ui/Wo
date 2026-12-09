@@ -26,7 +26,7 @@ const PRO_TIERS = [
       "Special Task (35+ প্রজেক্ট) সম্পূর্ণ আনলক",
       "0% ফিতে bKash, Nagad, Rocket ও Binance",
       "টাইপিং ও কয়েন স্প্রিন্ট কাজে ফুল অ্যাক্সেস",
-      "Silver ব্যাজ ও Telegram Live Support সহায়তা"
+      "Silver ব্যাজ ও Telegram Live Support"
     ]
   },
   {
@@ -37,7 +37,7 @@ const PRO_TIERS = [
     days: 10,
     daily_claim: 22,
     total_claim: 220,
-    min_withdraw: 120,
+    min_withdraw: 100,
     hook: "৳180 প্যাকেজে ৳220 ডেইলি বোনাস (+৳40 বেশি ফেরত!)",
     featured: false,
     dark: false,
@@ -47,13 +47,13 @@ const PRO_TIERS = [
     cardClass: "bg-white border border-amber-200 text-rose-950",
     features: [
       "0 রেফারে আনলিমিটেড টাকা উত্তোলন সুবিধা",
-      "সর্বনিম্ন মাত্র ৳120 হলেই পেমেন্ট রিকুয়েস্ট",
+      "সর্বনিম্ন মাত্র ৳100 হলেই সরাসরি Withdrawal",
       "প্রতিদিন ফ্রি বোনাস ৳22 (10 দিনে মোট ৳220)",
       "10 দিনের সম্পূর্ণ Gold Pass ভ্যালিডিটি",
       "Special Task (AI, অ্যাপ অডিট ও ভয়েস) আনলক",
       "0% উইথড্র চার্জে সম্পূর্ণ ব্যালেন্স প্রাপ্তি",
       "টাস্ক ও জব পোস্টার রিভিউতে অগ্রাধিকার",
-      "Gold মেম্বার ব্যাজ ও 24/7 টেলিগ্রাম সাপোর্ট"
+      "Gold ব্যাজ ও 24/7 Telegram Live Support"
     ]
   },
   {
@@ -107,7 +107,7 @@ const PRO_TIERS = [
       "সব Special Task ও নতুন বেটা কাজে প্রথম অ্যাক্সেস",
       "এক্সপ্রেস পেমেন্ট কিউতে দ্রুত অ্যাপ্রুভাল",
       "আসন্ন Gmail ও GitHub মার্কেটপ্লেসে অগ্রাধিকার",
-      "Diamond Elite ব্যাজ ও VIP টেলিগ্রাম সাপোর্ট"
+      "Diamond Elite ব্যাজ ও VIP Telegram Live Support"
     ]
   },
   {
@@ -142,35 +142,14 @@ const PRO_TIERS = [
 
 <div class="max-w-6xl mx-auto space-y-6 pb-8 w-full min-w-0">
   <!-- 1. HIGH-HOOK MEMBERSHIP HERO -->
-  <section class="bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-7 shadow-sm">
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-      <div class="space-y-3 min-w-0 flex-1">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
-          রেফার ঝামেলা ছাড়াই দ্রুত Withdrawal — সাথে প্রতিদিন ৳85 পর্যন্ত ফ্রি বোনাস!
-        </h1>
+  <section class="bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-7 shadow-sm space-y-3">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
+      রেফার ঝামেলা ছাড়াই দ্রুত Withdrawal — সাথে প্রতিদিন ৳85 পর্যন্ত ফ্রি বোনাস!
+    </h1>
 
-        <p class="text-xs sm:text-sm text-rose-800/85 leading-relaxed max-w-2xl">
-          <b>ফ্রিতে কাজ করেও নিয়মিত পেমেন্ট তুলতে পারবেন।</b> তবে Pro Pass নিলে ডেইলি ক্লেইম থেকেই প্যাকেজ মূল্যের <b>2x থেকে 3x বেশি</b> টাকা ফেরত পাবেন, 0 রেফার শর্তে টাকা তুলতে পারবেন এবং মাত্র <b>৳30 থেকে সরাসরি Withdrawal</b> ও সব Special Task আনলক হবে।
-        </p>
-
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-bold text-rose-900 tabular-nums">
-          <span>0 Refer Withdrawal</span>
-          <span class="text-rose-300" aria-hidden="true">·</span>
-          <span>৳30 থেকে সরাসরি Withdrawal</span>
-          <span class="text-rose-300" aria-hidden="true">·</span>
-          <span>প্রতি প্যাকেজে 8টি Pro সুবিধা</span>
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-center gap-2.5 shrink-0">
-        <a href="<%= support_url %>" target="_blank" rel="noopener noreferrer"
-           class="min-h-[46px] px-5 py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap">
-          <i class="fa-brands fa-telegram text-sky-600 text-lg"></i>
-          <span>Telegram Live Support</span>
-        </a>
-        <span class="text-[11px] font-semibold text-rose-700/85 text-center lg:text-right">যেকোনো প্রশ্ন বা পেমেন্ট সহায়তায় সরাসরি মেসেজ করুন</span>
-      </div>
-    </div>
+    <p class="text-xs sm:text-sm text-rose-800/85 leading-relaxed max-w-3xl">
+      <b>ফ্রিতে কাজ করেও নিয়মিত পেমেন্ট তুলতে পারবেন।</b> তবে Pro Pass নিলে ডেইলি ক্লেইম থেকেই প্যাকেজ মূল্যের <b>2x থেকে 3x বেশি</b> টাকা ফেরত পাবেন, 0 রেফার শর্তে টাকা তুলতে পারবেন এবং মাত্র <b>৳30 থেকে সরাসরি Withdrawal</b> ও সব Special Task আনলক হবে।
+    </p>
   </section>
 
   <!-- 2. ACTIVE PRO STATUS + DAILY FREE CLAIM CARD -->

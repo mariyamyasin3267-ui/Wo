@@ -63,7 +63,7 @@ app.use(async (_req: Request, res: Response, next) => {
 
 const PRO_PACKAGES: Record<string, any> = {
   silver: { key: "silver", name: "Silver Pass", price: 100.0, days: 7, daily_claim: 12.0, min_withdraw: 200.0 },
-  gold: { key: "gold", name: "Gold Pass", price: 180.0, days: 10, daily_claim: 22.0, min_withdraw: 120.0 },
+  gold: { key: "gold", name: "Gold Pass", price: 180.0, days: 10, daily_claim: 22.0, min_withdraw: 100.0 },
   platinum: { key: "platinum", name: "Platinum Pro", price: 300.0, days: 14, daily_claim: 35.0, min_withdraw: 50.0 },
   diamond: { key: "diamond", name: "Diamond Elite", price: 500.0, days: 21, daily_claim: 55.0, min_withdraw: 50.0 },
   royal: { key: "royal", name: "Royal Sovereign", price: 800.0, days: 30, daily_claim: 85.0, min_withdraw: 30.0 },
