@@ -4,23 +4,27 @@ let rrIndex = 0;
 
 export async function uploadWithLoadBalancer(
   imageBytes: Buffer | null | undefined
-): Promise<[string | null, boolean]> {
+): Promise<[string | null, boolean, boolean]> {
   if (!imageBytes || imageBytes.length === 0) {
-    return [null, true];
+    return [null, true, false];
   }
 
   let keys: any[] = [];
   try {
-    keys = await db.select("imgbb_keys", {
-      filters: { is_active: "true" },
+    const allKeys = await db.select("imgbb_keys", {
       order: "usage_count.asc,id.asc",
+    });
+    keys = (allKeys || []).filter((k: any) => {
+      const active = k?.is_active;
+      const cleanKey = String(k?.api_key || "").trim();
+      return (active === true || active === "true" || active === 1 || active === "1") && cleanKey.length > 0;
     });
   } catch {
     keys = [];
   }
 
   if (!keys.length) {
-    return [null, true];
+    return [null, true, false];
   }
 
   const total = keys.length;
@@ -30,42 +34,58 @@ export async function uploadWithLoadBalancer(
   const encodedImage = imageBytes.toString("base64");
 
   for (const keyRow of ordered) {
+    const cleanKey = String(keyRow.api_key || "").trim().replace(/^["']|["']$/g, "");
+    if (!cleanKey) continue;
+
     try {
-      const form = new URLSearchParams();
-      form.append("key", keyRow.api_key);
+      const form = new FormData();
       form.append("image", encodedImage);
-      const resp = await fetch("https://api.imgbb.com/1/upload", {
+
+      const resp = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(cleanKey)}`, {
         method: "POST",
         body: form,
+        signal: AbortSignal.timeout(25000),
       });
-      const result: any = await resp.json();
-      if (resp.ok && result?.success) {
-        await db.update(
-          "imgbb_keys",
-          { id: keyRow.id },
-          {
-            usage_count: (keyRow.usage_count || 0) + 1,
-            last_used_at: new Date().toISOString(),
-          }
-        );
-        return [result.data.url, false];
+
+      const rawText = await resp.text();
+      let result: any = null;
+      try {
+        result = JSON.parse(rawText);
+      } catch {
+        result = null;
+      }
+
+      const uploadedUrl = result?.data?.display_url || result?.data?.url;
+      if (resp.ok && result?.success && uploadedUrl) {
+        try {
+          await db.update(
+            "imgbb_keys",
+            { id: keyRow.id },
+            {
+              usage_count: Number(keyRow.usage_count || 0) + 1,
+            }
+          );
+        } catch {}
+        return [String(uploadedUrl), false, false];
       } else {
-        await db.update(
-          "imgbb_keys",
-          { id: keyRow.id },
-          { fail_count: (keyRow.fail_count || 0) + 1 }
-        );
+        try {
+          await db.update(
+            "imgbb_keys",
+            { id: keyRow.id },
+            { fail_count: Number(keyRow.fail_count || 0) + 1 }
+          );
+        } catch {}
       }
     } catch {
       try {
         await db.update(
           "imgbb_keys",
           { id: keyRow.id },
-          { fail_count: (keyRow.fail_count || 0) + 1 }
+          { fail_count: Number(keyRow.fail_count || 0) + 1 }
         );
       } catch {}
     }
   }
 
-  return [null, true];
+  return [null, true, true];
 }
