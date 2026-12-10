@@ -409,7 +409,12 @@ app.post("/signup", async (req: Request, res: Response) => {
     initialBalance = REFERRAL_NEW_USER_BONUS;
   }
 
-  const newRefCode = generateReferralCode(name);
+  let newRefCode = generateReferralCode();
+  for (let tries = 0; tries < 10; tries++) {
+    const clash = await db.select("users", { filters: { referral_code: newRefCode }, single: true });
+    if (!clash) break;
+    newRefCode = generateReferralCode();
+  }
   const newLockToken = crypto.randomBytes(16).toString("hex");
   const newUser = await db.insert("users", {
     name: String(name).trim(),
@@ -584,7 +589,16 @@ app.get("/leaderboard", async (req: Request, res: Response) => {
     }
   }
 
-  const enrichedUsers = allUsers.map((u: any, idx: number) => {
+  const nonAdminUsers = allUsers.filter((u: any) => {
+    const isAdm =
+      u.is_admin === true ||
+      u.is_admin === 1 ||
+      String(u.is_admin || "").trim().toLowerCase() === "true" ||
+      String(u.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+    return !isAdm;
+  });
+
+  const enrichedUsers = nonAdminUsers.map((u: any, idx: number) => {
     const code = String(u.referral_code || "").trim().toUpperCase();
     return {
       id: u.id,
@@ -603,7 +617,7 @@ app.get("/leaderboard", async (req: Request, res: Response) => {
 
   let myRank: number | null = null;
   let nextRankGap = 0;
-  if (user) {
+  if (user && !user.is_admin) {
     const myIdx = enrichedUsers.findIndex((u) => u.is_me);
     if (myIdx >= 0) {
       myRank = myIdx + 1;
@@ -614,16 +628,16 @@ app.get("/leaderboard", async (req: Request, res: Response) => {
     }
   }
 
-  const leaders = enrichedUsers.slice(0, 25).map((u, i) => ({ ...u, rank: i + 1 }));
+  const leaders = enrichedUsers.slice(0, 10).map((u, i) => ({ ...u, rank: i + 1 }));
   const top3 = leaders.slice(0, 3);
 
   const topReferrers = [...enrichedUsers]
     .sort((a, b) => b.ref_count - a.ref_count || b.amount - a.amount)
-    .slice(0, 15)
+    .slice(0, 10)
     .map((u, i) => ({ ...u, rank: i + 1 }));
 
-  const totalDistributed = allUsers.reduce((acc, u) => acc + Number(u.total_earned || 0), 0);
-  const totalEarnersCount = allUsers.filter((u) => Number(u.total_earned || 0) > 0).length;
+  const totalDistributed = nonAdminUsers.reduce((acc, u) => acc + Number(u.total_earned || 0), 0);
+  const totalEarnersCount = nonAdminUsers.filter((u) => Number(u.total_earned || 0) > 0).length;
   const peakEarnerAmount = top3[0] ? top3[0].amount : 0;
 
   res.render("leaderboard", {
@@ -1783,12 +1797,13 @@ app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Respon
   const [allPayouts, allUsers] = await Promise.all([db.select("payouts", { order: "created_at.desc" }), safeSelect("users")]);
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
   const activePayouts = allPayouts.filter((p: any) => String(p.status || "").toLowerCase() !== "rejected");
-  const statusReq = String(req.query.status || "pending");
+  const statusReq = String(req.query.status || "pending").toLowerCase();
   const statusFilter = ["pending", "paid", "all"].includes(statusReq) ? statusReq : "pending";
-  const filtered = (statusFilter === "all" ? activePayouts : activePayouts.filter((p: any) => p.status === statusFilter)).map((p: any) => {
+  const filtered = (statusFilter === "all" ? activePayouts : activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === statusFilter)).map((p: any) => {
     const u = userMap[p.user_id] || {};
     return {
       ...p,
+      status: String(p.status || "pending").toLowerCase(),
       user_name: u.name || `User #${p.user_id}`,
       user_email: u.email || "",
       formatted_date: String(p.created_at || "").slice(0, 16).replace("T", " "),
@@ -1800,12 +1815,12 @@ app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Respon
     payouts: filtered,
     counts: {
       all: activePayouts.length,
-      pending: activePayouts.filter((p: any) => p.status === "pending").length,
-      paid: activePayouts.filter((p: any) => p.status === "paid").length,
+      pending: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "pending").length,
+      paid: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "paid").length,
     },
     status_filter: statusFilter,
-    pending_total_amt: activePayouts.filter((p: any) => p.status === "pending").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
-    paid_total_amt: activePayouts.filter((p: any) => p.status === "paid").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+    pending_total_amt: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "pending").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+    paid_total_amt: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "paid").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
   });
 });
 
@@ -1885,7 +1900,7 @@ app.post("/admin/withdrew/:payoutId/:action", upload.single("proof_image"), asyn
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
   const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
-  if (!p || p.status !== "pending") return redirectWithFlash(req, res, "/admin/withdrew", "রিকুয়েস্টটি আগেই প্রসেস করা আছে।", "info");
+  if (!p || String(p.status || "").trim().toLowerCase() !== "pending") return redirectWithFlash(req, res, "/admin/withdrew", "রিকুয়েস্টটি আগেই প্রসেস করা আছে।", "info");
 
   if (req.params.action === "paid") {
     const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);
@@ -1913,7 +1928,7 @@ app.post("/admin/payout/:payoutId/:action", upload.single("proof_image"), async 
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
   const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
-  if (!p || p.status !== "pending") return redirectWithFlash(req, res, "/admin", "পেইমেন্ট আগেই আপডেট হয়েছে।", "info");
+  if (!p || String(p.status || "").trim().toLowerCase() !== "pending") return redirectWithFlash(req, res, "/admin", "পেইমেন্ট আগেই আপডেট হয়েছে।", "info");
 
   if (req.params.action === "paid") {
     const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);

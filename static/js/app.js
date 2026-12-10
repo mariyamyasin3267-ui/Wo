@@ -152,12 +152,13 @@ function dismissFlashToast(el) {
 }
 
 function initAntiDoubleClick() {
-  const CLICKABLE_SEL = "button, a, [role='button'], input[type='submit'], input[type='button'], [onclick]";
+  const CLICKABLE_SEL = "button, a, [role='button'], input[type='submit'], input[type='button']";
 
   // 1. Prevent accidental rapid double-clicks / double-taps on any button or link sitewide
   document.addEventListener(
     "click",
     (e) => {
+      if (e.target && (e.target.type === "file" || (e.target.closest && e.target.closest("label")))) return;
       const target = e.target && e.target.closest ? e.target.closest(CLICKABLE_SEL) : null;
       if (!target) return;
 
@@ -178,7 +179,7 @@ function initAntiDoubleClick() {
         e.stopImmediatePropagation();
         return false;
       }
-      target.dataset.ewBusyUntil = String(now + 900);
+      target.dataset.ewBusyUntil = String(now + 700);
     },
     true
   );
@@ -187,7 +188,7 @@ function initAntiDoubleClick() {
   document.addEventListener(
     "dblclick",
     (e) => {
-      const target = e.target && e.target.closest ? e.target.closest(CLICKABLE_SEL + ", label") : null;
+      const target = e.target && e.target.closest ? e.target.closest(CLICKABLE_SEL) : null;
       if (!target) return;
       if (target.id === "btn-jump" || target.id === "btn-duck" || target.id === "runner-canvas") return;
       e.preventDefault();

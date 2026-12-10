@@ -29,10 +29,8 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   }
 }
 
-export function generateReferralCode(name: string): string {
-  const clean = (name || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const prefix = clean.slice(0, 4) || "INF";
-  return `${prefix}${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+export function generateReferralCode(_name = ""): string {
+  return String(crypto.randomInt(100000, 1000000));
 }
 
 function signPayload(payloadB64: string): string {

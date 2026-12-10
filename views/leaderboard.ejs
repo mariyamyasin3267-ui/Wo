@@ -24,7 +24,7 @@
       <div>
         <div class="text-[10px] font-semibold text-slate-400">মোট আয়</div>
         <div class="text-sm font-extrabold text-white font-mono tabular-nums leading-none mt-0.5">
-          ৳<%= Number(my_earned || 0).toFixed(2) %>
+          ৳<%= Number(my_earned || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
         </div>
       </div>
     </div>
@@ -71,7 +71,7 @@
           <div class="text-right">
             <div class="text-[10px] font-semibold <%= isFirst ? 'text-rose-200' : 'text-slate-500' %>">মোট আয়</div>
             <div class="text-xl font-extrabold font-mono <%= isFirst ? 'text-amber-300' : 'text-rose-700' %>">
-              ৳<%= Number(champ.amount || 0).toFixed(2) %>
+              ৳<%= Number(champ.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
             </div>
           </div>
         </div>
@@ -82,7 +82,7 @@
   <% } %>
 
   <!-- 3. YOUR RANK PROGRESS STRIP -->
-  <% if (user) { %>
+  <% if (user && !user.is_admin) { %>
   <section class="bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div class="space-y-0.5">
       <div class="text-sm font-extrabold text-slate-950">
@@ -169,7 +169,7 @@
               <span class="font-mono tabular-nums"><%= row.joined_date || '2026' %></span>
             </td>
             <td class="py-3 text-right tabular-nums whitespace-nowrap">
-              <div class="font-extrabold text-sm text-slate-950 font-mono">৳<%= Number(row.amount || 0).toFixed(2) %></div>
+              <div class="font-extrabold text-sm text-slate-950 font-mono">৳<%= Number(row.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
               <div class="w-20 sm:w-28 h-1 bg-slate-100 rounded-full overflow-hidden ml-auto mt-1">
                 <div class="h-full bg-rose-600 rounded-full" style="width: <%= pctOfTop %>%"></div>
               </div>

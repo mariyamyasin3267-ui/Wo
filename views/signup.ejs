@@ -86,8 +86,8 @@
           <label for="signup-ref" class="text-xs font-bold text-rose-900 block mb-1">রেফারেল কোড (ঐচ্ছিক · থাকলে ৳২০ বোনাস)</label>
           <div class="relative">
             <i class="fa-solid fa-gift absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500 text-xs"></i>
-            <input id="signup-ref" type="text" name="referral_code" value="<%= typeof ref_code !== 'undefined' ? ref_code : '' %>" placeholder="রেফার কোড থাকলে লিখুন"
-                   class="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/35 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-base sm:text-sm uppercase" />
+            <input id="signup-ref" type="text" inputmode="numeric" maxlength="6" name="referral_code" value="<%= typeof ref_code !== 'undefined' ? ref_code : '' %>" placeholder="৬ সংখ্যার রেফার কোড থাকলে লিখুন"
+                   class="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/35 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-base sm:text-sm font-mono" />
           </div>
         </div>
 
