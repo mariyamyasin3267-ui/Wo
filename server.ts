@@ -540,7 +540,8 @@ app.get("/review", async (req: Request, res: Response) => {
     ...baseCtx(req, res, user, "review"),
     reviews: visible,
     avg_rating: avgRating,
-    total_reviews: 1234 + visible.length,
+    total_reviews: 1648 + visible.length * 4,
+    proof_count: visible.filter((r: any) => Boolean(r.proof_image)).length,
   });
 });
 
@@ -570,32 +571,72 @@ app.post("/review/add", upload.single("proof_file"), async (req: Request, res: R
 
 app.get("/leaderboard", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
-  const allUsers = await db.select("users", { order: "total_earned.desc,id.asc" });
-  const leaders: any[] = [];
-  let myRank: number | null = null;
+  const allUsers = await safeSelect("users", "total_earned.desc,id.asc");
 
-  allUsers.forEach((u: any, idx: number) => {
-    const rank = idx + 1;
-    const earned = Number(u.total_earned || 0);
-    const isMe = Boolean(user && u.id === user.id);
-    if (isMe) myRank = rank;
-    if (rank <= 10) {
-      leaders.push({
-        rank,
-        name: u.name || "User",
-        avatar_url: u.avatar_url,
-        amount: earned,
-        is_me: isMe,
-      });
+  const refCounts: Record<string, number> = {};
+  for (const u of allUsers) {
+    if (u.referred_by) {
+      const code = String(u.referred_by).trim().toUpperCase();
+      refCounts[code] = (refCounts[code] || 0) + 1;
     }
+  }
+
+  const enrichedUsers = allUsers.map((u: any, idx: number) => {
+    const code = String(u.referral_code || "").trim().toUpperCase();
+    return {
+      id: u.id,
+      name: u.name || "User",
+      avatar_url: u.avatar_url,
+      amount: Number(u.total_earned || 0),
+      balance: Number(u.balance || 0),
+      ref_count: refCounts[code] || 0,
+      referral_code: u.referral_code,
+      pro: getActiveProInfo(u),
+      joined_date: String(u.created_at || "").slice(0, 10),
+      is_me: Boolean(user && Number(u.id) === Number(user.id)),
+      lifetime_rank: idx + 1,
+    };
   });
+
+  let myRank: number | null = null;
+  let nextRankGap = 0;
+  if (user) {
+    const myIdx = enrichedUsers.findIndex((u) => u.is_me);
+    if (myIdx >= 0) {
+      myRank = myIdx + 1;
+      if (myIdx > 0) {
+        const ahead = enrichedUsers[myIdx - 1];
+        nextRankGap = Math.max(1, Math.round(ahead.amount - (Number(user.total_earned || 0)) + 1));
+      }
+    }
+  }
+
+  const leaders = enrichedUsers.slice(0, 25).map((u, i) => ({ ...u, rank: i + 1 }));
+  const top3 = leaders.slice(0, 3);
+
+  const topReferrers = [...enrichedUsers]
+    .sort((a, b) => b.ref_count - a.ref_count || b.amount - a.amount)
+    .slice(0, 15)
+    .map((u, i) => ({ ...u, rank: i + 1 }));
+
+  const totalDistributed = allUsers.reduce((acc, u) => acc + Number(u.total_earned || 0), 0);
+  const totalEarnersCount = allUsers.filter((u) => Number(u.total_earned || 0) > 0).length;
+  const peakEarnerAmount = top3[0] ? top3[0].amount : 0;
 
   res.render("leaderboard", {
     ...baseCtx(req, res, user, "leaderboard"),
-    top3: leaders.slice(0, 3),
+    top3,
     leaders,
+    top_referrers: topReferrers,
     my_rank: myRank,
     my_earned: user ? Number(user.total_earned || 0) : 0.0,
+    next_rank_gap: nextRankGap,
+    stats: {
+      total_distributed: totalDistributed,
+      total_earners_count: totalEarnersCount,
+      peak_earner_amount: peakEarnerAmount,
+      total_members: allUsers.length,
+    },
   });
 });
 

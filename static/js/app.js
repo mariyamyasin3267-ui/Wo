@@ -143,21 +143,93 @@ function persistDeviceLockFromCookie() {
   }
 }
 
+function dismissFlashToast(el) {
+  const toast = el && el.closest ? el.closest(".iw-flash-toast") : el;
+  if (!toast || toast.dataset.dismissing === "1") return;
+  toast.dataset.dismissing = "1";
+  toast.classList.add("opacity-0", "-translate-y-3", "sm:translate-x-6");
+  setTimeout(() => toast.remove(), 320);
+}
+
+function initAntiDoubleClick() {
+  // 1. Prevent rapid double-click / double-tap triggers on buttons & navigation links sitewide
+  document.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+      if (!target) return;
+
+      // Allow rapid taps on runner game controls, star ratings, modal backdrops, and explicit rapid buttons
+      if (
+        target.dataset.allowRapid === "true" ||
+        target.id === "btn-jump" ||
+        target.id === "btn-duck" ||
+        target.id === "runner-canvas" ||
+        target.classList.contains("star-btn")
+      ) {
+        return;
+      }
+
+      // Skip disabling submit buttons inside click so native form submit proceeds once
+      const now = Date.now();
+      const lockedUntil = Number(target.dataset.ewBusyUntil || 0);
+      if (lockedUntil > now) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      target.dataset.ewBusyUntil = String(now + 480);
+    },
+    true
+  );
+
+  // 2. Prevent double-click text selection / browser dblclick events on interactive controls
+  document.addEventListener("dblclick", (e) => {
+    const target = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+    if (target) e.preventDefault();
+  });
+
+  // 3. Prevent duplicate form submissions across the entire site
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (!form || form.dataset.allowMultiSubmit === "true") return;
+    if (form.dataset.ewSubmitting === "1") {
+      e.preventDefault();
+      return;
+    }
+    form.dataset.ewSubmitting = "1";
+    const submitBtns = form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]');
+    submitBtns.forEach((btn) => {
+      btn.dataset.ewOrigDisabled = btn.disabled ? "1" : "0";
+      btn.disabled = true;
+      btn.classList.add("opacity-75", "cursor-wait");
+    });
+    // Safety restore in case submission is a file download or cancelled navigation
+    setTimeout(() => {
+      form.dataset.ewSubmitting = "0";
+      submitBtns.forEach((btn) => {
+        if (btn.dataset.ewOrigDisabled !== "1") btn.disabled = false;
+        btn.classList.remove("opacity-75", "cursor-wait");
+      });
+    }, 6000);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   getOrCreateDeviceId();
   persistDeviceLockFromCookie();
+  initAntiDoubleClick();
 
-  // 2. Auto-hide Top-Left Animated Flash Toasts
+  // 2. Auto-show & Auto-hide Redesigned Flash Toasts
   const toasts = document.querySelectorAll(".iw-flash-toast");
   toasts.forEach((toast, idx) => {
     setTimeout(() => {
-      toast.classList.remove("opacity-0", "-translate-x-8");
-      toast.classList.add("opacity-100", "translate-x-0");
-    }, idx * 100 + 30);
+      toast.classList.remove("opacity-0", "-translate-y-3", "sm:translate-x-6");
+      toast.classList.add("opacity-100", "translate-y-0", "sm:translate-x-0");
+    }, idx * 90 + 25);
 
     setTimeout(() => {
-      toast.classList.add("opacity-0", "-translate-x-8");
-      setTimeout(() => toast.remove(), 350);
+      dismissFlashToast(toast);
     }, 4500 + idx * 300);
   });
 

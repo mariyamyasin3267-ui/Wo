@@ -1,167 +1,315 @@
 <%- include(user ? "partials/base_app_top" : "partials/base_public_top", { pageTitle: "Top Earners Leaderboard - EverWork" }) %>
-<div class="max-w-2xl mx-auto px-3 sm:px-0 pt-2 pb-10 space-y-5">
-  <!-- Hero Banner -->
-  <div class="rounded-[2rem] bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 text-white p-6 shadow-xl relative overflow-hidden">
-    <div class="absolute -right-6 -bottom-6 text-yellow-300/10 text-9xl pointer-events-none">
-      <i class="fa-solid fa-trophy"></i>
-    </div>
-    <div class="relative z-10 flex items-center justify-between gap-4">
-      <div>
-        <span class="inline-flex items-center gap-1.5 bg-yellow-300 text-rose-950 px-3 py-1 rounded-full text-[11px] font-extrabold">
-          <i class="fa-solid fa-crown"></i> TOP EARNERS
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">সেরা উপার্জনকারীদের তালিকা</h1>
-        <p class="text-xs text-rose-100 mt-0.5">EverWork-এর সবচেয়ে বেশি আয় করা টপ আর্নাররা</p>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+<style>
+  .ew-serif { font-family: 'Playfair Display', Georgia, serif; }
+</style>
+
+<div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 sm:py-6 space-y-6 min-w-0">
+  <!-- 1. EDITORIAL ARENA MASTHEAD -->
+  <section class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+      <div class="space-y-2 max-w-2xl">
+        <div class="ew-serif italic text-sm sm:text-base font-semibold text-rose-600">
+          Verified Rankings · Live Performance
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-[1.15]" style="text-wrap: balance;">
+          সেরা উপার্জনকারী ও টপ রেফারার লিডারবোর্ড
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          অনুমোদিত কাজের আয় ও সফল রেফারেল রেকর্ডের ভিত্তিতে রিয়েল-টাইমে সাজানো শীর্ষ সদস্যদের তালিকা।
+        </p>
       </div>
+
       <% if (user && my_rank) { %>
-      <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 text-center shrink-0">
-        <div class="text-[10px] text-rose-100 font-bold">আপনার Rank</div>
-        <div class="text-xl font-extrabold text-yellow-300">#<%= my_rank %></div>
+      <div class="bg-slate-950 text-white rounded-2xl px-5 py-3.5 flex items-center gap-4 shrink-0 shadow-sm">
+        <div>
+          <div class="text-[11px] font-semibold text-slate-400">আপনার র‍্যাঙ্ক</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-amber-300 font-mono tabular-nums leading-none mt-1">
+            #<%= my_rank %>
+          </div>
+        </div>
+        <div class="h-9 w-px bg-white/15"></div>
+        <div>
+          <div class="text-[11px] font-semibold text-slate-400">মোট আয়</div>
+          <div class="text-base sm:text-lg font-extrabold text-white font-mono tabular-nums leading-none mt-1">
+            ৳<%= Number(my_earned || 0).toFixed(2) %>
+          </div>
+        </div>
       </div>
       <% } %>
     </div>
-  </div>
 
-  <!-- Top 3 Podium Cards (Rank 2, Rank 1, Rank 3) -->
-  <% if (top3.length >= 1) { %>
-  <div class="grid grid-cols-3 gap-2.5 items-end pt-2">
-    <!-- #2 Silver -->
-    <% if (top3.length >= 2) { %>
-    <% const u2 = top3[1]; %>
-    <div class="soft-card rounded-3xl p-3 sm:p-4 text-center space-y-2 border-slate-200">
-      <div class="relative inline-block">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-1 bg-gradient-to-br from-slate-300 to-slate-500 mx-auto">
-          <% if (u2.avatar_url) { %>
-          <img src="<%= u2.avatar_url %>" alt="<%= u2.name %>" class="w-full h-full rounded-full object-cover bg-white" />
-          <% } else { %>
-          <div class="w-full h-full rounded-full bg-rose-600 text-white flex items-center justify-center text-lg font-extrabold"><%= String(u2.name || "U")[0].toUpperCase() %></div>
-          <% } %>
+    <!-- 3-Metric Platform Ledger -->
+    <div class="grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 pt-5 text-center sm:text-left tabular-nums">
+      <div class="px-2 sm:px-4">
+        <div class="text-[11px] font-semibold text-slate-500">মোট ডিস্ট্রিবিউটেড আয়</div>
+        <div class="text-base sm:text-2xl font-extrabold text-slate-950 font-mono mt-0.5">
+          ৳<%= Number((stats && stats.total_distributed) || 0).toFixed(0) %>
         </div>
-        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-slate-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">#2</span>
       </div>
-      <div class="pt-1">
-        <div class="font-extrabold text-xs text-rose-950 truncate"><%= u2.name %></div>
-        <div class="font-extrabold text-xs sm:text-sm text-rose-600 mt-0.5">৳<%= Number((u2.amount) || 0).toFixed(2) %></div>
-      </div>
-    </div>
-    <% } else { %>
-    <div></div>
-    <% } %>
-
-    <!-- #1 Gold Crown -->
-    <% const u1 = top3[0]; %>
-    <div class="rounded-3xl p-3.5 sm:p-5 text-center space-y-2 bg-gradient-to-b from-amber-50 to-white border-2 border-amber-300 shadow-lg -mt-3">
-      <div class="text-amber-500 text-lg animate-bounce"><i class="fa-solid fa-crown"></i></div>
-      <div class="relative inline-block">
-        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-gradient-to-br from-yellow-300 via-amber-500 to-orange-500 mx-auto shadow-md">
-          <% if (u1.avatar_url) { %>
-          <img src="<%= u1.avatar_url %>" alt="<%= u1.name %>" class="w-full h-full rounded-full object-cover bg-white" />
-          <% } else { %>
-          <div class="w-full h-full rounded-full bg-rose-700 text-white flex items-center justify-center text-xl font-extrabold"><%= String(u1.name || "U")[0].toUpperCase() %></div>
-          <% } %>
+      <div class="px-2 sm:px-4">
+        <div class="text-[11px] font-semibold text-slate-500">সক্রিয় সদস্য</div>
+        <div class="text-base sm:text-2xl font-extrabold text-slate-950 font-mono mt-0.5">
+          <%= (stats && stats.total_members) || 0 %> জন
         </div>
-        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-amber-500 text-rose-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">#1</span>
       </div>
-      <div class="pt-1">
-        <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate"><%= u1.name %></div>
-        <div class="font-extrabold text-sm sm:text-base text-rose-800 mt-0.5">৳<%= Number((u1.amount) || 0).toFixed(2) %></div>
-      </div>
-    </div>
-
-    <!-- #3 Bronze -->
-    <% if (top3.length >= 3) { %>
-    <% const u3 = top3[2]; %>
-    <div class="soft-card rounded-3xl p-3 sm:p-4 text-center space-y-2 border-amber-200">
-      <div class="relative inline-block">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-1 bg-gradient-to-br from-amber-600 to-amber-800 mx-auto">
-          <% if (u3.avatar_url) { %>
-          <img src="<%= u3.avatar_url %>" alt="<%= u3.name %>" class="w-full h-full rounded-full object-cover bg-white" />
-          <% } else { %>
-          <div class="w-full h-full rounded-full bg-rose-600 text-white flex items-center justify-center text-lg font-extrabold"><%= String(u3.name || "U")[0].toUpperCase() %></div>
-          <% } %>
+      <div class="px-2 sm:px-4">
+        <div class="text-[11px] font-semibold text-slate-500">সর্বোচ্চ একক রেকর্ড</div>
+        <div class="text-base sm:text-2xl font-extrabold text-rose-600 font-mono mt-0.5">
+          ৳<%= Number((stats && stats.peak_earner_amount) || 0).toFixed(0) %>
         </div>
-        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-amber-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">#3</span>
-      </div>
-      <div class="pt-1">
-        <div class="font-extrabold text-xs text-rose-950 truncate"><%= u3.name %></div>
-        <div class="font-extrabold text-xs sm:text-sm text-rose-600 mt-0.5">৳<%= Number((u3.amount) || 0).toFixed(2) %></div>
       </div>
     </div>
-    <% } else { %>
-    <div></div>
-    <% } %>
-  </div>
-  <% } %>
+  </section>
 
-  <!-- Your Own Rank Strip -->
-  <% if (user) { %>
-  <div class="soft-card rounded-2xl px-4 py-3 flex items-center justify-between bg-rose-50/90 border-rose-300 text-xs">
-    <div class="flex items-center gap-2.5">
-      <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center">#<%= my_rank || '-' %></span>
-      <div>
-        <div class="font-extrabold text-rose-950"><%= user.name %> (আপনি)</div>
-        <div class="text-[11px] text-rose-600">কাজ করে আপনার Rank আরও ওপরে তুলুন!</div>
-      </div>
-    </div>
-    <div class="font-extrabold text-sm text-rose-900">৳<%= Number((my_earned) || 0).toFixed(2) %></div>
-  </div>
-  <% } %>
-
-  <!-- Full Top Earner List: Rank | DP | Name | Amount -->
-  <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
-    <div class="flex items-center justify-between text-xs font-extrabold text-rose-800 px-1 border-b border-rose-100 pb-2.5">
-      <span>Rank • আর্নার</span>
-      <span>মোট আয়</span>
+  <!-- 2. TOP 3 EDITORIAL SPOTLIGHT CARDS (NO STEPPED PEDESTAL BOXES) -->
+  <% if (top3 && top3.length >= 1) { %>
+  <section class="space-y-3">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="text-sm sm:text-base font-extrabold text-slate-950">শীর্ষ ৩ চ্যাম্পিয়ন</h2>
+      <span class="text-xs text-slate-500">সর্বকালীন সেরা পারফরম্যান্স</span>
     </div>
 
-    <% if (leaders) { %>
-    <div class="space-y-2">
-      <% const __list_1 = (leaders) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const row of __list_1) { __loopIdx_1++; %>
-      <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border transition
-        <% if (row.is_me) { %>bg-rose-50 border-rose-400 ring-1 ring-rose-200<% } else { %>bg-white border-rose-100<% } %>">
-        <div class="flex items-center gap-3 min-w-0">
-          <!-- Rank -->
-          <span class="w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0
-            <% if (row.rank == 1) { %>bg-amber-400 text-rose-950
-            <% } else if (row.rank == 2) { %>bg-slate-200 text-slate-800
-            <% } else if (row.rank == 3) { %>bg-amber-700 text-white
-            <% } else { %>bg-rose-50 text-rose-900 border border-rose-100<% } %>">
-            <% if (row.rank <= 3) { %><i class="fa-solid fa-medal mr-0.5 text-[10px]"></i><% } %><%= row.rank %>
-          </span>
-
-          <!-- DP (Profile Pic or Initial) -->
-          <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-rose-200 shrink-0 bg-rose-600 text-white flex items-center justify-center font-extrabold text-sm">
-            <% if (row.avatar_url) { %>
-            <img src="<%= row.avatar_url %>" alt="<%= row.name %>" class="w-full h-full object-cover" />
-            <% } else { %>
-            <%= String(row.name || "U")[0].toUpperCase() %>
-            <% } %>
-          </div>
-
-          <!-- Name -->
-          <div class="min-w-0">
-            <div class="font-extrabold text-sm text-rose-950 truncate flex items-center gap-1.5">
-              <span><%= row.name %></span>
-              <% if (row.is_me) { %>
-              <span class="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[9px] font-bold">আপনি</span>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <% top3.forEach((champ, idx) => { %>
+      <% const isFirst = idx === 0; %>
+      <article class="rounded-3xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden transition-all <%= isFirst ? 'bg-gradient-to-br from-slate-950 via-rose-950 to-slate-900 text-white shadow-lg border border-amber-400/40' : 'bg-white border border-slate-200 text-slate-950 shadow-sm' %>">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl overflow-hidden shrink-0 <%= isFirst ? 'ring-2 ring-amber-400 bg-rose-700' : 'border border-slate-200 bg-rose-600' %> text-white flex items-center justify-center font-extrabold text-lg">
+              <% if (champ.avatar_url) { %>
+              <img src="<%= champ.avatar_url %>" alt="<%= champ.name %>" class="w-full h-full object-cover" />
+              <% } else { %>
+              <%= String(champ.name || "U")[0].toUpperCase() %>
               <% } %>
             </div>
-            <div class="text-[11px] text-rose-600 font-semibold">
-              <i class="fa-solid fa-circle-check mr-0.5"></i> সক্রিয় সদস্য
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold font-mono <%= isFirst ? 'text-amber-300' : 'text-rose-600' %>">
+                RANK #0<%= idx + 1 %> <%= isFirst ? '· CHAMPION' : idx === 1 ? '· RUNNER UP' : '· THIRD' %>
+              </div>
+              <h3 class="font-extrabold text-base truncate <%= isFirst ? 'text-white' : 'text-slate-950' %>"><%= champ.name %></h3>
+            </div>
+          </div>
+          <span class="text-lg shrink-0 <%= isFirst ? 'text-amber-300' : idx === 1 ? 'text-slate-400' : 'text-amber-700' %>">
+            <i class="fa-solid <%= isFirst ? 'fa-crown' : 'fa-medal' %>"></i>
+          </span>
+        </div>
+
+        <div class="pt-3 border-t <%= isFirst ? 'border-white/10' : 'border-slate-100' %> flex items-end justify-between gap-2 tabular-nums">
+          <div class="text-[11px] <%= isFirst ? 'text-rose-100/80' : 'text-slate-500' %> space-y-0.5">
+            <div>রেফার: <b class="<%= isFirst ? 'text-white' : 'text-slate-900' %> font-mono"><%= champ.ref_count %></b> জন</div>
+            <div><%= champ.pro ? champ.pro.name : 'Standard Member' %></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-semibold <%= isFirst ? 'text-rose-200' : 'text-slate-500' %>">মোট আয়</div>
+            <div class="text-xl font-extrabold font-mono <%= isFirst ? 'text-amber-300' : 'text-rose-700' %>">
+              ৳<%= Number(champ.amount || 0).toFixed(2) %>
             </div>
           </div>
         </div>
-
-        <!-- Amount -->
-        <div class="text-right shrink-0">
-          <div class="font-extrabold text-sm text-rose-800">৳<%= Number((row.amount) || 0).toFixed(2) %></div>
-        </div>
-      </div>
-      <% } } %>
+      </article>
+      <% }) %>
     </div>
-    <% } else { %>
-    <p class="text-xs text-rose-600 text-center py-6">এখনো কোনো আর্নার ডেটা পাওয়া যায়নি।</p>
-    <% } %>
-  </div>
+  </section>
+  <% } %>
+
+  <!-- 3. YOUR RANK PROGRESS STRIP -->
+  <% if (user) { %>
+  <section class="bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="space-y-0.5">
+      <div class="text-sm font-extrabold text-slate-950">
+        <%= user.name %> · বর্তমান অবস্থান <span class="text-rose-600 font-mono">#<%= my_rank || '-' %></span>
+      </div>
+      <div class="text-xs text-slate-600">
+        <% if (my_rank === 1) { %>
+        আপনি বর্তমানে EverWork-এর শীর্ষ স্থানে রয়েছেন!
+        <% } else if (my_rank && next_rank_gap > 0) { %>
+        পরবর্তী র‍্যাঙ্ক <b class="font-mono text-slate-900">#<%= my_rank - 1 %></b>-এ উঠতে আর মাত্র <b class="font-mono text-rose-700">৳<%= next_rank_gap %></b> আয় প্রয়োজন।
+        <% } else { %>
+        নিয়মিত কাজ ও রেফার করে লিডারবোর্ডের শীর্ষে উঠুন।
+        <% } %>
+      </div>
+    </div>
+    <a href="/work" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm whitespace-nowrap self-start sm:self-center">
+      কাজ শুরু করুন →
+    </a>
+  </section>
+  <% } else { %>
+  <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div>
+      <div class="font-extrabold text-sm text-slate-950">আপনার লাইভ র‍্যাঙ্কিং দেখতে চান?</div>
+      <p class="text-slate-600 mt-0.5">অ্যাকাউন্টে লগইন করে আপনার অবস্থান এবং আয় ট্র্যাক করুন।</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/login" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-bold">লগইন</a>
+      <a href="/signup" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-bold">সাইনআপ</a>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- 4. INTERACTIVE RANKING LEDGER WITH LIVE FILTER & TABS -->
+  <section class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <!-- Interactive Segmented Tabs -->
+      <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-fit text-xs">
+        <button type="button" onclick="switchLbTab('all_time', this)"
+                class="lb-tab-btn bg-white text-slate-950 shadow-sm px-3.5 py-2 rounded-lg font-extrabold whitespace-nowrap transition-all">
+          সর্বকালীন সেরা (<%= leaders.length %>)
+        </button>
+        <button type="button" onclick="switchLbTab('top_ref', this)"
+                class="lb-tab-btn text-slate-600 hover:text-slate-950 px-3.5 py-2 rounded-lg font-bold whitespace-nowrap transition-all">
+          শীর্ষ রেফারার (<%= top_referrers.length %>)
+        </button>
+      </div>
+
+      <!-- Instant Search Filter -->
+      <div class="relative w-full sm:w-64">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input id="lb-search-input" type="text" oninput="filterLeaderboardRows(this.value)" placeholder="নাম বা কোড খুঁজুন..."
+               class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      </div>
+    </div>
+
+    <!-- PANEL A: TOP EARNERS TABLE -->
+    <div id="lb-panel-all_time" class="lb-panel overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500">
+            <th class="py-2.5 pr-3">Rank</th>
+            <th class="py-2.5 pr-3">সদস্য</th>
+            <th class="py-2.5 pr-3 hidden sm:table-cell">মেম্বারশিপ ও রেফার</th>
+            <th class="py-2.5 text-right">মোট আয়</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% const peakAmount = (top3 && top3[0] && top3[0].amount) ? top3[0].amount : 1; %>
+          <% for (const row of leaders) { %>
+          <% const pctOfTop = Math.min(100, Math.max(6, Math.round((row.amount / peakAmount) * 100))); %>
+          <tr class="lb-search-row transition-colors <%= row.is_me ? 'bg-rose-50/75' : 'hover:bg-slate-50/80' %>">
+            <td class="py-3 pr-3 font-mono font-extrabold tabular-nums whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs
+                <%= row.rank === 1 ? 'bg-amber-400 text-slate-950' : row.rank === 2 ? 'bg-slate-200 text-slate-900' : row.rank === 3 ? 'bg-amber-700 text-white' : 'text-slate-700' %>">
+                #<%= row.rank %>
+              </span>
+            </td>
+            <td class="py-3 pr-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-rose-600 text-white flex items-center justify-center font-extrabold text-xs">
+                  <% if (row.avatar_url) { %>
+                  <img src="<%= row.avatar_url %>" alt="<%= row.name %>" class="w-full h-full object-cover" />
+                  <% } else { %>
+                  <%= String(row.name || "U")[0].toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-950 truncate">
+                    <%= row.name %>
+                    <% if (row.is_me) { %><span class="text-rose-600 font-bold ml-1">(আপনি)</span><% } %>
+                  </div>
+                  <div class="text-[11px] text-slate-500 sm:hidden">
+                    <%= row.ref_count %> রেফার · <%= row.pro ? row.pro.name : 'Standard' %>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 pr-3 hidden sm:table-cell text-slate-600">
+              <span><%= row.pro ? row.pro.name : 'Standard' %></span>
+              <span aria-hidden="true">·</span>
+              <span class="font-mono tabular-nums"><%= row.ref_count %> রেফার</span>
+              <span aria-hidden="true">·</span>
+              <span class="font-mono tabular-nums"><%= row.joined_date || '2026' %></span>
+            </td>
+            <td class="py-3 text-right tabular-nums whitespace-nowrap">
+              <div class="font-extrabold text-sm text-slate-950 font-mono">৳<%= Number(row.amount || 0).toFixed(2) %></div>
+              <div class="w-20 sm:w-28 h-1 bg-slate-100 rounded-full overflow-hidden ml-auto mt-1">
+                <div class="h-full bg-rose-600 rounded-full" style="width: <%= pctOfTop %>%"></div>
+              </div>
+            </td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PANEL B: TOP REFERRERS TABLE -->
+    <div id="lb-panel-top_ref" class="lb-panel hidden overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500">
+            <th class="py-2.5 pr-3">Rank</th>
+            <th class="py-2.5 pr-3">সদস্য</th>
+            <th class="py-2.5 pr-3 hidden sm:table-cell">রেফার কোড ও মোট আয়</th>
+            <th class="py-2.5 text-right">সফল রেফার</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% for (const refRow of top_referrers) { %>
+          <tr class="lb-search-row transition-colors <%= refRow.is_me ? 'bg-rose-50/75' : 'hover:bg-slate-50/80' %>">
+            <td class="py-3 pr-3 font-mono font-extrabold tabular-nums whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs
+                <%= refRow.rank === 1 ? 'bg-amber-400 text-slate-950' : refRow.rank === 2 ? 'bg-slate-200 text-slate-900' : refRow.rank === 3 ? 'bg-amber-700 text-white' : 'text-slate-700' %>">
+                #<%= refRow.rank %>
+              </span>
+            </td>
+            <td class="py-3 pr-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-slate-800 text-white flex items-center justify-center font-extrabold text-xs">
+                  <% if (refRow.avatar_url) { %>
+                  <img src="<%= refRow.avatar_url %>" alt="<%= refRow.name %>" class="w-full h-full object-cover" />
+                  <% } else { %>
+                  <%= String(refRow.name || "U")[0].toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-950 truncate">
+                    <%= refRow.name %>
+                    <% if (refRow.is_me) { %><span class="text-rose-600 font-bold ml-1">(আপনি)</span><% } %>
+                  </div>
+                  <div class="text-[11px] text-slate-500 sm:hidden font-mono">
+                    <%= refRow.referral_code %> · ৳<%= Number(refRow.amount || 0).toFixed(0) %>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 pr-3 hidden sm:table-cell text-slate-600 font-mono tabular-nums">
+              <span><%= refRow.referral_code %></span>
+              <span aria-hidden="true">·</span>
+              <span>৳<%= Number(refRow.amount || 0).toFixed(2) %></span>
+            </td>
+            <td class="py-3 text-right font-extrabold text-sm text-rose-700 font-mono tabular-nums whitespace-nowrap">
+              <%= refRow.ref_count %> জন
+            </td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
+
+<script>
+function switchLbTab(tabKey, btn) {
+  document.querySelectorAll(".lb-panel").forEach((el) => el.classList.add("hidden"));
+  const target = document.getElementById("lb-panel-" + tabKey);
+  if (target) target.classList.remove("hidden");
+
+  document.querySelectorAll(".lb-tab-btn").forEach((b) => {
+    b.classList.remove("bg-white", "text-slate-950", "shadow-sm", "font-extrabold");
+    b.classList.add("text-slate-600", "font-bold");
+  });
+  if (btn) {
+    btn.classList.remove("text-slate-600", "font-bold");
+    btn.classList.add("bg-white", "text-slate-950", "shadow-sm", "font-extrabold");
+  }
+}
+
+function filterLeaderboardRows(q) {
+  const term = String(q || "").trim().toLowerCase();
+  document.querySelectorAll(".lb-search-row").forEach((row) => {
+    const txt = (row.textContent || "").toLowerCase();
+    row.style.display = !term || txt.includes(term) ? "" : "none";
+  });
+}
+</script>
+
 <%- include(user ? "partials/base_app_bottom" : "partials/base_public_bottom") %>

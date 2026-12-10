@@ -444,16 +444,25 @@ function copyGatewayAccount() {
 }
 
 function openProCheckout(key, name, price, days) {
+  const modal = document.getElementById("pro-checkout-modal");
+  if (!modal) return;
+  if (modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
   document.getElementById("chk-pkg-key").value = key;
   document.getElementById("chk-pkg-title").innerText = `${name} — ৳${price} (${days} Days)`;
   const amtEl = document.getElementById("chk-amt-text");
   if (amtEl) amtEl.innerText = `৳${price}`;
   if (PRO_GATEWAYS.length > 0) selectProGateway(PRO_GATEWAYS[0].key);
-  document.getElementById("pro-checkout-modal").classList.remove("hidden");
+  modal.classList.remove("hidden");
+  modal.scrollTop = 0;
+  document.body.style.overflow = "hidden";
 }
 
 function closeProCheckout() {
-  document.getElementById("pro-checkout-modal").classList.add("hidden");
+  const modal = document.getElementById("pro-checkout-modal");
+  if (modal) modal.classList.add("hidden");
+  document.body.style.overflow = "";
 }
 
 document.addEventListener("keydown", (e) => {
