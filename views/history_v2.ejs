@@ -1,136 +1,194 @@
 <%- include("partials/base_app_top", { pageTitle: "Withdrawal History - EverWork" }) %>
-<div class="max-w-2xl mx-auto space-y-4">
-  <!-- Clean Heading + Only "Earn History" Button -->
-  <div class="soft-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
-    <h1 class="text-lg sm:text-xl font-extrabold text-rose-950">Withdrawal History</h1>
-    <a href="/history" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-full text-xs font-extrabold shadow-xs shrink-0 transition">
-      <i class="fa-solid fa-clock-rotate-left mr-1"></i> Earn History
-    </a>
+<%
+  const __payouts = payouts || [];
+  const __counts = {
+    all: __payouts.length,
+    paid: __payouts.filter((x) => String(x.status || '').toLowerCase() === 'paid').length,
+    pending: __payouts.filter((x) => String(x.status || '').toLowerCase() === 'pending').length,
+    rejected: __payouts.filter((x) => String(x.status || '').toLowerCase() === 'rejected').length,
+  };
+  const LOGOS = {
+    bKash: "https://i.ibb.co.com/sJFLsk86/images.png",
+    Nagad: "https://i.ibb.co.com/PGK30M24/images-1.png",
+    Rocket: "https://i.ibb.co.com/gMLVbnfV/images-2.png",
+  };
+%>
+
+<div class="max-w-3xl mx-auto space-y-5 w-full min-w-0">
+  <!-- Minimal Editorial Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+    <div class="min-w-0">
+      <h1 class="text-xl sm:text-2xl font-extrabold text-rose-950 tracking-tight leading-tight">
+        উইথড্র হিস্টোরি
+      </h1>
+      <p class="text-xs text-rose-700/80 font-medium mt-0.5">
+        পেমেন্ট রিকুয়েস্ট, রসিদ ও প্রুফ তালিকা
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="/history"
+         class="min-h-[40px] inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap">
+        <i class="fa-solid fa-clock-rotate-left text-[11px] text-rose-600"></i>
+        <span>আয়ের হিস্টোরি</span>
+      </a>
+      <a href="/withdraw"
+         class="min-h-[40px] inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap">
+        <i class="fa-solid fa-paper-plane text-[11px]"></i>
+        <span>উইথড্র</span>
+      </a>
+    </div>
   </div>
 
-  <!-- Withdrawals List -->
-  <div class="space-y-2.5">
-    <% const __list_1 = (payouts) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const p of __list_1) { __loopIdx_1++; %>
-    <div class="soft-card rounded-3xl p-4 flex items-center justify-between gap-3">
+  <!-- Minimal Segmented Filter Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="inline-flex items-center gap-1 p-1 bg-rose-100/70 border border-rose-200/70 rounded-xl overflow-x-auto no-scrollbar max-w-full text-xs font-bold">
+      <button type="button" onclick="filterWithdrawStatus('all', this)"
+              class="wd-tab min-h-[36px] px-3.5 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors tabular-nums bg-white text-rose-950 shadow-sm">
+        সবগুলো (<%= __counts.all %>)
+      </button>
+      <button type="button" onclick="filterWithdrawStatus('paid', this)"
+              class="wd-tab min-h-[36px] px-3.5 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors tabular-nums text-rose-800/80 hover:text-rose-950">
+        Paid (<%= __counts.paid %>)
+      </button>
+      <button type="button" onclick="filterWithdrawStatus('pending', this)"
+              class="wd-tab min-h-[36px] px-3.5 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors tabular-nums text-rose-800/80 hover:text-rose-950">
+        Pending (<%= __counts.pending %>)
+      </button>
+      <button type="button" onclick="filterWithdrawStatus('rejected', this)"
+              class="wd-tab min-h-[36px] px-3.5 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors tabular-nums text-rose-800/80 hover:text-rose-950">
+        Rejected (<%= __counts.rejected %>)
+      </button>
+    </div>
+  </div>
+
+  <!-- Minimal Withdrawals Ledger -->
+  <% if (__payouts.length > 0) { %>
+  <div id="wd-ledger-list" class="bg-white border border-rose-200/80 rounded-2xl divide-y divide-rose-100 overflow-hidden shadow-sm">
+    <% for (const p of __payouts) {
+      const stLower = String(p.status || 'pending').toLowerCase();
+      const logoUrl = LOGOS[p.method] || '';
+    %>
+    <div class="wd-ledger-row px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-rose-50/40 transition-colors"
+         data-status-val="<%= stLower %>">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- Payment Method Brand SVG Logo -->
-        <% if (p.method == 'bKash') { %>
-        <div class="w-11 h-11 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center shrink-0" title="bKash">
-          <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 10l12 6 10-8-4 14 6 6-14-2-8 6 2-12z" fill="#e2136e"/>
-            <path d="M20 16l10-8-4 14z" fill="#b80b57"/>
+        <!-- Official Payment Method Logo (bKash / Nagad / Rocket / Binance) -->
+        <div class="w-10 h-10 rounded-xl bg-white border border-rose-200/80 p-1.5 flex items-center justify-center shrink-0">
+          <% if (logoUrl) { %>
+          <img src="<%= logoUrl %>" alt="<%= p.method %>" referrerpolicy="no-referrer"
+               onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
+               class="w-full h-full object-contain" />
+          <span class="hidden text-xs font-extrabold text-rose-700"><%= String(p.method || 'P').slice(0, 2) %></span>
+          <% } else { %>
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-amber-500" fill="currentColor" aria-label="Binance">
+            <path d="M12 2 6.5 7.5l2 2L12 6l3.5 3.5 2-2L12 2Zm-7.5 7.5L2.5 12l2 2 2-2-2-2.5Zm15 0-2 2.5 2 2 2-2-2-2.5ZM12 9.5 9.5 12 12 14.5 14.5 12 12 9.5Zm0 8.5-3.5-3.5-2 2L12 22l5.5-5.5-2-2L12 18Z"/>
           </svg>
+          <% } %>
         </div>
-        <% } else if (p.method == 'Nagad') { %>
-        <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center shrink-0" title="Nagad">
-          <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="20" cy="20" r="14" fill="#f26522"/>
-            <path d="M13 24c2-8 9-12 15-10-4 2-6 5-7 10z" fill="#ffffff"/>
-            <circle cx="25" cy="24" r="3" fill="#ffd200"/>
-          </svg>
-        </div>
-        <% } else if (p.method == 'Rocket') { %>
-        <div class="w-11 h-11 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center shrink-0" title="Rocket">
-          <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="20" cy="20" r="14" fill="#8c3494"/>
-            <path d="M20 9c4 4 6 9 6 14l-6 4-6-4c0-5 2-10 6-14z" fill="#ffffff"/>
-            <circle cx="20" cy="18" r="2.5" fill="#8c3494"/>
-          </svg>
-        </div>
-        <% } else { %>
-        <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0" title="Binance">
-          <svg viewBox="0 0 40 40" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 8l5 5-5 5-5-5zm-8 8l4 4-4 4-4-4zm16 0l4 4-4 4-4-4zm-8 6l5 5-5 5-5-5z" fill="#f3ba2f"/>
-          </svg>
-        </div>
-        <% } %>
 
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-sm text-rose-950"><%= p.method %></span>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold
-              <% if (p.status == 'paid') { %>bg-green-100 text-green-800
-              <% } else if (p.status == 'rejected') { %>bg-red-100 text-red-700
-              <% } else { %>bg-amber-100 text-amber-800<% } %>">
-              <%= p.status.toUpperCase() %>
+          <div class="flex items-center gap-2 text-sm">
+            <span class="font-extrabold text-rose-950 truncate"><%= p.method %></span>
+            <span aria-hidden="true" class="text-rose-300">·</span>
+            <span class="text-[11px] font-extrabold uppercase <%= stLower == 'paid' ? 'text-emerald-700' : (stLower == 'rejected' ? 'text-red-600' : 'text-amber-700') %>">
+              <%= stLower.toUpperCase() %>
             </span>
           </div>
-          <div class="text-xs font-mono font-bold text-rose-600 truncate mt-0.5"><%= p.masked_account %></div>
-          <div class="text-[10px] text-slate-400 mt-0.5 font-mono tabular-nums"><%= p.formatted_date %></div>
+          <div class="text-[11px] text-rose-700/80 flex flex-wrap items-center gap-1.5 mt-0.5 tabular-nums font-mono">
+            <span><%= p.masked_account %></span>
+            <span aria-hidden="true" class="font-sans text-rose-300">·</span>
+            <span><%= p.formatted_date %></span>
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="text-right tabular-nums">
-          <div class="font-extrabold text-sm text-rose-950">৳<%= Number((p.amount) || 0).toFixed(2) %></div>
+      <div class="flex items-center gap-3 shrink-0 tabular-nums">
+        <div class="text-right">
+          <div class="font-extrabold text-sm sm:text-base text-rose-950">৳<%= Number((p.amount) || 0).toFixed(2) %></div>
         </div>
 
         <button type="button"
                 data-id="<%= p.id %>"
                 data-method="<%= p.method %>"
+                data-logo="<%= logoUrl %>"
                 data-account="<%= p.account_number %>"
                 data-masked="<%= p.masked_account %>"
                 data-amount="<%= Number((p.amount) || 0).toFixed(2) %>"
-                data-status="<%= p.status.toUpperCase() %>"
+                data-status="<%= stLower.toUpperCase() %>"
                 data-date="<%= p.formatted_date %>"
                 data-proof="<%= p.proof_image_url || '' %>"
                 onclick="openWithdrawDetailModal(this)"
-                class="bg-rose-50 hover:bg-rose-600 text-rose-900 hover:text-white border border-rose-200 px-3.5 py-2 rounded-xl text-xs font-extrabold transition">
+                class="min-h-[36px] bg-rose-50 hover:bg-rose-600 text-rose-900 hover:text-white border border-rose-200 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap">
           View
         </button>
       </div>
     </div>
-    <% } } else { %>
-    <div class="soft-card rounded-3xl p-10 text-center space-y-2">
-      <div class="text-3xl text-rose-500"><i class="fa-solid fa-wallet"></i></div>
-      <p class="text-sm font-extrabold text-rose-950">এখনো কোনো উইথড্র হিস্টোরি নেই</p>
-      <a href="/withdraw" class="inline-block mt-2 bg-rose-600 text-white px-5 py-2 rounded-full text-xs font-extrabold">উইথড্র করুন →</a>
-    </div>
     <% } %>
   </div>
+
+  <div id="wd-filter-empty" class="hidden bg-white border border-rose-200/80 rounded-2xl p-8 text-center text-xs font-bold text-rose-700">
+    এই ক্যাটাগরিতে কোনো উইথড্র নেই।
+  </div>
+  <% } else { %>
+  <div class="bg-white border border-rose-200/80 rounded-2xl p-10 text-center space-y-3 shadow-sm">
+    <div class="w-12 h-12 mx-auto rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+      <i class="fa-solid fa-wallet"></i>
+    </div>
+    <div class="space-y-1">
+      <p class="text-sm font-extrabold text-rose-950">এখনো কোনো উইথড্র হিস্টোরি নেই</p>
+      <p class="text-xs text-rose-700/75">পেমেন্ট রিকুয়েস্ট পাঠালে প্রতিটি লেনদেনের রসিদ এখানে দেখতে পাবেন।</p>
+    </div>
+    <a href="/withdraw" class="min-h-[40px] inline-flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-extrabold transition-colors">
+      উইথড্র করুন →
+    </a>
+  </div>
+  <% } %>
 </div>
 
 <!-- Detailed Withdrawal Receipt Popup Modal -->
 <div id="wd-detail-modal" onclick="closeWithdrawModal()" class="hidden fixed inset-0 z-[70] bg-rose-950/55 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-  <div onclick="event.stopPropagation()" class="bg-white rounded-[2rem] max-w-sm w-full overflow-hidden shadow-2xl border border-rose-100 my-auto">
-    <!-- Top Receipt Header -->
-    <div class="bg-gradient-to-br from-rose-500 to-red-700 text-white p-5 flex items-center justify-between">
-      <div>
-        <div class="text-[10px] font-bold text-rose-100 uppercase tracking-wider">Withdrawal Receipt</div>
-        <h2 id="wd-m-title" class="text-lg font-extrabold mt-0.5">bKash Payout</h2>
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-rose-100 my-auto">
+    <div class="bg-gradient-to-br from-rose-600 to-rose-800 text-white p-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="wd-m-logo-wrap" class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
+          <img id="wd-m-logo" src="https://i.ibb.co.com/sJFLsk86/images.png" alt="Payment Method" referrerpolicy="no-referrer" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold text-rose-100 uppercase tracking-wider">Withdrawal Receipt</div>
+          <h2 id="wd-m-title" class="text-base font-extrabold mt-0.5 truncate">bKash Payout</h2>
+        </div>
       </div>
-      <button type="button" onclick="closeWithdrawModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm">✕</button>
+      <button type="button" onclick="closeWithdrawModal()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm shrink-0">✕</button>
     </div>
 
-    <!-- Receipt Details Body -->
     <div class="p-5 space-y-3 text-xs tabular-nums">
-      <div class="text-center py-2 bg-rose-50/80 border border-rose-100 rounded-2xl">
+      <div class="text-center py-2.5 bg-rose-50/80 border border-rose-100 rounded-2xl">
         <div class="text-[11px] font-bold text-rose-600">উত্তোলনের পরিমাণ</div>
         <div id="wd-m-amount" class="text-3xl font-extrabold text-rose-950 mt-0.5">৳0.00</div>
       </div>
 
       <div class="divide-y divide-rose-100 bg-white border border-rose-100 rounded-2xl px-4">
-        <div class="py-2.5 flex justify-between">
+        <div class="py-2.5 flex justify-between gap-2">
           <span class="text-rose-600 font-semibold">Transaction ID</span>
           <span id="wd-m-txid" class="font-mono font-extrabold text-rose-950">#EW-PAY-0</span>
         </div>
-        <div class="py-2.5 flex justify-between">
+        <div class="py-2.5 flex justify-between gap-2">
           <span class="text-rose-600 font-semibold">পেমেন্ট মেথড</span>
           <span id="wd-m-method" class="font-extrabold text-rose-950">bKash</span>
         </div>
-        <div class="py-2.5 flex justify-between">
+        <div class="py-2.5 flex justify-between gap-2">
           <span class="text-rose-600 font-semibold">অ্যাকাউন্ট নম্বর</span>
           <span id="wd-m-account" class="font-mono font-extrabold text-rose-950">017••••5678</span>
         </div>
-        <div class="py-2.5 flex justify-between">
+        <div class="py-2.5 flex justify-between gap-2">
           <span class="text-rose-600 font-semibold">উইথড্র চার্জ</span>
           <span class="font-extrabold text-rose-600">৳0.00 (Free)</span>
         </div>
-        <div class="py-2.5 flex justify-between">
+        <div class="py-2.5 flex justify-between gap-2">
           <span class="text-rose-600 font-semibold">স্ট্যাটাস</span>
           <span id="wd-m-status" class="font-extrabold">PENDING</span>
         </div>
-        <div class="py-2.5 flex justify-between">
+        <div class="py-2.5 flex justify-between gap-2">
           <span class="text-rose-600 font-semibold">তারিখ ও সময়</span>
           <span id="wd-m-date" class="font-bold text-rose-950">-</span>
         </div>
@@ -138,10 +196,11 @@
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="wd-m-proof-btn" type="button" onclick="openWithdrawProofModal()"
-                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-full font-extrabold text-xs shadow inline-flex items-center justify-center gap-1.5 transition-colors">
+                class="w-full min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-xs shadow inline-flex items-center justify-center gap-1.5 transition-colors">
           <i class="fa-solid fa-image"></i> Proof
         </button>
-        <button type="button" onclick="closeWithdrawModal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-full font-extrabold text-xs shadow">
+        <button type="button" onclick="closeWithdrawModal()"
+                class="w-full min-h-[42px] bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-extrabold text-xs shadow transition-colors">
           বন্ধ করুন
         </button>
       </div>
@@ -151,17 +210,16 @@
 
 <!-- Withdraw Short Data + Proof Image Modal -->
 <div id="wd-proof-modal" onclick="closeWithdrawProofModal()" class="hidden fixed inset-0 z-[80] bg-rose-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-  <div onclick="event.stopPropagation()" class="bg-white rounded-[2rem] max-w-md w-full overflow-hidden shadow-2xl border border-rose-200 my-auto">
-    <div class="bg-slate-950 text-white p-4 sm:p-5 flex items-center justify-between">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-rose-200 my-auto">
+    <div class="bg-slate-950 text-white p-4 sm:p-5 flex items-center justify-between gap-3">
       <div>
         <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Verified Payment Proof</div>
         <h3 id="wd-p-title" class="text-base font-extrabold mt-0.5">পেমেন্ট প্রুফ ও তথ্য</h3>
       </div>
-      <button type="button" onclick="closeWithdrawProofModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm">✕</button>
+      <button type="button" onclick="closeWithdrawProofModal()" aria-label="Close" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm">✕</button>
     </div>
 
     <div class="p-4 sm:p-5 space-y-4 text-xs tabular-nums">
-      <!-- Withdraw Short Data Summary -->
       <div class="grid grid-cols-2 gap-2.5 bg-rose-50/80 border border-rose-200 rounded-2xl p-3.5">
         <div>
           <div class="text-[10px] font-semibold text-rose-600">মেথড ও রসিদ আইডি</div>
@@ -181,7 +239,6 @@
         </div>
       </div>
 
-      <!-- Proof Screenshot Image -->
       <div id="wd-p-img-wrap" class="rounded-2xl overflow-hidden border border-rose-200 bg-rose-50/40 text-center">
         <img id="wd-p-img" src="" alt="Withdrawal Payment Proof" referrerpolicy="no-referrer"
              class="w-full max-h-[55vh] object-contain mx-auto bg-slate-50" />
@@ -193,7 +250,7 @@
         <p class="text-[11px] text-rose-700/80">অ্যাডমিন পেমেন্ট সম্পন্ন করে স্ক্রিনশট আপলোড করলে এখানে দেখাবে।</p>
       </div>
 
-      <button type="button" onclick="closeWithdrawProofModal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-full font-extrabold text-xs shadow">
+      <button type="button" onclick="closeWithdrawProofModal()" class="w-full min-h-[42px] bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-extrabold text-xs shadow transition-colors">
         ফিরে যান
       </button>
     </div>
@@ -203,11 +260,36 @@
 <script>
 let __activeWithdrawDetail = null;
 
+function filterWithdrawStatus(st, btn) {
+  document.querySelectorAll(".wd-tab").forEach((b) => {
+    b.className = "wd-tab min-h-[36px] px-3.5 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors tabular-nums text-rose-800/80 hover:text-rose-950";
+  });
+  if (btn) {
+    btn.className = "wd-tab min-h-[36px] px-3.5 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors tabular-nums bg-white text-rose-950 shadow-sm";
+  }
+
+  const rows = document.querySelectorAll(".wd-ledger-row");
+  let visible = 0;
+  rows.forEach((row) => {
+    const rowSt = row.dataset.statusVal || "";
+    const show = st === "all" || rowSt === st;
+    row.classList.toggle("hidden", !show);
+    if (show) visible++;
+  });
+  const list = document.getElementById("wd-ledger-list");
+  const empty = document.getElementById("wd-filter-empty");
+  if (list && empty) {
+    list.classList.toggle("hidden", visible === 0);
+    empty.classList.toggle("hidden", visible > 0);
+  }
+}
+
 function openWithdrawDetailModal(btn) {
   const d = btn.dataset;
   __activeWithdrawDetail = {
     id: d.id || "",
     method: d.method || "",
+    logo: d.logo || "",
     account: d.account || "",
     amount: d.amount || "0.00",
     status: d.status || "PENDING",
@@ -222,9 +304,21 @@ function openWithdrawDetailModal(btn) {
   document.getElementById("wd-m-account").innerText = d.account;
   document.getElementById("wd-m-date").innerText = d.date;
 
+  const logoWrap = document.getElementById("wd-m-logo-wrap");
+  const logoImg = document.getElementById("wd-m-logo");
+  if (logoWrap && logoImg) {
+    if (d.logo) {
+      logoImg.src = d.logo;
+      logoImg.alt = d.method;
+      logoWrap.classList.remove("hidden");
+    } else {
+      logoWrap.classList.add("hidden");
+    }
+  }
+
   const stEl = document.getElementById("wd-m-status");
   stEl.innerText = d.status;
-  stEl.className = d.status === "PAID" ? "font-extrabold text-green-600"
+  stEl.className = d.status === "PAID" ? "font-extrabold text-emerald-700"
     : d.status === "REJECTED"
       ? "font-extrabold text-red-600"
       : "font-extrabold text-amber-600";
@@ -232,10 +326,10 @@ function openWithdrawDetailModal(btn) {
   const proofBtn = document.getElementById("wd-m-proof-btn");
   if (proofBtn) {
     if (__activeWithdrawDetail.proof) {
-      proofBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-full font-extrabold text-xs shadow inline-flex items-center justify-center gap-1.5 transition-colors";
+      proofBtn.className = "w-full min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-xs shadow inline-flex items-center justify-center gap-1.5 transition-colors";
       proofBtn.innerHTML = '<i class="fa-solid fa-image"></i> Proof';
     } else {
-      proofBtn.className = "w-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-3 rounded-full font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition-colors";
+      proofBtn.className = "w-full min-h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-2.5 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition-colors";
       proofBtn.innerHTML = '<i class="fa-solid fa-image"></i> Proof';
     }
   }
@@ -290,5 +384,13 @@ function closeWithdrawProofModal() {
     document.body.style.overflow = "";
   }
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const pm = document.getElementById("wd-proof-modal");
+    if (pm && !pm.classList.contains("hidden")) closeWithdrawProofModal();
+    else closeWithdrawModal();
+  }
+});
 </script>
 <%- include("partials/base_app_bottom") %>
