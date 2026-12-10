@@ -1414,11 +1414,15 @@ app.get("/history", async (req: Request, res: Response) => {
     pending: combined.filter((x) => x.norm_status === "pending").length,
     rejected: combined.filter((x) => x.norm_status === "rejected").length,
   };
+  const summary = {
+    approved_amt: combined.filter((x) => x.norm_status === "approved").reduce((s, x) => s + Number(x.amount || 0), 0),
+    pending_amt: combined.filter((x) => x.norm_status === "pending").reduce((s, x) => s + Number(x.amount || 0), 0),
+  };
   const statusReq = String(req.query.status || "all");
   const statusFilter = ["all", "approved", "pending", "rejected"].includes(statusReq) ? statusReq : "all";
   const items = statusFilter === "all" ? combined : combined.filter((x) => x.norm_status === statusFilter);
 
-  res.render("history", { ...baseCtx(req, res, user, "history"), items, counts, status_filter: statusFilter });
+  res.render("history", { ...baseCtx(req, res, user, "history"), items, counts, summary, status_filter: statusFilter });
 });
 
 app.get("/history/v2", async (req: Request, res: Response) => {

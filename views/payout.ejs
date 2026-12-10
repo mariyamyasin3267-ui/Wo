@@ -183,55 +183,92 @@
   </div>
 </div>
 
-<!-- Receipt Modal -->
-<div id="payout-detail-modal" onclick="closePayoutModal()" class="hidden fixed inset-0 z-[70] bg-rose-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-rose-100 my-auto">
-    <div class="bg-gradient-to-r from-rose-600 to-rose-800 text-white p-5 flex items-center justify-between">
-      <div>
-        <div class="text-[11px] font-medium text-rose-100">উত্তোলন রসিদ (Receipt)</div>
-        <h2 id="po-m-title" class="text-lg font-extrabold mt-0.5">bKash Payout</h2>
+<!-- Refined Fintech Receipt Modal -->
+<div id="payout-detail-modal" onclick="closePayoutModal()" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-rose-200/80 my-auto">
+    <div class="px-5 pt-5 pb-4 flex items-center justify-between gap-3 border-b border-rose-100">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="po-m-logo-wrap" class="w-11 h-11 rounded-2xl bg-rose-50/70 border border-rose-200/80 p-2 flex items-center justify-center shrink-0">
+          <img id="po-m-logo" src="https://i.ibb.co.com/sJFLsk86/images.png" alt="Payment Method" referrerpolicy="no-referrer" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-rose-600">উত্তোলন রসিদ</div>
+          <h2 id="po-m-title" class="text-base font-extrabold text-rose-950 truncate">bKash Payout</h2>
+        </div>
       </div>
-      <button type="button" onclick="closePayoutModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center">✕</button>
+      <button type="button" onclick="closePayoutModal()" aria-label="Close" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">✕</button>
+    </div>
+
+    <div class="px-5 pt-5 pb-4 text-center space-y-2 bg-gradient-to-b from-rose-50/60 to-white">
+      <div class="text-[11px] font-semibold text-rose-700/80">মোট উত্তোলিত অর্থ</div>
+      <div id="po-m-amount" class="text-4xl font-extrabold text-rose-950 tracking-tight tabular-nums leading-none">৳0.00</div>
+      <div id="po-m-status-row" class="inline-flex items-center gap-1.5 text-xs font-extrabold pt-1">
+        <i id="po-m-status-icon" class="fa-solid fa-clock"></i>
+        <span id="po-m-status">PENDING</span>
+      </div>
+    </div>
+
+    <div class="relative flex items-center justify-center px-4">
+      <div class="absolute -left-2.5 w-5 h-5 rounded-full bg-slate-950/60"></div>
+      <div class="w-full border-t border-dashed border-rose-200"></div>
+      <div class="absolute -right-2.5 w-5 h-5 rounded-full bg-slate-950/60"></div>
     </div>
 
     <div class="p-5 space-y-4 text-xs tabular-nums">
-      <div class="text-center py-3 bg-rose-50 border border-rose-100 rounded-2xl">
-        <div class="text-[11px] font-semibold text-rose-600">উত্তোলনের পরিমাণ</div>
-        <div id="po-m-amount" class="text-3xl font-extrabold text-rose-950 mt-0.5">৳0.00</div>
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-rose-700/75 font-medium">Withdrawal ID</span>
+          <button type="button" onclick="copyPayoutId()" class="inline-flex items-center gap-1.5 font-mono font-extrabold text-rose-950 hover:text-rose-600 transition-colors" title="ID কপি করুন">
+            <span id="po-m-txid">#EW-PAY-917287</span>
+            <i id="po-m-copy-icon" class="fa-regular fa-copy text-[11px] text-rose-500"></i>
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-rose-700/75 font-medium">পেমেন্ট মাধ্যম</span>
+          <span id="po-m-method" class="font-extrabold text-rose-950">bKash</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-rose-700/75 font-medium">অ্যাকাউন্ট নম্বর</span>
+          <span id="po-m-account" class="font-mono font-bold text-rose-950">-</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-rose-700/75 font-medium">সার্ভিস চার্জ</span>
+          <span class="font-bold text-emerald-700">৳0.00 (০% ফ্রি)</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-rose-700/75 font-medium">তারিখ ও সময়</span>
+          <span id="po-m-date" class="font-mono font-semibold text-rose-900">-</span>
+        </div>
       </div>
 
-      <div class="divide-y divide-rose-100 bg-white border border-rose-100 rounded-2xl px-4">
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">রসিদ আইডি</span><span id="po-m-txid" class="font-mono font-bold text-rose-950">#EW-PAY-0</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">পেমেন্ট মাধ্যম</span><span id="po-m-method" class="font-bold text-rose-950">bKash</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">অ্যাকাউন্ট নম্বর</span><span id="po-m-account" class="font-mono font-bold text-rose-950">-</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">উইথড্র ফি</span><span class="font-bold text-green-700">৳0.00 (০% ফ্রি)</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">অবস্থা</span><span id="po-m-status" class="font-bold">PENDING</span></div>
-        <div class="py-2.5 flex justify-between"><span class="text-rose-600 font-medium">তারিখ ও সময়</span><span id="po-m-date" class="font-bold text-rose-950">-</span></div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="po-m-proof-btn" type="button" onclick="openPayoutProofModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-sm inline-flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-image"></i> Proof
+      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-rose-100">
+        <button id="po-m-proof-btn" type="button" onclick="openPayoutProofModal()" class="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-image"></i> Proof দেখুন
         </button>
-        <button type="button" onclick="closePayoutModal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-sm">বন্ধ করুন</button>
+        <button type="button" onclick="closePayoutModal()" class="w-full min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-extrabold text-xs transition-colors whitespace-nowrap">বন্ধ করুন</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- Payout Short Data + Proof Image Modal -->
-<div id="po-proof-modal" onclick="closePayoutProofModal()" class="hidden fixed inset-0 z-[80] bg-rose-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+<div id="po-proof-modal" onclick="closePayoutProofModal()" class="hidden fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
   <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-rose-200 my-auto">
-    <div class="bg-slate-950 text-white p-4 sm:p-5 flex items-center justify-between">
-      <div>
-        <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Verified Payment Proof</div>
-        <h3 id="po-p-title" class="text-base font-extrabold mt-0.5">পেমেন্ট প্রুফ ও তথ্য</h3>
+    <div class="px-5 py-4 border-b border-rose-100 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="po-p-logo-wrap" class="w-10 h-10 rounded-xl bg-rose-50/70 border border-rose-200 p-1.5 flex items-center justify-center shrink-0">
+          <img id="po-p-logo" src="https://i.ibb.co.com/sJFLsk86/images.png" alt="Payment Method" referrerpolicy="no-referrer" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-emerald-700">Verified Payment Proof</div>
+          <h3 id="po-p-title" class="text-base font-extrabold text-rose-950 truncate">পেমেন্ট প্রুফ ও তথ্য</h3>
+        </div>
       </div>
-      <button type="button" onclick="closePayoutProofModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm">✕</button>
+      <button type="button" onclick="closePayoutProofModal()" aria-label="Close" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">✕</button>
     </div>
 
-    <div class="p-4 sm:p-5 space-y-4 text-xs tabular-nums">
-      <div class="grid grid-cols-2 gap-2.5 bg-rose-50/80 border border-rose-200 rounded-2xl p-3.5">
+    <div class="p-5 space-y-4 text-xs tabular-nums">
+      <div class="grid grid-cols-2 gap-3 bg-rose-50/60 border border-rose-200/80 rounded-2xl p-3.5">
         <div>
           <div class="text-[10px] font-semibold text-rose-600">মেথড ও রসিদ আইডি</div>
           <div id="po-p-method-id" class="font-extrabold text-rose-950 mt-0.5">-</div>
@@ -250,8 +287,8 @@
         </div>
       </div>
 
-      <div id="po-p-img-wrap" class="rounded-2xl overflow-hidden border border-rose-200 bg-rose-50/40 text-center">
-        <img id="po-p-img" src="" alt="Payment Proof" referrerpolicy="no-referrer" class="w-full max-h-[55vh] object-contain mx-auto bg-slate-50" />
+      <div id="po-p-img-wrap" class="rounded-2xl overflow-hidden border border-rose-200 bg-slate-50 text-center">
+        <img id="po-p-img" src="" alt="Payment Proof" referrerpolicy="no-referrer" class="w-full max-h-[52vh] object-contain mx-auto" />
       </div>
 
       <div id="po-p-empty" class="hidden rounded-2xl border border-rose-200 bg-rose-50/60 p-6 text-center space-y-1.5">
@@ -260,12 +297,17 @@
         <p class="text-[11px] text-rose-700/80">অ্যাডমিন পেমেন্ট সম্পন্ন করে স্ক্রিনশট আপলোড করলে এখানে দেখাবে।</p>
       </div>
 
-      <button type="button" onclick="closePayoutProofModal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold text-xs shadow">ফিরে যান</button>
+      <button type="button" onclick="closePayoutProofModal()" class="w-full min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-extrabold text-xs transition-colors">ফিরে যান</button>
     </div>
   </div>
 </div>
 
 <script>
+const PO_LOGOS = {
+  bKash: "https://i.ibb.co.com/sJFLsk86/images.png",
+  Nagad: "https://i.ibb.co.com/PGK30M24/images-1.png",
+  Rocket: "https://i.ibb.co.com/gMLVbnfV/images-2.png",
+};
 let __activePayoutDetail = null;
 
 function selectMethod(method, btn) {
@@ -280,11 +322,23 @@ function selectMethod(method, btn) {
   input.placeholder = "01XXXXXXXXX";
 }
 
+function copyPayoutId() {
+  if (!__activePayoutDetail) return;
+  navigator.clipboard?.writeText(`#EW-PAY-${__activePayoutDetail.id}`).catch(() => {});
+  const icon = document.getElementById("po-m-copy-icon");
+  if (icon) {
+    icon.className = "fa-solid fa-check text-[11px] text-emerald-600";
+    setTimeout(() => { icon.className = "fa-regular fa-copy text-[11px] text-rose-500"; }, 1500);
+  }
+}
+
 function openPayoutDetailModal(btn) {
   const d = btn.dataset;
+  const logoUrl = PO_LOGOS[d.method] || "";
   __activePayoutDetail = {
     id: d.id || "",
     method: d.method || "",
+    logo: logoUrl,
     account: d.account || "",
     amount: d.amount || "0.00",
     status: d.status || "PENDING",
@@ -297,15 +351,39 @@ function openPayoutDetailModal(btn) {
   document.getElementById("po-m-method").innerText = d.method;
   document.getElementById("po-m-account").innerText = d.account;
   document.getElementById("po-m-date").innerText = d.date;
+
+  const logoWrap = document.getElementById("po-m-logo-wrap");
+  const logoImg = document.getElementById("po-m-logo");
+  if (logoWrap && logoImg) {
+    if (logoUrl) {
+      logoImg.src = logoUrl;
+      logoImg.alt = d.method;
+      logoWrap.classList.remove("hidden");
+    } else {
+      logoWrap.classList.add("hidden");
+    }
+  }
+
+  const stRow = document.getElementById("po-m-status-row");
+  const stIcon = document.getElementById("po-m-status-icon");
   const stEl = document.getElementById("po-m-status");
   stEl.innerText = d.status;
-  stEl.className = d.status === "PAID" ? "font-bold text-green-600" : d.status === "REJECTED" ? "font-bold text-red-600" : "font-bold text-amber-600";
+  if (d.status === "PAID") {
+    stRow.className = "inline-flex items-center gap-1.5 text-xs font-extrabold pt-1 text-emerald-700";
+    stIcon.className = "fa-solid fa-circle-check";
+  } else if (d.status === "REJECTED") {
+    stRow.className = "inline-flex items-center gap-1.5 text-xs font-extrabold pt-1 text-red-600";
+    stIcon.className = "fa-solid fa-circle-xmark";
+  } else {
+    stRow.className = "inline-flex items-center gap-1.5 text-xs font-extrabold pt-1 text-amber-600";
+    stIcon.className = "fa-solid fa-clock";
+  }
 
   const proofBtn = document.getElementById("po-m-proof-btn");
   if (proofBtn) {
     proofBtn.className = __activePayoutDetail.proof
-      ? "w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-xs shadow-sm inline-flex items-center justify-center gap-1.5"
-      : "w-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-3 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-1.5";
+      ? "w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+      : "w-full min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-2.5 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap";
   }
 
   const m = document.getElementById("payout-detail-modal");
@@ -328,6 +406,18 @@ function openPayoutProofModal() {
   document.getElementById("po-p-amt-status").innerText = `৳${d.amount} (${d.status})`;
   document.getElementById("po-p-account").innerText = d.account;
   document.getElementById("po-p-date").innerText = d.date;
+
+  const pLogoWrap = document.getElementById("po-p-logo-wrap");
+  const pLogo = document.getElementById("po-p-logo");
+  if (pLogoWrap && pLogo) {
+    if (d.logo) {
+      pLogo.src = d.logo;
+      pLogo.alt = d.method;
+      pLogoWrap.classList.remove("hidden");
+    } else {
+      pLogoWrap.classList.add("hidden");
+    }
+  }
 
   const imgWrap = document.getElementById("po-p-img-wrap");
   const imgEl = document.getElementById("po-p-img");

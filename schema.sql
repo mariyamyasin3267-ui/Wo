@@ -155,6 +155,12 @@ CREATE TABLE IF NOT EXISTS public.payouts (
 
 ALTER TABLE public.payouts ADD COLUMN IF NOT EXISTS proof_image_url TEXT;
 
+SELECT setval(
+  pg_get_serial_sequence('public.payouts', 'id'),
+  GREATEST(COALESCE((SELECT MAX(id) FROM public.payouts), 0), 917286),
+  true
+);
+
 CREATE INDEX IF NOT EXISTS idx_payouts_user ON public.payouts (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_payouts_status ON public.payouts (status, created_at DESC);
 

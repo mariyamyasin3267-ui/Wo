@@ -36,7 +36,8 @@ class InMemoryDB {
   private initTable(table: string, rows: Row[]): void {
     const cloned = rows.map((r) => ({ ...r }));
     this.tables.set(table, cloned);
-    const maxId = cloned.reduce((m, r) => (typeof r.id === "number" && r.id > m ? r.id : m), 0);
+    let maxId = cloned.reduce((m, r) => (typeof r.id === "number" && r.id > m ? r.id : m), 0);
+    if (table === "payouts" && maxId < 917286) maxId = 917286;
     this.seq.set(table, maxId);
   }
 
@@ -287,7 +288,7 @@ class InMemoryDB {
 
     this.initTable("payouts", [
       {
-        id: 101,
+        id: 917287,
         user_id: 2,
         method: "bKash",
         account_number: "01712345678",
