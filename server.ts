@@ -70,14 +70,14 @@ const PRO_PACKAGES: Record<string, any> = {
 };
 
 const PREMIUM_TASKS_CATALOG = [
-  { title: "বাংলা AI চ্যাট রেসপন্স যাচাই ও রেটিং", category: "AI & Prompt Check", rate: 30.0, time: "৪ মিনিট", icon: "fa-wand-magic-sparkles" },
-  { title: "মোবাইল অ্যাপের সাইনআপ ও ওটিপি স্পিড টেস্ট", category: "UI & App Audit", rate: 55.0, time: "৬ মিনিট", icon: "fa-mobile-screen-button" },
-  { title: "৩০ সেকেন্ডের বাংলা ভয়েস ক্লিপ রেকর্ড", category: "Voice & Audio", rate: 35.0, time: "৩ মিনিট", icon: "fa-microphone-lines" },
-  { title: "নতুন ব্র্যান্ডের লোগো ডিজাইন বাছাই ও মতামত", category: "Product & Brand", rate: 22.0, time: "২ মিনিট", icon: "fa-tags" },
-  { title: "লোকাল ফার্মেসি ও জরুরি সেবার সময়সূচি সংগ্রহ", category: "Local Research", rate: 50.0, time: "৬ মিনিট", icon: "fa-compass" },
-  { title: "স্ক্যান করা রসিদের তারিখ ও মোট অংক মিলানো", category: "Doc & OCR Check", rate: 38.0, time: "৪ মিনিট", icon: "fa-file-lines" },
-  { title: "অনলাইন পেমেন্ট ওয়ালেট অভিজ্ঞতা জরিপ", category: "Survey & Opinion", rate: 30.0, time: "৩ মিনিট", icon: "fa-clipboard-question" },
-  { title: "বাজারের নিত্যপণ্যের সাপ্তাহিক প্রাইস সার্ভে", category: "Local Research", rate: 75.0, time: "৮ মিনিট", icon: "fa-basket-shopping" },
+  { title: "YouTube ভিডিও ৩ মিনিট দেখে লাইক ও সাবস্ক্রাইব", category: "YouTube", rate: 25.0, time: "৩ মিনিট", icon: "fa-youtube" },
+  { title: "Facebook পেজ ফলো, লাইক ও পোস্টে রিঅ্যাক্ট", category: "Facebook", rate: 22.0, time: "২ মিনিট", icon: "fa-facebook-f" },
+  { title: "মোবাইল ইন্টারনেট স্পিড ও নেটওয়ার্ক অভিজ্ঞতা জরিপ", category: "Survey", rate: 25.0, time: "৩ মিনিট", icon: "fa-clipboard-question" },
+  { title: "Play Store থেকে অ্যাপ ডাউনলোড ও রেজিস্ট্রেশন", category: "Apps", rate: 60.0, time: "৫ মিনিট", icon: "fa-mobile-screen-button" },
+  { title: "Play Store-এ অ্যাপের ৫-স্টার রেটিং ও রিভিউ", category: "Review", rate: 38.0, time: "৩ মিনিট", icon: "fa-star" },
+  { title: "নতুন ফ্রেশ Gmail অ্যাকাউন্ট তৈরি ও তথ্য জমা", category: "Account", rate: 55.0, time: "৫ মিনিট", icon: "fa-user-plus" },
+  { title: "Google Form ওপেন করে সহজ তথ্য পূরণ ও সাবমিট", category: "Form Open", rate: 24.0, time: "২ মিনিট", icon: "fa-file-pen" },
+  { title: "অফিশিয়াল পার্টনার ওয়েবসাইটে নতুন অ্যাকাউন্ট ভেরিফাই", category: "Account", rate: 75.0, time: "৬ মিনিট", icon: "fa-user-check" },
 ];
 
 const COMING_SOON_TASKS: Record<string, {
@@ -1219,9 +1219,11 @@ app.post(["/withdraw", "/payout"], async (req: Request, res: Response) => {
   }
 
   const activePro = getActiveProInfo(user);
-  const referrals = await db.select("users", { filters: { referred_by: user.referral_code } });
-  if (!activePro && referrals.length < 4) {
-    return redirectWithFlash(req, res, "/withdraw", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
+  if (!user.is_admin && !activePro) {
+    const referrals = await db.select("users", { filters: { referred_by: user.referral_code } });
+    if (referrals.length < 4) {
+      return redirectWithFlash(req, res, "/withdraw", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
+    }
   }
 
   const minWd = activePro ? Number(activePro.min_withdraw || 300) : 300;

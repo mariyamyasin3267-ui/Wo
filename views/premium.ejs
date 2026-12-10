@@ -1,63 +1,34 @@
 <%- include("partials/base_app_top", { pageTitle: "Special Task - EverWork" }) %>
 
 <div class="max-w-5xl mx-auto space-y-6 w-full min-w-0">
-  <!-- 1. EDITORIAL STUDIO HERO WITH CUSTOM VECTOR ILLUSTRATION -->
+  <!-- 1. CLEAN EDITORIAL HERO (NO SVG, NO KICKER) -->
   <section class="bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-7 shadow-sm">
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-      <div class="space-y-3 min-w-0 flex-1">
-        <div class="text-xs font-bold text-rose-600 flex flex-wrap items-center gap-1.5 tabular-nums">
-          <span>Special Task</span>
-          <span aria-hidden="true">·</span>
-          <span>৭টি নতুন বিভাগ</span>
-          <span aria-hidden="true">·</span>
-          <span>প্রতি প্রজেক্ট ৳২২ – ৳৭৫</span>
-        </div>
+    <div class="space-y-3 min-w-0">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
+        সহজ স্পেশাল কাজ ও নিয়মিত আয়ের সুযোগ
+      </h1>
 
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
-          বিশেষায়িত ডিজিটাল প্রজেক্ট ও হাই-ভ্যালু টাস্ক
-        </h1>
+      <p class="text-xs sm:text-sm text-rose-800/80 leading-relaxed max-w-2xl">
+        YouTube, Facebook, Survey, Apps, Review, Account এবং Form Open — মোবাইল দিয়ে ঘরে বসেই সহজে করা যায় এমন ৩৫টি স্পেশাল কাজ। ফ্রি ইউজাররা সাধারণ কাজে ১০০% ফ্রিতে আয় ও উইথড্র করতে পারবেন; Special Task শুধুমাত্র Pro মেম্বারদের জন্য।
+      </p>
 
-        <p class="text-xs sm:text-sm text-rose-800/80 leading-relaxed max-w-2xl">
-          সাধারণ লাইক বা ফলো টাস্কের বাইরে AI রেসপন্স চেক, অ্যাপ UX অডিট, বাংলা ভয়েস ক্লিপ, লোকাল রিসার্চ ও ডকুমেন্ট যাচাইয়ের মতো একদম নতুন ৩৫টি প্রজেক্ট। ফ্রি ইউজাররা সাধারণ কাজে ১০০% ফ্রিতে আয় ও উইথড্র করতে পারবেন; Special Task শুধুমাত্র Pro মেম্বারদের জন্য।
-        </p>
-
-        <div class="pt-1 flex flex-wrap items-center gap-3">
-          <% if (active_pro) { %>
-          <span class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-xl">
-            <i class="fa-solid fa-circle-check"></i> <%= active_pro.name %> সক্রিয় (<%= active_pro.days_left %> দিন বাকি)
-          </span>
-          <a href="/task" class="min-h-[44px] inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap">
-            সাবমিট ডেস্কে যান →
-          </a>
-          <% } else { %>
-          <a href="/pro" class="min-h-[44px] inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold transition-colors shadow-sm whitespace-nowrap">
-            <i class="fa-solid fa-lock-open"></i> Pro আনলক করুন
-          </a>
-          <a href="/task" class="min-h-[44px] inline-flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-950 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap">
-            ফ্রি মাইক্রো টাস্ক দেখুন
-          </a>
-          <% } %>
-        </div>
+      <div class="pt-1 flex flex-wrap items-center gap-3">
+        <% if (active_pro) { %>
+        <span class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-xl">
+          <i class="fa-solid fa-circle-check"></i> <%= active_pro.name %> সক্রিয় (<%= active_pro.days_left %> দিন বাকি)
+        </span>
+        <a href="/task" class="min-h-[44px] inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap">
+          সাবমিট ডেস্কে যান →
+        </a>
+        <% } else { %>
+        <a href="/pro" class="min-h-[44px] inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold transition-colors shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-lock-open"></i> Pro আনলক করুন
+        </a>
+        <a href="/task" class="min-h-[44px] inline-flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-950 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap">
+          ফ্রি মাইক্রো টাস্ক দেখুন
+        </a>
+        <% } %>
       </div>
-
-      <!-- Custom Special Project Studio SVG -->
-      <svg viewBox="0 0 240 165" class="w-full max-w-[240px] h-auto shrink-0 self-center lg:self-auto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="4" y="4" width="232" height="157" rx="24" fill="#4c0519" />
-        <rect x="16" y="18" width="96" height="60" rx="14" fill="#881337" />
-        <text x="28" y="40" fill="#fda4af" font-size="10" font-weight="700" font-family="sans-serif">PROJECT RATE</text>
-        <text x="28" y="64" fill="#fde047" font-size="18" font-weight="800" font-family="sans-serif">৳22–৳75</text>
-
-        <rect x="122" y="18" width="102" height="60" rx="14" fill="#fff1f2" />
-        <path d="M138 56 V44 M150 56 V36 M162 56 V48 M174 56 V32 M186 56 V41 M198 56 V38" stroke="#e11d48" stroke-width="4" stroke-linecap="round" />
-
-        <rect x="16" y="88" width="208" height="58" rx="14" fill="#ffffff" />
-        <circle cx="40" cy="117" r="13" fill="#fef3c7" />
-        <path d="M35 117l3.5 3.5 6.5-7" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="64" y="105" width="92" height="8" rx="4" fill="#4c0519" />
-        <rect x="64" y="121" width="60" height="6" rx="3" fill="#fda4af" />
-        <rect x="174" y="105" width="38" height="22" rx="8" fill="#e11d48" />
-        <text x="193" y="120" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" font-family="sans-serif">PRO</text>
-      </svg>
     </div>
   </section>
 
@@ -72,7 +43,7 @@
         <span id="prem-showing-count" class="text-xs font-semibold text-rose-700/80 tabular-nums whitespace-nowrap"></span>
         <select id="prem-sort" onchange="setSort(this.value)" aria-label="টাস্ক সাজান"
                 class="min-h-[40px] bg-white border border-rose-200 rounded-xl px-3 py-1.5 text-xs font-bold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500">
-          <option value="default">সব প্রজেক্ট (ডিফল্ট)</option>
+          <option value="default">সব কাজ (ডিফল্ট)</option>
           <option value="rate_desc">সর্বোচ্চ রেট আগে</option>
           <option value="time_asc">সবচেয়ে দ্রুত কাজ</option>
         </select>
@@ -85,11 +56,11 @@
 </div>
 
 <!-- Project Brief Modal -->
-<div id="special-brief-modal" onclick="closeBriefModal()" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 space-y-4">
+<div id="special-brief-modal" onclick="closeBriefModal()" class="hidden fixed inset-0 z-[80] overflow-y-auto bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 space-y-4 my-auto">
     <div class="flex items-start justify-between gap-3 border-b border-rose-100 pb-3">
       <div class="space-y-1 min-w-0">
-        <div id="sb-cat" class="text-[11px] font-bold text-rose-600">AI & Prompt Check</div>
+        <div id="sb-cat" class="text-[11px] font-bold text-rose-600">YouTube</div>
         <h3 id="sb-title" class="font-extrabold text-base text-rose-950 leading-snug">প্রজেক্টের নাম</h3>
       </div>
       <button type="button" onclick="closeBriefModal()" aria-label="Close" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 flex items-center justify-center font-bold shrink-0">✕</button>
@@ -97,12 +68,12 @@
 
     <div class="grid grid-cols-2 divide-x divide-rose-100 border border-rose-100 rounded-2xl py-3 text-center tabular-nums">
       <div>
-        <div class="text-[11px] font-semibold text-rose-600">প্রজেক্ট আয়</div>
+        <div class="text-[11px] font-semibold text-rose-600">কাজের আয়</div>
         <div id="sb-rate" class="text-xl font-extrabold text-rose-950 mt-0.5">৳0</div>
       </div>
       <div>
         <div class="text-[11px] font-semibold text-rose-600">আনুমানিক সময়</div>
-        <div id="sb-time" class="text-xl font-extrabold text-rose-950 mt-0.5">৪ মিঃ</div>
+        <div id="sb-time" class="text-xl font-extrabold text-rose-950 mt-0.5">২ মিঃ</div>
       </div>
     </div>
 
@@ -123,74 +94,74 @@ const IS_PRO_ACTIVE = <%= (active_pro ? 'true' : 'false') %>;
 
 const CATEGORIES = [
   { key: "all", label: "সবগুলো" },
-  { key: "AI & Prompt Check", label: "AI & Prompt" },
-  { key: "UI & App Audit", label: "App Audit" },
-  { key: "Voice & Audio", label: "Voice & Audio" },
-  { key: "Product & Brand", label: "Brand Poll" },
-  { key: "Local Research", label: "Local Research" },
-  { key: "Doc & OCR Check", label: "Doc & OCR" },
-  { key: "Survey & Opinion", label: "Survey" }
+  { key: "YouTube", label: "YouTube" },
+  { key: "Facebook", label: "Facebook" },
+  { key: "Survey", label: "Survey" },
+  { key: "Apps", label: "Apps" },
+  { key: "Review", label: "Review" },
+  { key: "Account", label: "Account" },
+  { key: "Form Open", label: "Form Open" }
 ];
 
 const CAT_STYLE = {
-  "AI & Prompt Check": { icon: "fa-solid fa-wand-magic-sparkles", bg: "bg-indigo-50 text-indigo-600 border-indigo-100" },
-  "UI & App Audit":    { icon: "fa-solid fa-mobile-screen-button", bg: "bg-sky-50 text-sky-600 border-sky-100" },
-  "Voice & Audio":     { icon: "fa-solid fa-microphone-lines",     bg: "bg-rose-50 text-rose-600 border-rose-100" },
-  "Product & Brand":   { icon: "fa-solid fa-tags",                 bg: "bg-amber-50 text-amber-600 border-amber-100" },
-  "Local Research":    { icon: "fa-solid fa-compass",              bg: "bg-emerald-50 text-emerald-600 border-emerald-100" },
-  "Doc & OCR Check":   { icon: "fa-solid fa-file-lines",           bg: "bg-orange-50 text-orange-600 border-orange-100" },
-  "Survey & Opinion":  { icon: "fa-solid fa-clipboard-question",   bg: "bg-pink-50 text-pink-600 border-pink-100" }
+  "YouTube":   { icon: "fa-brands fa-youtube",          bg: "bg-red-50 text-red-600 border-red-100" },
+  "Facebook":  { icon: "fa-brands fa-facebook-f",       bg: "bg-blue-50 text-blue-600 border-blue-100" },
+  "Survey":    { icon: "fa-solid fa-clipboard-question", bg: "bg-pink-50 text-pink-600 border-pink-100" },
+  "Apps":      { icon: "fa-solid fa-mobile-screen-button", bg: "bg-sky-50 text-sky-600 border-sky-100" },
+  "Review":    { icon: "fa-solid fa-star",              bg: "bg-amber-50 text-amber-600 border-amber-100" },
+  "Account":   { icon: "fa-solid fa-user-plus",         bg: "bg-emerald-50 text-emerald-600 border-emerald-100" },
+  "Form Open": { icon: "fa-solid fa-file-pen",          bg: "bg-orange-50 text-orange-600 border-orange-100" }
 };
 
 const SPECIAL_TASKS = [
-  // AI & Prompt Check (5)
-  { id: 1, title: "বাংলা AI চ্যাট রেসপন্স যাচাই ও রেটিং দেওয়া", cat: "AI & Prompt Check", rate: 30, mins: 4, deliverable: "স্কোর ও ২ লাইন নোট", brief: "প্রদত্ত বাংলা প্রশ্নের বিপরীতে AI মডেলের উত্তর কতটা প্রাসঙ্গিক ও সঠিক তা যাচাই করে ৫-পয়েন্ট স্কেলে রেটিং দিন।" },
-  { id: 2, title: "২টি AI উত্তরের মধ্যে সেরা উত্তর নির্বাচন (Side-by-Side)", cat: "AI & Prompt Check", rate: 25, mins: 3, deliverable: "পছন্দের উত্তর ও কারণ", brief: "একই প্রশ্নের দুটি ভিন্ন উত্তর পড়ে বানান, তথ্য ও সহজবোধ্যতার ভিত্তিতে সেরাটি বেছে নিন।" },
-  { id: 3, title: "AI ইমেজ প্রম্পট ও জেনারেটেড ছবির মিল পরীক্ষা", cat: "AI & Prompt Check", rate: 35, mins: 4, deliverable: "ম্যাচ স্ক্রিনশট ও চেক", brief: "লেখা প্রম্পটের সব উপাদান ছবিতে সঠিকভাবে এসেছে কিনা তা চেক করে ভুলগুলো চিহ্নিত করুন।" },
-  { id: 4, title: "বাংলা ব্যাকরণ ও যুক্তাক্ষর শুদ্ধতা স্কোরিং", cat: "AI & Prompt Check", rate: 28, mins: 3, deliverable: "সংশোধিত টেক্সট", brief: "AI-তৈরি বাংলা অনুচ্ছেদে থাকা বানান বা সাধু-চলিত মিশ্রণ খুঁজে সঠিক রূপ লিখে জমা দিন।" },
-  { id: 5, title: "চ্যাটবট উত্তর সহজ ও ভদ্র বাংলায় রিরাইট চেক", cat: "AI & Prompt Check", rate: 45, mins: 5, deliverable: "পলিশড বাংলা উত্তর", brief: "কাস্টমার সাপোর্ট বটের যান্ত্রিক উত্তর পড়ে মানুষের মতো স্বাভাবিক বাংলায় সংক্ষিপ্ত সংশোধন লিখুন।" },
+  // YouTube (5)
+  { id: 1, title: "YouTube ভিডিও ৩ মিনিট দেখে লাইক ও সাবস্ক্রাইব", cat: "YouTube", rate: 25, mins: 3, deliverable: "সাবস্ক্রাইব ও লাইক স্ক্রিনশট", brief: "প্রদত্ত YouTube ভিডিওটি কমপক্ষে ৩ মিনিট দেখে একটি লাইক দিন এবং চ্যানেলটি সাবস্ক্রাইব করে স্ক্রিনশট জমা দিন।" },
+  { id: 2, title: "YouTube চ্যানেল সাবস্ক্রাইব ও বেল আইকন অন", cat: "YouTube", rate: 22, mins: 2, deliverable: "বেল আইকনসহ স্ক্রিনশট", brief: "নির্ধারিত YouTube চ্যানেলটি সাবস্ক্রাইব করে All বেল আইকন চালু করুন এবং পরিষ্কার স্ক্রিনশট জমা দিন।" },
+  { id: 3, title: "YouTube শর্টস পুরো দেখে পজিটিভ কমেন্ট করা", cat: "YouTube", rate: 24, mins: 2, deliverable: "কমেন্ট ও লাইক স্ক্রিনশট", brief: "শর্টস ভিডিওটি সম্পূর্ণ দেখে একটি লাইক দিন এবং ভিডিও সম্পর্কিত সুন্দর একটি কমেন্ট করে স্ক্রিনশট দিন।" },
+  { id: 4, title: "টিউটোরিয়াল ভিডিও ৫ মিনিট দেখা ও শেয়ার", cat: "YouTube", rate: 35, mins: 5, deliverable: "ওয়াচ হিস্ট্রি ও শেয়ার প্রুফ", brief: "নির্ধারিত টিউটোরিয়াল ভিডিওটি ৫ মিনিট দেখে লাইক দিন এবং আপনার পছন্দের সোশ্যাল মিডিয়ায় শেয়ার করে প্রুফ দিন।" },
+  { id: 5, title: "YouTube ভিডিওতে ফিডব্যাক কমেন্ট ও সাবস্ক্রাইব", cat: "YouTube", rate: 30, mins: 4, deliverable: "কমেন্টসহ স্ক্রিনশট", brief: "ভিডিওটির প্রথম ৪ মিনিট দেখে সুন্দর একটি ২ লাইনের মতামত কমেন্ট করুন এবং চ্যানেল সাবস্ক্রাইব করে প্রুফ জমা দিন।" },
 
-  // UI & App Audit (5)
-  { id: 6, title: "নতুন মোবাইল অ্যাপের সাইনআপ ও ওটিপি স্পিড টেস্ট", cat: "UI & App Audit", rate: 55, mins: 6, deliverable: "টাইমার স্ক্রিনশট ও রিপোর্ট", brief: "অ্যাপটি ওপেন করে সাইনআপ স্ক্রিন থেকে ওটিপি পৌঁছাতে কত সেকেন্ড সময় লাগে এবং কোনো বাটন কাজ না করলে নোট করুন।" },
-  { id: 7, title: "ওয়েবসাইটের ব্রোকেন লিংক ও মোবাইল মেনু বাগ রিপোর্ট", cat: "UI & App Audit", rate: 60, mins: 7, deliverable: "বাগ স্ক্রিনশট ও পেজ URL", brief: "মোবাইল ব্রাউজারে প্রদত্ত সাইটের মেনু, ফর্ম এবং সব বাটন টেস্ট করে কোনো লেআউট ভাঙা থাকলে স্ক্রিনশট দিন।" },
-  { id: 8, title: "অ্যান্ড্রয়েড অ্যাপের হোমস্ক্রিন UX ও ফন্ট স্পষ্টতা রিভিউ", cat: "UI & App Audit", rate: 45, mins: 5, deliverable: "UX চেকলিস্ট সাবমিট", brief: "হোমস্ক্রিনের লেখা পড়তে সহজ কিনা এবং প্রয়োজনীয় বাটনগুলো প্রথম নজরে খুঁজে পাওয়া যায় কিনা তার ফিডব্যাক দিন।" },
-  { id: 9, title: "চেকআউট ফ্লো টেস্ট ও পেমেন্ট বাটন রেসপন্স চেক", cat: "UI & App Audit", rate: 70, mins: 8, deliverable: "চেকআউট স্টেপ স্ক্রিনশট", brief: "টেস্ট কার্টে প্রোডাক্ট যোগ করে পেমেন্ট ধাপ পর্যন্ত গিয়ে কোনো ইরর মেসেজ বা ধীরগতি আছে কিনা রিপোর্ট করুন।" },
-  { id: 10, title: "ডার্ক মোড ও লো-লাইট কনট্রাস্ট রিডেবিলিটি অডিট", cat: "UI & App Audit", rate: 40, mins: 5, deliverable: "কনট্রাস্ট নোট ও ছবি", brief: "ফোনে ডার্ক মোড চালু করে অ্যাপের কার্ড ও লেখা পরিষ্কার পড়া যায় কিনা পরীক্ষা করে রিপোর্ট দিন।" },
+  // Facebook (5)
+  { id: 6, title: "Facebook পেজ ফলো, লাইক ও ৩টি পোস্টে রিঅ্যাক্ট", cat: "Facebook", rate: 22, mins: 2, deliverable: "পেজ ফলো স্ক্রিনশট", brief: "প্রদত্ত Facebook পেজটি ফলো ও লাইক করুন এবং সাম্প্রতিক যেকোনো ৩টি পোস্টে রিঅ্যাক্ট দিয়ে স্ক্রিনশট দিন।" },
+  { id: 7, title: "Facebook রিলস ভিডিও দেখা ও কমেন্ট করা", cat: "Facebook", rate: 25, mins: 3, deliverable: "রিঅ্যাক্ট ও কমেন্ট স্ক্রিনশট", brief: "Facebook রিলস ভিডিওটি সম্পূর্ণ দেখে লাভ/লাইক রিঅ্যাক্ট দিন এবং একটি সহজ কমেন্ট করে স্ক্রিনশট আপলোড করুন।" },
+  { id: 8, title: "Facebook পাবলিক গ্রুপে জয়েন ও ৩ বন্ধুকে ইনভাইট", cat: "Facebook", rate: 28, mins: 3, deliverable: "গ্রুপ জয়েন ও ইনভাইট প্রুফ", brief: "নির্ধারিত Facebook গ্রুপে জয়েন হয়ে আপনার ৩ জন বন্ধুকে ইনভাইট করুন এবং কনফার্মেশন স্ক্রিনশট জমা দিন।" },
+  { id: 9, title: "প্রমোশনাল Facebook পোস্ট টাইমলাইনে শেয়ার", cat: "Facebook", rate: 32, mins: 3, deliverable: "শেয়ার পোস্টের স্ক্রিনশট", brief: "প্রদত্ত পোস্টটিতে লাইক দিয়ে আপনার Facebook টাইমলাইনে পাবলিক শেয়ার করুন এবং শেয়ারের স্ক্রিনশট দিন।" },
+  { id: 10, title: "Facebook ভিডিও ৩ মিনিট দেখা ও পেজ ফলো", cat: "Facebook", rate: 30, mins: 4, deliverable: "ভিডিও ওয়াচ ও ফলো প্রুফ", brief: "Facebook পেজের নির্ধারিত ভিডিওটি কমপক্ষে ৩ মিনিট দেখে একটি কমেন্ট করুন এবং পেজটি ফলো করে স্ক্রিনশট দিন।" },
 
-  // Voice & Audio (5)
-  { id: 11, title: "৩০ সেকেন্ডের বাংলা সাধারণ বাক্য পরিষ্কারভাবে ভয়েস রেকর্ড", cat: "Voice & Audio", rate: 35, mins: 3, deliverable: "WAV/MP3 ভয়েস ক্লিপ", brief: "নীরব পরিবেশে বসে স্ক্রিনে দেওয়া ৫টি বাংলা দৈনন্দিন বাক্য স্পষ্ট ও স্বাভাবিক কণ্ঠে রেকর্ড করে জমা দিন।" },
-  { id: 12, title: "শর্ট অডিও শুনে বাংলা সাবটাইটেল টাইপ ও সময় মিলানো", cat: "Voice & Audio", rate: 65, mins: 7, deliverable: "সংশোধিত সাবটাইটেল টেক্সট", brief: "৪৫ সেকেন্ডের বাংলা ভিডিও/অডিও ক্লিপ শুনে স্বয়ংক্রিয় সাবটাইটেলের ভুল শব্দগুলো ঠিক করে দিন।" },
-  { id: 13, title: "হেল্পলাইন ডেমো কল অডিওর স্পষ্টতা ও টোন রেটিং", cat: "Voice & Audio", rate: 50, mins: 5, deliverable: "অডিও কোয়ালিটি স্কোর", brief: "ডেমো ভয়েস ক্লিপ শুনে ব্যাকগ্রাউন্ড নয়েজ ও উচ্চারণের স্পষ্টতা ১ থেকে ৫ স্কেলে মূল্যায়ন করুন।" },
-  { id: 14, title: "আঞ্চলিক বাংলা শব্দের শুদ্ধ উচ্চারণ ক্লিপ সংগ্রহ", cat: "Voice & Audio", rate: 45, mins: 4, deliverable: "১০টি শব্দের অডিও ক্লিপ", brief: "তালিকায় থাকা ১০টি শব্দ আপনার স্বাভাবিক উচ্চারণে পড়ে ছোট অডিও হিসেবে জমা দিন।" },
-  { id: 15, title: "পডকাস্ট শর্ট ক্লিপ শুনে ৩টি মূল তথ্য সারসংক্ষেপ লেখা", cat: "Voice & Audio", rate: 55, mins: 6, deliverable: "৩ বুলেট পয়েন্ট নোট", brief: "২ মিনিটের বাংলা টেক আলোচনা শুনে মূল ৩টি শিক্ষা সহজ বাক্যে লিখে জমা দিন।" },
+  // Survey (5)
+  { id: 11, title: "মোবাইল ইন্টারনেট স্পিড ও নেটওয়ার্ক অভিজ্ঞতা জরিপ", cat: "Survey", rate: 25, mins: 3, deliverable: "জরিপ ফর্ম সাবমিট স্ক্রিনশট", brief: "আপনার এলাকায় ৪জি ইন্টারনেটের গতি ও নেটওয়ার্ক মান নিয়ে ৫টি সহজ বহুনির্বাচনী প্রশ্নের উত্তর দিন।" },
+  { id: 12, title: "অনলাইন পেমেন্ট ওয়ালেট ব্যবহারের ফিডব্যাক পোল", cat: "Survey", rate: 30, mins: 3, deliverable: "পোল সম্পন্ন স্ক্রিনশট", brief: "bKash, Nagad বা Rocket ব্যবহারে কোন সুবিধাটি আপনার সবচেয়ে পছন্দ তা ছোট পোলে নির্বাচন করুন।" },
+  { id: 13, title: "দৈনন্দিন শপিং ও ই-কমার্স পছন্দ বিষয়ক সার্ভে", cat: "Survey", rate: 28, mins: 3, deliverable: "সার্ভে সাবমিট প্রুফ", brief: "অনলাইনে কেনাকাটার সময় আপনি ডেলিভারি স্পিড নাকি দাম বেশি গুরুত্ব দেন — সহজ ৬টি প্রশ্নে মতামত দিন।" },
+  { id: 14, title: "স্টুডেন্ট লার্নিং ও মোবাইল স্কিল সহজ জরিপ", cat: "Survey", rate: 35, mins: 4, deliverable: "প্রশ্নোত্তর সাবমিট প্রুফ", brief: "মোবাইলে শেখার জন্য কোন ধরনের কোর্স বা টপিক আপনার বেশি ভালো লাগে তা ছোট জরিপে পূরণ করে জমা দিন।" },
+  { id: 15, title: "অনলাইন ডেলিভারি সার্ভিস মান যাচাই প্রশ্নোত্তর", cat: "Survey", rate: 32, mins: 3, deliverable: "ফিডব্যাক স্ক্রিনশট", brief: "পার্সেল ডেলিভারির সময়, প্যাকেজিং এবং সার্ভিস অভিজ্ঞতা নিয়ে সহজ সার্ভে ফর্মটি পূরণ করুন।" },
 
-  // Product & Brand (5)
-  { id: 16, title: "নতুন ব্র্যান্ডের ৩টি লোগো ডিজাইন থেকে সেরা ভোট", cat: "Product & Brand", rate: 22, mins: 2, deliverable: "ভোট ও সংক্ষিপ্ত মতামত", brief: "তিনটি লোগো স্যাম্পল দেখে কোনটি সবচেয়ে স্মার্ট ও সহজে মনে থাকে তা নির্বাচন করুন।" },
-  { id: 17, title: "ই-কমার্স পণ্যের টাইটেল ও স্পেসিফিকেশন ম্যাচিং", cat: "Product & Brand", rate: 32, mins: 4, deliverable: "ম্যাচিং চেকলিস্ট", brief: "পণ্যের ছবির সাথে টাইটেল, রঙ এবং সাইজের বিবরণ সঠিক আছে কিনা মিলিয়ে চেক করুন।" },
-  { id: 18, title: "প্যাকেজিং ডিজাইন কালার ও রিডেবিলিটি সার্ভে", cat: "Product & Brand", rate: 28, mins: 3, deliverable: "ডিজাইন রেটিং", brief: "নতুন প্রোডাক্ট বক্সের মকআপ দেখে লেখা ও রঙের সমন্বয় কেমন লেগেছে তা জানান।" },
-  { id: 19, title: "ফ্যাশন পণ্যের ছবির মান ও অ্যাঙ্গেল কোয়ালিটি চেক", cat: "Product & Brand", rate: 25, mins: 3, deliverable: "কোয়ালিটি স্ট্যাটাস", brief: "পোশাক বা ঘড়ির ৫টি ছবি দেখে কোনটিতে আলো বা ফোকাসের সমস্যা আছে তা চিহ্নিত করুন।" },
-  { id: 20, title: "প্রোডাক্ট ডিসকাউন্ট ও প্রোমো কোড ভেরিফিকেশন", cat: "Product & Brand", rate: 40, mins: 5, deliverable: "ভেরিফাইড স্ক্রিনশট", brief: "দেওয়া প্রোমো কোডটি নির্দিষ্ট পণ্যে ডিসকাউন্ট দেয় কিনা তা চেক করে প্রুফ জমা দিন।" },
+  // Apps (5)
+  { id: 16, title: "Play Store থেকে অ্যাপ ডাউনলোড ও ২ মিনিট ওপেন", cat: "Apps", rate: 45, mins: 4, deliverable: "অ্যাপ ওপেন স্ক্রিনশট", brief: "Play Store লিংক থেকে অ্যাপটি ডাউনলোড করে ফোনে ইনস্টল করুন এবং ২ মিনিট ওপেন রেখে হোম স্ক্রিনের ছবি দিন।" },
+  { id: 17, title: "নতুন অ্যাপ ইনস্টল ও ফ্রি অ্যাকাউন্ট রেজিস্ট্রেশন", cat: "Apps", rate: 60, mins: 5, deliverable: "প্রোফাইল পেজ স্ক্রিনশট", brief: "অ্যাপটি ডাউনলোড করে আপনার ইমেইল বা ফোন নম্বর দিয়ে একটি ফ্রি অ্যাকাউন্ট খুলুন এবং ড্যাশবোর্ডের স্ক্রিনশট দিন।" },
+  { id: 18, title: "দৈনন্দিন ইউটিলিটি অ্যাপ ইনস্টল ও ডেইলি চেক-ইন", cat: "Apps", rate: 50, mins: 4, deliverable: "চেক-ইন কনফার্ম স্ক্রিনশট", brief: "অ্যাপটি ইনস্টল করে লগইন করুন এবং ভেতরের ডেইলি চেক-ইন অপশনে ক্লিক করে স্ক্রিনশট জমা দিন।" },
+  { id: 19, title: "নতুন গেমিং অ্যাপ ডাউনলোড ও লেভেল ১ কমপ্লিট", cat: "Apps", rate: 65, mins: 6, deliverable: "লেভেল কমপ্লিট স্ক্রিনশট", brief: "সহজ ক্যাজুয়াল গেম অ্যাপটি ডাউনলোড করে প্রথম লেভেল খেলে শেষ করুন এবং উইনিং স্ক্রিনের স্ক্রিনশট দিন।" },
+  { id: 20, title: "শপিং অ্যাপ ইনস্টল ও প্রোমো কোড সাইনআপ", cat: "Apps", rate: 55, mins: 5, deliverable: "সাইনআপ বোনাস স্ক্রিনশট", brief: "নির্ধারিত শপিং অ্যাপটি ইনস্টল করে নতুন অ্যাকাউন্ট খুলুন এবং হোমস্ক্রিন ঘুরে স্ক্রিনশট আপলোড করুন।" },
 
-  // Local Research (5)
-  { id: 21, title: "আপনার এলাকার ৫টি জনপ্রিয় ফার্মেসির নাম ও সময় লিস্ট", cat: "Local Research", rate: 50, mins: 6, deliverable: "৫টি ফার্মেসির তথ্য", brief: "আপনার থানা বা এলাকার পরিচিত ৫টি ফার্মেসির সঠিক নাম, এলাকা ও খোলা থাকার সময় তালিকাভুক্ত করুন।" },
-  { id: 22, title: "লোকাল বাস ও ট্রান্সপোর্ট রুট ভাড়ার তথ্য আপডেট", cat: "Local Research", rate: 60, mins: 7, deliverable: "রুট ও ভাড়ার তালিকা", brief: "আপনার শহরের প্রধান ৩টি রুটের বর্তমান বাস/সিএনজি ভাড়ার রেঞ্জ তথ্য ফর্মে পূরণ করুন।" },
-  { id: 23, title: "মোবাইল ব্যাংকিং এজেন্ট পয়েন্ট তথ্য যাচাই", cat: "Local Research", rate: 45, mins: 5, deliverable: "এজেন্ট পয়েন্ট নোট", brief: "বাজারের মূল মোড়ের আশেপাশে সচল ক্যাশ-ইন/আউট পয়েন্টের সংখ্যা ও সাইনবোর্ড অবস্থান যাচাই করুন।" },
-  { id: 24, title: "স্থানীয় স্কুল/কলেজের অফিশিয়াল নোটিশ ও তথ্য সংগ্রহ", cat: "Local Research", rate: 55, mins: 6, deliverable: "সঠিক তথ্য ও লিংক", brief: "নির্ধারিত শিক্ষাপ্রতিষ্ঠানের অফিশিয়াল ভর্তি সময়সূচি বা ওয়েবসাইট লিংক যাচাই করে লিখুন।" },
-  { id: 25, title: "বাজারের নিত্যপণ্যের সাপ্তাহিক প্রাইস সার্ভে ফর্ম", cat: "Local Research", rate: 75, mins: 8, deliverable: "১০টি পণ্যের দরদাম", brief: "চাল, ডাল, তেল ও সবজিসহ ১০টি নিত্যপণ্যের বর্তমান স্থানীয় খুচরা দাম লিস্ট করে জমা দিন।" },
+  // Review (5)
+  { id: 21, title: "Play Store-এ অ্যাপের ৫-স্টার রেটিং ও পজিটিভ রিভিউ", cat: "Review", rate: 38, mins: 3, deliverable: "রিভিউ পাবলিশ স্ক্রিনশট", brief: "নির্ধারিত অ্যাপটিতে ৫-স্টার রেটিং দিন এবং অ্যাপের ব্যবহার সহজ লাগলে ২ লাইনের পজিটিভ রিভিউ লিখে স্ক্রিনশট দিন।" },
+  { id: 22, title: "Facebook পেজে রিকমেন্ডেশন ও ছোট রিভিউ লেখা", cat: "Review", rate: 32, mins: 3, deliverable: "পেজ রিভিউ স্ক্রিনশট", brief: "প্রদত্ত Facebook পেজের Reviews ট্যাবে গিয়ে Yes নির্বাচন করুন এবং ২ লাইনের সুন্দর রিভিউ পোস্ট করে প্রুফ দিন।" },
+  { id: 23, title: "Google Maps বিজনেস পেজে ৫-স্টার রেটিং ও ফিডব্যাক", cat: "Review", rate: 42, mins: 4, deliverable: "Maps রিভিউ স্ক্রিনশট", brief: "প্রদত্ত Google Maps লোকেশনে ৫-স্টার রেটিং দিয়ে সার্ভিস সম্পর্কে সহজ একটি রিভিউ পোস্ট করুন এবং স্ক্রিনশট দিন।" },
+  { id: 24, title: "ওয়েবসাইট সার্ভিস ব্যবহার করে সহজ কাস্টমার রিভিউ", cat: "Review", rate: 48, mins: 4, deliverable: "রিভিউ লিংক ও স্ক্রিনশট", brief: "ওয়েবসাইটটির মূল পেজ ভিজিট করে আপনার মতামতের ভিত্তিতে রিভিউ সেকশনে ৫-স্টার ও শর্ট রিভিউ সাবমিট করুন।" },
+  { id: 25, title: "নতুন ডিজিটাল প্রোডাক্ট বা সার্ভিস পজিটিভ রিভিউ", cat: "Review", rate: 35, mins: 3, deliverable: "ভেরিফাইড রিভিউ ছবি", brief: "প্রোডাক্টের বিবরণ দেখে রেটিং বাটনে ক্লিক করে ২ বাক্যের স্পষ্ট ফিডব্যাক লিখে স্ক্রিনশট জমা দিন।" },
 
-  // Doc & OCR Check (5)
-  { id: 26, title: "স্ক্যান করা রসিদের তারিখ ও মোট অংক মিলিয়ে যাচাই", cat: "Doc & OCR Check", rate: 38, mins: 4, deliverable: "ভেরিফাইড অংক ও তারিখ", brief: "রসিদের ছবি দেখে কম্পিউটারের পড়ায় ভুল থাকা সংখ্যা ও তারিখ ঠিক করে দিন।" },
-  { id: 27, title: "ছবির বাংলা লেখা থেকে ডিজিটাল টেক্সট সংশোধন", cat: "Doc & OCR Check", rate: 48, mins: 5, deliverable: "সংশোধিত বাংলা টেক্সট", brief: "হাতে লেখা বা স্ক্যান নোটের অস্পষ্ট জায়গাগুলো পড়ে সঠিক ডিজিটাল বাংলা টেক্সট মিলিয়ে দিন।" },
-  { id: 28, title: "স্টোর ইনভেন্টরি শিটের ডুপ্লিকেট এন্ট্রি চিহ্নিতকরণ", cat: "Doc & OCR Check", rate: 65, mins: 7, deliverable: "ডুপ্লিকেট রো নম্বর", brief: "প্রোডাক্ট কোড শিটে দুইবার লেখা হওয়া আইটেমগুলো খুঁজে বের করে রো নম্বর লিখুন।" },
-  { id: 29, title: "পিডিএফ ফর্মের ফিল্ড ও লেবেল ত্রুটি খোঁজা", cat: "Doc & OCR Check", rate: 42, mins: 5, deliverable: "ত্রুটি তালিকা", brief: "আবেদন ফর্মের নমুনা দেখে কোথায় ভুল নাম বা অসামঞ্জস্যপূর্ণ ঘর আছে তা লিখুন।" },
-  { id: 30, title: "বিজনেস কার্ডের অস্পষ্ট তথ্য ভেরিফাই ও ফিক্স", cat: "Doc & OCR Check", rate: 30, mins: 3, deliverable: "নির্ভুল যোগাযোগ তথ্য", brief: "ভিজিটিং কার্ডের ছবি থেকে ফোন নম্বর, ইমেইল ও প্রতিষ্ঠানের নামের বানান নির্ভুলভাবে লিখুন।" },
+  // Account (5)
+  { id: 26, title: "নতুন ফ্রেশ Gmail অ্যাকাউন্ট তৈরি ও তথ্য জমা", cat: "Account", rate: 55, mins: 5, deliverable: "তৈরিকৃত Gmail ও পাসওয়ার্ড", brief: "নির্দেশিত নাম ও রিকভারি ছাড়াই একদম ফ্রেশ একটি Gmail অ্যাকাউন্ট তৈরি করে সঠিকভাবে তথ্য সাবমিট করুন।" },
+  { id: 27, title: "নতুন Instagram অ্যাকাউন্ট খুলে প্রোফাইল সেটআপ", cat: "Account", rate: 45, mins: 4, deliverable: "প্রোফাইল ও ইউজারনেম প্রুফ", brief: "একটি নতুন Instagram অ্যাকাউন্ট খুলে প্রোফাইল ছবি ও বায়ো যুক্ত করুন এবং ইউজারনেমসহ স্ক্রিনশট দিন।" },
+  { id: 28, title: "নতুন TikTok অ্যাকাউন্ট তৈরি ও ৫ মিনিট সচল রাখা", cat: "Account", rate: 40, mins: 5, deliverable: "অ্যাকাউন্ট প্রোফাইল স্ক্রিনশট", brief: "নতুন ইমেইল দিয়ে TikTok অ্যাকাউন্ট খুলে কয়েকটি ভিডিও দেখুন এবং প্রোফাইল স্ক্রিনশট জমা দিন।" },
+  { id: 29, title: "নতুন Pinterest বা X (Twitter) অ্যাকাউন্ট ওপেন", cat: "Account", rate: 50, mins: 5, deliverable: "প্রোফাইল স্ক্রিনশট ও হ্যান্ডেল", brief: "প্রদত্ত প্ল্যাটফর্মে একটি নতুন অ্যাকাউন্ট তৈরি করে প্রোফাইল সম্পূর্ণ করুন এবং হ্যান্ডেল নেমসহ স্ক্রিনশট দিন।" },
+  { id: 30, title: "অফিশিয়াল পার্টনার ওয়েবসাইটে নতুন অ্যাকাউন্ট ভেরিফাই", cat: "Account", rate: 75, mins: 6, deliverable: "ভেরিফাইড ড্যাশবোর্ড স্ক্রিনশট", brief: "পার্টনার সাইটে রেজিস্ট্রেশন ফর্ম পূরণ করে ইমেইল কনফার্ম করুন এবং ভেরিফাইড ড্যাশবোর্ডের স্ক্রিনশট জমা দিন।" },
 
-  // Survey & Opinion (5)
-  { id: 31, title: "মোবাইল ইন্টারনেট স্পিড ও নেটওয়ার্ক অভিজ্ঞতা জরিপ", cat: "Survey & Opinion", rate: 25, mins: 3, deliverable: "জরিপ ফর্ম সাবমিট", brief: "আপনার এলাকায় ৪জি নেটওয়ার্কের গতি ও কল ড্রপ অভিজ্ঞতা নিয়ে ৬টি প্রশ্নের উত্তর দিন।" },
-  { id: 32, title: "অনলাইন পেমেন্ট ওয়ালেট ব্যবহারের ফিডব্যাক পোল", cat: "Survey & Opinion", rate: 30, mins: 3, deliverable: "পোল ও ২ লাইন মতামত", brief: "দৈনন্দিন লেনদেনে কোন ফিচারটি সবচেয়ে জরুরি মনে করেন তা জরিপে শেয়ার করুন।" },
-  { id: 33, title: "স্টুডেন্ট লার্নিং অ্যাপ ফিচার অগ্রাধিকার সার্ভে", cat: "Survey & Opinion", rate: 35, mins: 4, deliverable: "র‍্যাংকিং সার্ভে", brief: "অনলাইনে পড়াশোনার অ্যাপে কোন টুলটি সবচেয়ে বেশি কাজে আসে তা ক্রমানুসারে সাজিয়ে দিন।" },
-  { id: 34, title: "অনলাইন ডেলিভারি সার্ভিস মান যাচাই প্রশ্নোত্তর", cat: "Survey & Opinion", rate: 28, mins: 3, deliverable: "অভিজ্ঞতা রেটিং", brief: "পার্সেল ডেলিভারির সময়, প্যাকেজিং এবং রাইডার ব্যবহারের ওপর ভিত্তি করে সার্ভে সম্পন্ন করুন।" },
-  { id: 35, title: "ডিজিটাল স্কিল ও ফ্রিল্যান্সিং আগ্রহ বিষয়ক জরিপ", cat: "Survey & Opinion", rate: 40, mins: 5, deliverable: "পূর্ণাঙ্গ প্রশ্নোত্তর", brief: "বাংলাদেশে মোবাইল দিয়ে শেখা যায় এমন কোন ডিজিটাল কাজ সবচেয়ে জনপ্রিয় তা বিস্তারিত মতামতে জানান।" }
+  // Form Open (5)
+  { id: 31, title: "Google Form ওপেন করে সহজ তথ্য পূরণ ও সাবমিট", cat: "Form Open", rate: 24, mins: 2, deliverable: "ফর্ম সাবমিট স্ক্রিনশট", brief: "প্রদত্ত Google Form লিংকটি ব্রাউজারে ওপেন করে নাম ও প্রয়োজনীয় সাধারণ তথ্য দিয়ে Submit বাটনে ক্লিক করুন।" },
+  { id: 32, title: "ওয়েবসাইট নিউজলেটার ফর্ম ওপেন ও ইমেইল সাবস্ক্রাইব", cat: "Form Open", rate: 22, mins: 2, deliverable: "সাবস্ক্রিপশন কনফার্ম স্ক্রিনশট", brief: "সাইটের লিংক ওপেন করে নিউজলেটার বক্সে আপনার ইমেইল লিখে Subscribe করুন এবং কনফার্মেশন ছবি দিন।" },
+  { id: 33, title: "ফ্রি ওয়েবিনার বা ইভেন্ট রেজিস্ট্রেশন ফর্ম সাবমিট", cat: "Form Open", rate: 30, mins: 3, deliverable: "রেজিস্ট্রেশন সফল স্ক্রিনশট", brief: "ফ্রি ইভেন্টের রেজিস্ট্রেশন পেজ ওপেন করে ফর্মটি পূরণ করুন এবং রেজিস্ট্রেশন সাকসেস মেসেজের স্ক্রিনশট দিন।" },
+  { id: 34, title: "অফার বা ডিসকাউন্ট কুপন ক্লেইম ফর্ম পূরণ", cat: "Form Open", rate: 28, mins: 3, deliverable: "ক্লেইম কনফার্মেশন ছবি", brief: "প্রোমো পেজের ফর্ম ওপেন করে সাধারণ প্রশ্নগুলো পূরণ করুন ও কুপন পাওয়ার স্ক্রিনশট জমা দিন।" },
+  { id: 35, title: "সার্ভিস ফিডব্যাক ও কন্টাক্ট ফর্ম ওপেন করে সাবমিট", cat: "Form Open", rate: 26, mins: 2, deliverable: "থ্যাংক-ইউ পেজ স্ক্রিনশট", brief: "প্রদত্ত কন্টাক্ট ফর্মটি ওপেন করে ১ লাইনের মতামত লিখে সাবমিট করুন এবং ধন্যবাদ মেসেজের স্ক্রিনশট দিন।" }
 ];
 
 let activeCat = "all";
@@ -219,7 +190,7 @@ function renderTaskList() {
   const listEl = document.getElementById("prem-task-list");
   const countEl = document.getElementById("prem-showing-count");
   const filtered = getFilteredSortedTasks();
-  if (countEl) countEl.textContent = `মোট ${filtered.length}টি প্রজেক্ট`;
+  if (countEl) countEl.textContent = `মোট ${filtered.length}টি কাজ`;
 
   listEl.innerHTML = filtered.map((t) => {
     const st = CAT_STYLE[t.cat] || { icon: "fa-solid fa-star", bg: "bg-rose-50 text-rose-600 border-rose-100" };
@@ -244,10 +215,10 @@ function renderTaskList() {
         <div class="pt-3 border-t border-rose-100 flex items-center justify-between gap-3">
           <div class="tabular-nums">
             <span class="text-lg font-extrabold text-rose-950">৳${t.rate}</span>
-            <span class="text-[11px] text-rose-600/80 font-medium ml-1">/ প্রজেক্ট</span>
+            <span class="text-[11px] text-rose-600/80 font-medium ml-1">/ কাজ</span>
           </div>
           <span class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-colors whitespace-nowrap ${IS_PRO_ACTIVE ? 'bg-rose-600 group-hover:bg-rose-700 text-white' : 'bg-rose-50 group-hover:bg-rose-100 text-rose-900'}">
-            ${IS_PRO_ACTIVE ? 'বিস্তারিত দেখুন →' : '<i class="fa-solid fa-lock text-amber-600 text-[10px]"></i> প্রজেক্ট দেখুন'}
+            ${IS_PRO_ACTIVE ? 'বিস্তারিত দেখুন →' : '<i class="fa-solid fa-lock text-amber-600 text-[10px]"></i> কাজটি দেখুন'}
           </span>
         </div>
       </div>
@@ -283,11 +254,18 @@ function openBriefModal(taskId) {
     ctaWrap.innerHTML = `<a href="/pro" class="w-full min-h-[46px] bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 transition-colors"><i class="fa-solid fa-lock-open"></i> Pro মেম্বারশিপ নিয়ে কাজটি আনলক করুন</a>`;
   }
 
-  document.getElementById("special-brief-modal").classList.remove("hidden");
+  const modal = document.getElementById("special-brief-modal");
+  if (modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
 }
 
 function closeBriefModal() {
-  document.getElementById("special-brief-modal").classList.add("hidden");
+  const modal = document.getElementById("special-brief-modal");
+  if (modal) modal.classList.add("hidden");
+  document.body.style.overflow = "";
 }
 
 document.addEventListener("keydown", (e) => {
