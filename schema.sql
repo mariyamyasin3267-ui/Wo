@@ -149,8 +149,11 @@ CREATE TABLE IF NOT EXISTS public.payouts (
   account_number TEXT NOT NULL,
   amount DOUBLE PRECISION NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
+  proof_image_url TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.payouts ADD COLUMN IF NOT EXISTS proof_image_url TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_payouts_user ON public.payouts (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_payouts_status ON public.payouts (status, created_at DESC);

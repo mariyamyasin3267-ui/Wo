@@ -293,6 +293,7 @@ class InMemoryDB {
         account_number: "01712345678",
         amount: 400.0,
         status: "paid",
+        proof_image_url: null,
         created_at: nowIso(3),
       },
     ]);

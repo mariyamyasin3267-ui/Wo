@@ -1829,7 +1829,52 @@ async function creditReferrerWithdrawBonus(payout: any) {
   } catch {}
 }
 
-app.post("/admin/withdrew/:payoutId/:action", async (req: Request, res: Response) => {
+async function extractWithdrawProofUrl(req: Request): Promise<{ url: string | null; apiError: boolean }> {
+  if (req.file?.buffer?.length) {
+    const [uploaded, isDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
+    if (apiError) return { url: null, apiError: true };
+    if (uploaded && !isDummy) return { url: uploaded, apiError: false };
+  }
+  const fallback = String(req.body?.proof_url || "").trim();
+  if (fallback && (fallback.startsWith("http://") || fallback.startsWith("https://"))) {
+    return { url: fallback, apiError: false };
+  }
+  return { url: null, apiError: false };
+}
+
+async function safeUpdatePayoutPaid(payoutId: number, proofUrl: string | null) {
+  const payload: Record<string, any> = { status: "paid" };
+  if (proofUrl) payload.proof_image_url = proofUrl;
+  try {
+    await db.update("payouts", { id: payoutId }, payload);
+  } catch {
+    await db.update("payouts", { id: payoutId }, { status: "paid" });
+  }
+}
+
+app.post("/admin/withdrew/:payoutId/proof", upload.single("proof_image"), async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
+  const payoutId = Number(req.params.payoutId);
+  const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
+  if (!p) return redirectWithFlash(req, res, "/admin/withdrew", "উইথড্র রিকুয়েস্ট পাওয়া যায়নি।", "error");
+
+  const { url, apiError } = await extractWithdrawProofUrl(req);
+  if (apiError) {
+    return redirectWithFlash(req, res, "/admin/withdrew?status=paid", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে আবার চেষ্টা করুন।", "error");
+  }
+  if (!url) {
+    return redirectWithFlash(req, res, "/admin/withdrew?status=paid", "অনুগ্রহ করে প্রুফ ছবি অথবা ইমেজ লিংক দিন!", "error");
+  }
+  try {
+    await db.update("payouts", { id: payoutId }, { proof_image_url: url });
+  } catch {
+    return redirectWithFlash(req, res, "/admin/withdrew?status=paid", "পেমেন্ট প্রুফ সংরক্ষণ করা যায়নি।", "error");
+  }
+  return redirectWithFlash(req, res, "/admin/withdrew?status=paid", `#EW-PAY-${payoutId} এর পেমেন্ট প্রুফ যুক্ত হয়েছে!`, "success");
+});
+
+app.post("/admin/withdrew/:payoutId/:action", upload.single("proof_image"), async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
@@ -1837,9 +1882,19 @@ app.post("/admin/withdrew/:payoutId/:action", async (req: Request, res: Response
   if (!p || p.status !== "pending") return redirectWithFlash(req, res, "/admin/withdrew", "রিকুয়েস্টটি আগেই প্রসেস করা আছে।", "info");
 
   if (req.params.action === "paid") {
-    await db.update("payouts", { id: payoutId }, { status: "paid" });
+    const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);
+    if (apiError) {
+      return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে আবার চেষ্টা করুন।", "error");
+    }
+    await safeUpdatePayoutPaid(payoutId, proofUrl);
     await creditReferrerWithdrawBonus(p);
-    return redirectWithFlash(req, res, "/admin/withdrew", `#EW-PAY-${payoutId} Paid হিসেবে মার্ক করা হয়েছে!`, "success");
+    return redirectWithFlash(
+      req,
+      res,
+      "/admin/withdrew",
+      proofUrl ? `#EW-PAY-${payoutId} প্রুফসহ Paid হিসেবে মার্ক করা হয়েছে!` : `#EW-PAY-${payoutId} Paid হিসেবে মার্ক করা হয়েছে!`,
+      "success"
+    );
   }
   await db.update("payouts", { id: payoutId }, { status: "rejected" });
   const target = await db.select("users", { filters: { id: p.user_id }, single: true });
@@ -1847,7 +1902,7 @@ app.post("/admin/withdrew/:payoutId/:action", async (req: Request, res: Response
   return redirectWithFlash(req, res, "/admin/withdrew", `#EW-PAY-${payoutId} Reject করা হয়েছে ও ব্যালেন্স ফেরত দেওয়া হয়েছে।`, "info");
 });
 
-app.post("/admin/payout/:payoutId/:action", async (req: Request, res: Response) => {
+app.post("/admin/payout/:payoutId/:action", upload.single("proof_image"), async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
@@ -1855,7 +1910,11 @@ app.post("/admin/payout/:payoutId/:action", async (req: Request, res: Response) 
   if (!p || p.status !== "pending") return redirectWithFlash(req, res, "/admin", "পেইমেন্ট আগেই আপডেট হয়েছে।", "info");
 
   if (req.params.action === "paid") {
-    await db.update("payouts", { id: payoutId }, { status: "paid" });
+    const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);
+    if (apiError) {
+      return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)।", "error");
+    }
+    await safeUpdatePayoutPaid(payoutId, proofUrl);
     await creditReferrerWithdrawBonus(p);
     return redirectWithFlash(req, res, "/admin", "পেইমেন্ট Paid হিসেবে মার্ক করা হয়েছে!", "success");
   }

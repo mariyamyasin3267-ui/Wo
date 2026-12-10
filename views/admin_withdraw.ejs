@@ -8,14 +8,14 @@
       </div>
       <div>
         <h1 class="text-xl font-extrabold text-rose-950">Withdraw Management</h1>
-        <p class="text-xs text-rose-600">Pending ও Paid উইথড্র ম্যানেজ করুন (Rejected অটো হাইড থাকবে)</p>
+        <p class="text-xs text-rose-600">Pending ও Paid উইথড্র ম্যানেজ করুন এবং পেমেন্ট প্রুফ আপলোড করুন</p>
       </div>
     </div>
     <a href="/admin" class="bg-rose-600 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xs">← অ্যাডমিন</a>
   </div>
 
   <!-- Summary Strip -->
-  <div class="grid grid-cols-2 gap-3 text-center text-xs">
+  <div class="grid grid-cols-2 gap-3 text-center text-xs tabular-nums">
     <div class="soft-card rounded-2xl p-4 bg-amber-50/70 border-amber-200">
       <div class="text-amber-800 font-bold">Pending (<%= counts.pending %> টি)</div>
       <div class="text-xl font-extrabold text-amber-700 mt-0.5">৳<%= Number((pending_total_amt) || 0).toFixed(2) %></div>
@@ -26,7 +26,7 @@
     </div>
   </div>
 
-  <!-- Filter Tabs (No Rejected Tab) -->
+  <!-- Filter Tabs -->
   <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-extrabold">
     <a href="/admin/withdrew?status=pending" class="px-4 py-2 rounded-full shrink-0 <% if (status_filter == 'pending') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
       Pending (<%= counts.pending %>)
@@ -74,16 +74,16 @@
               </span>
             </div>
             <div class="font-bold text-rose-900"><%= p.user_name %> (#<%= p.user_id %>) • <span class="text-rose-600"><%= p.user_email %></span></div>
-            <div class="text-[11px] text-slate-400"><%= p.formatted_date %></div>
+            <div class="text-[11px] text-slate-400 font-mono tabular-nums"><%= p.formatted_date %></div>
           </div>
         </div>
 
         <div class="text-right shrink-0">
-          <div class="text-lg font-extrabold text-rose-950">৳<%= Number((p.amount) || 0).toFixed(2) %></div>
+          <div class="text-lg font-extrabold text-rose-950 tabular-nums">৳<%= Number((p.amount) || 0).toFixed(2) %></div>
         </div>
       </div>
 
-      <!-- Account Number + 1-Click Copy + Paid/Reject Actions -->
+      <!-- Account Number + Copy + Proof / Paid / Reject Actions -->
       <div class="pt-3 border-t border-rose-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5">
           <span class="font-mono font-extrabold text-rose-950"><%= p.account_number %></span>
@@ -95,16 +95,42 @@
 
         <% if (p.status == 'pending') { %>
         <div class="flex items-center gap-2">
-          <form action="/admin/withdrew/<%= p.id %>/paid" method="POST">
-            <button class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-extrabold shadow-xs">
-              <i class="fa-solid fa-check mr-1"></i> Mark Paid
-            </button>
-          </form>
+          <button type="button"
+                  data-id="<%= p.id %>"
+                  data-mode="approve"
+                  data-name="<%= p.user_name %>"
+                  data-method="<%= p.method %>"
+                  data-account="<%= p.account_number %>"
+                  data-amount="<%= Number((p.amount) || 0).toFixed(2) %>"
+                  onclick="openApprovePayoutModal(this)"
+                  class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-extrabold shadow-xs inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-check"></i> Mark Paid + Proof
+          </button>
           <form action="/admin/withdrew/<%= p.id %>/reject" method="POST" onsubmit="return confirm('রিকুয়েস্টটি Reject করলে এটি লিস্ট থেকে সরে যাবে এবং ব্যালেন্স ফেরত যাবে। নিশ্চিত?')">
             <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl font-extrabold shadow-xs">
               <i class="fa-solid fa-xmark mr-1"></i> Reject
             </button>
           </form>
+        </div>
+        <% } else if (p.status == 'paid') { %>
+        <div class="flex items-center gap-2">
+          <% if (p.proof_image_url) { %>
+          <button type="button" onclick="openAdminProofLightbox('<%= p.proof_image_url %>')"
+                  class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl font-extrabold inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-image"></i> প্রুফ দেখুন
+          </button>
+          <% } %>
+          <button type="button"
+                  data-id="<%= p.id %>"
+                  data-mode="proof"
+                  data-name="<%= p.user_name %>"
+                  data-method="<%= p.method %>"
+                  data-account="<%= p.account_number %>"
+                  data-amount="<%= Number((p.amount) || 0).toFixed(2) %>"
+                  onclick="openApprovePayoutModal(this)"
+                  class="bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 px-3 py-1.5 rounded-xl font-extrabold inline-flex items-center gap-1">
+            <i class="fa-solid fa-upload"></i> <%= p.proof_image_url ? 'প্রুফ পরিবর্তন' : 'প্রুফ আপলোড' %>
+          </button>
         </div>
         <% } %>
       </div>
@@ -116,4 +142,126 @@
     <% } %>
   </div>
 </div>
+
+<!-- Approve & Proof Upload Modal (teleported to body on open) -->
+<div id="approve-payout-modal" onclick="closeApprovePayoutModal()" class="hidden fixed inset-0 z-[80] bg-rose-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-rose-200 my-auto">
+    <div class="bg-gradient-to-r from-rose-600 to-rose-800 text-white p-5 flex items-center justify-between">
+      <div>
+        <div class="text-[11px] font-semibold text-rose-100" id="ap-modal-kicker">উইথড্র অ্যাপ্রুভাল</div>
+        <h2 id="ap-modal-title" class="text-lg font-extrabold mt-0.5">পেমেন্ট প্রুফ আপলোড</h2>
+      </div>
+      <button type="button" onclick="closeApprovePayoutModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center">✕</button>
+    </div>
+
+    <form id="ap-modal-form" action="" method="POST" enctype="multipart/form-data" class="p-5 space-y-4 text-xs">
+      <!-- Short Payout Summary -->
+      <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-3.5 space-y-1.5 tabular-nums">
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-extrabold text-rose-900" id="ap-m-id">#EW-PAY-0</span>
+          <span class="font-extrabold text-base text-rose-950" id="ap-m-amount">৳0.00</span>
+        </div>
+        <div class="text-rose-800 font-semibold flex flex-wrap items-center justify-between gap-2">
+          <span id="ap-m-user">-</span>
+          <span class="font-mono font-bold text-rose-950" id="ap-m-method-acc">-</span>
+        </div>
+      </div>
+
+      <!-- Proof File Picker + Preview -->
+      <div class="space-y-2">
+        <label class="font-extrabold text-rose-950 block">পেমেন্ট প্রুফ স্ক্রিনশট আপলোড করুন</label>
+        <label for="ap-proof-file" class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-rose-300 bg-rose-50/40 hover:bg-rose-50 rounded-2xl p-4 cursor-pointer transition-colors text-center">
+          <i class="fa-solid fa-cloud-arrow-up text-xl text-rose-600"></i>
+          <span id="ap-file-label" class="font-bold text-rose-900">গ্যালারি থেকে পেমেন্ট প্রুফ ছবি সিলেক্ট করুন</span>
+          <img id="ap-proof-preview" src="" alt="Proof Preview" class="hidden max-h-40 rounded-xl border border-rose-200 object-contain mt-1" />
+        </label>
+        <input id="ap-proof-file" type="file" name="proof_image" accept="image/*" class="hidden" onchange="previewApproveProof(this)" />
+      </div>
+
+      <div>
+        <label class="font-bold text-rose-800 block mb-1">অথবা সরাসরি Image URL দিন (ঐচ্ছিক)</label>
+        <input id="ap-proof-url" type="url" name="proof_url" placeholder="https://..."
+               class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-xs" />
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="closeApprovePayoutModal()" class="px-4 py-3 rounded-xl border border-rose-200 text-rose-900 font-bold">বাতিল</button>
+        <button id="ap-submit-btn" type="submit" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold shadow-sm">
+          Paid ও প্রুফ সেভ করুন ✓
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Proof Preview Lightbox -->
+<div id="adm-proof-lightbox" onclick="closeAdminProofLightbox()" class="hidden fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+  <button type="button" onclick="closeAdminProofLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-lg flex items-center justify-center">✕</button>
+  <img id="adm-proof-lightbox-img" src="" alt="Payment Proof" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()" />
+</div>
+
+<script>
+function openApprovePayoutModal(btn) {
+  const d = btn.dataset;
+  const modal = document.getElementById("approve-payout-modal");
+  if (!modal) return;
+  if (modal.parentElement !== document.body) document.body.appendChild(modal);
+
+  const isProofOnly = d.mode === "proof";
+  document.getElementById("ap-modal-form").action = isProofOnly
+    ? `/admin/withdrew/${d.id}/proof`
+    : `/admin/withdrew/${d.id}/paid`;
+  document.getElementById("ap-modal-kicker").innerText = isProofOnly ? "পেমেন্ট প্রুফ ম্যানেজমেন্ট" : "উইথড্র অ্যাপ্রুভাল";
+  document.getElementById("ap-modal-title").innerText = isProofOnly ? "পেমেন্ট প্রুফ আপডেট" : "Approve ও প্রুফ আপলোড";
+  document.getElementById("ap-submit-btn").innerText = isProofOnly ? "প্রুফ সেভ করুন ✓" : "Paid ও প্রুফ সেভ করুন ✓";
+
+  document.getElementById("ap-m-id").innerText = `#EW-PAY-${d.id}`;
+  document.getElementById("ap-m-amount").innerText = `৳${d.amount}`;
+  document.getElementById("ap-m-user").innerText = d.name;
+  document.getElementById("ap-m-method-acc").innerText = `${d.method} · ${d.account}`;
+
+  document.getElementById("ap-proof-file").value = "";
+  document.getElementById("ap-proof-url").value = "";
+  document.getElementById("ap-file-label").innerText = "গ্যালারি থেকে পেমেন্ট প্রুফ ছবি সিলেক্ট করুন";
+  document.getElementById("ap-proof-preview").classList.add("hidden");
+
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeApprovePayoutModal() {
+  const modal = document.getElementById("approve-payout-modal");
+  if (modal) modal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function previewApproveProof(input) {
+  const prev = document.getElementById("ap-proof-preview");
+  const label = document.getElementById("ap-file-label");
+  if (input.files && input.files[0]) {
+    label.innerText = `✓ ${input.files[0].name}`;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      prev.src = e.target.result;
+      prev.classList.remove("hidden");
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function openAdminProofLightbox(src) {
+  const lb = document.getElementById("adm-proof-lightbox");
+  if (!lb) return;
+  if (lb.parentElement !== document.body) document.body.appendChild(lb);
+  document.getElementById("adm-proof-lightbox-img").src = src;
+  lb.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeAdminProofLightbox() {
+  const lb = document.getElementById("adm-proof-lightbox");
+  if (lb) lb.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+</script>
 <%- include("partials/base_app_bottom") %>

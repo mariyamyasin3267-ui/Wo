@@ -240,63 +240,71 @@
       </form>
     </div>
 
-    <!-- Right: Direct Channels Dark Obsidian Card -->
-    <div class="md:col-span-5 space-y-4">
-      <div class="rounded-3xl bg-gradient-to-br from-slate-950 via-rose-950 to-slate-900 text-white p-6 sm:p-7 shadow-lg space-y-5 border border-rose-900/40">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Instant Channels</div>
-          <h3 class="text-xl font-extrabold mt-1">টেলিগ্রামে তাৎক্ষণিক সহায়তা</h3>
-          <p class="text-xs text-rose-100/80 mt-1">জরুরি পেমেন্ট প্রশ্ন বা বিজনেস ডিলের জন্য সরাসরি আমাদের অফিশিয়াল হ্যান্ডেলে কথা বলুন:</p>
+    <!-- Right: Clean Editorial Telegram Support Desk -->
+    <div class="md:col-span-5">
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-rose-600">সরাসরি টেলিগ্রাম ডেস্ক</div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">টেলিগ্রামে তাৎক্ষণিক সহায়তা</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            জরুরি পেমেন্ট প্রশ্ন বা বিজনেস ডিলের জন্য সরাসরি আমাদের অফিশিয়াল হ্যান্ডেলে কথা বলুন:
+          </p>
         </div>
 
-        <div class="space-y-3">
-          <a href="<%= support_url %>" target="_blank" rel="noopener"
-             class="flex items-center justify-between bg-white text-slate-950 p-4 rounded-2xl font-extrabold text-sm shadow-sm hover:bg-rose-50 transition">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+        <!-- Clean Directory Rows -->
+        <div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/40">
+          <!-- 1. Admin Live Support -->
+          <div class="p-4 flex items-center justify-between gap-3 bg-white hover:bg-rose-50/30 transition-colors">
+            <a href="<%= support_url %>" target="_blank" rel="noopener" class="flex items-center gap-3 min-w-0 flex-1 group">
+              <span class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center text-lg shrink-0 group-hover:bg-sky-600 group-hover:text-white transition-colors">
                 <i class="fa-brands fa-telegram"></i>
               </span>
-              <div>
-                <div>লাইভ সাপোর্ট (Admin)</div>
-                <div class="text-[11px] text-slate-500 font-mono">@help_EverWork</div>
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm text-slate-950 truncate">লাইভ সাপোর্ট (Admin)</div>
+                <div class="text-xs text-slate-500 font-mono truncate">@help_EverWork</div>
               </div>
+            </a>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="copy-tg-btn" type="button" onclick="copyText('@help_EverWork', 'copy-tg-btn')"
+                      class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-[11px] font-bold transition-colors whitespace-nowrap">
+                <i class="fa-solid fa-copy mr-1"></i>কপি
+              </button>
+              <a href="<%= support_url %>" target="_blank" rel="noopener" aria-label="Open Telegram Support"
+                 class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xs transition-colors">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
             </div>
-            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
-          </a>
+          </div>
 
+          <!-- 2. Official Channel -->
           <a href="<%= channel_url %>" target="_blank" rel="noopener"
-             class="flex items-center justify-between bg-white/10 hover:bg-white/15 border border-white/15 text-white p-4 rounded-2xl font-extrabold text-sm transition">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center text-lg">
+             class="p-4 flex items-center justify-between gap-3 bg-white hover:bg-rose-50/30 transition-colors group">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center text-base shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors">
                 <i class="fa-solid fa-bullhorn"></i>
               </span>
-              <div>
-                <div>অফিশিয়াল চ্যানেল</div>
-                <div class="text-[11px] text-rose-200 font-mono">@EverWork_Official</div>
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm text-slate-950 truncate">অফিশিয়াল চ্যানেল</div>
+                <div class="text-xs text-slate-500 font-mono truncate">@EverWork_Official</div>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-rose-200"></i>
+            <span class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-slate-950 text-slate-700 group-hover:text-white flex items-center justify-center text-xs transition-colors shrink-0">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </span>
           </a>
         </div>
 
-        <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-          <span class="text-rose-200">সাপোর্ট হ্যান্ডেল কপি করুন</span>
-          <button id="copy-tg-btn" type="button" onclick="copyText('@help_EverWork', 'copy-tg-btn')"
-                  class="bg-amber-300 hover:bg-amber-200 text-slate-950 px-3.5 py-1.5 rounded-xl font-extrabold transition-colors">
-            <i class="fa-solid fa-copy mr-1"></i> কপি
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 flex items-start gap-3 text-xs shadow-sm">
-        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base shrink-0">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div>
-          <div class="font-extrabold text-slate-950">প্রতারক থেকে সতর্ক থাকুন</div>
-          <p class="text-slate-600 mt-0.5 leading-relaxed">
-            আমাদের একমাত্র অফিশিয়াল সাপোর্ট <b>@help_EverWork</b>। এর বাইরে অন্য কোনো আইডির সাথে লেনদেন করবেন না।
-          </p>
+        <!-- Unified Safety Warning Strip -->
+        <div class="bg-rose-50/75 border border-rose-200/80 rounded-2xl p-4 flex items-start gap-3 text-xs">
+          <div class="w-9 h-9 rounded-xl bg-white border border-rose-200 text-rose-600 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-950">প্রতারক থেকে সতর্ক থাকুন</div>
+            <p class="text-slate-600 mt-0.5 leading-relaxed">
+              আমাদের একমাত্র অফিশিয়াল সাপোর্ট <b class="text-rose-700 font-mono">@help_EverWork</b>। এর বাইরে অন্য কোনো আইডির সাথে লেনদেন করবেন না।
+            </p>
+          </div>
         </div>
       </div>
     </div>
