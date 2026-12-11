@@ -92,6 +92,10 @@
         <a href="<%= s.screenshot_url %>" target="_blank" class="block rounded-xl overflow-hidden border border-rose-100 bg-rose-50">
           <img src="<%= s.screenshot_url %>" alt="Screenshot" referrerPolicy="no-referrer" class="w-full h-40 object-contain" />
         </a>
+        <% } else if (s.is_dummy) { %>
+        <div class="inline-flex items-center gap-1.5 text-amber-700 font-bold bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg text-[11px]">
+          (Dummy Submit)
+        </div>
         <% } %>
 
         <% if (s.status === 'pending') { %>

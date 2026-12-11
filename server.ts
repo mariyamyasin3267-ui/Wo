@@ -553,12 +553,9 @@ app.post("/review/add", upload.single("proof_file"), async (req: Request, res: R
 
   const cleanRating = Math.max(1, Math.min(5, Number(req.body.rating || 5)));
   let proofUrl: string | null = null;
-  if (req.file?.buffer) {
+  if (req.file?.buffer?.length) {
     const [uploaded, isDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
-    if (apiError) {
-      return redirectWithFlash(req, res, "/review", "প্রুফ ছবি আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে পরে আবার চেষ্টা করুন।", "error");
-    }
-    if (uploaded && !isDummy) proofUrl = uploaded;
+    if (uploaded && !isDummy && !apiError) proofUrl = uploaded;
   }
 
   await db.insert("reviews", {
@@ -718,10 +715,9 @@ app.post("/task/:taskId/submit", upload.single("proof_image"), async (req: Reque
   const task = await db.select("tasks", { filters: { id: taskId }, single: true });
   if (!task) return redirectWithFlash(req, res, "/task", "টাস্কটি পাওয়া যায়নি!", "error");
 
-  const [imgUrl, isDummy, apiError] = await uploadWithLoadBalancer(req.file?.buffer);
-  if (req.file?.buffer?.length && apiError) {
-    return redirectWithFlash(req, res, `/task/${taskId}`, "ছবি আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে পরে আবার চেষ্টা করুন।", "error");
-  }
+  const [uploadedUrl, rawIsDummy, apiError] = await uploadWithLoadBalancer(req.file?.buffer);
+  const isDummy = Boolean(rawIsDummy || apiError || !uploadedUrl);
+  const imgUrl = !isDummy ? uploadedUrl : null;
   await db.insert("task_submissions", {
     user_id: user.id,
     task_id: taskId,
@@ -924,10 +920,9 @@ app.post("/work/job/:jobId/submit", upload.single("screenshot"), async (req: Req
     return redirectWithFlash(req, res, `/work/job/${jobId}`, "অনুগ্রহ করে ফেসবুকে পোস্ট করার স্ক্রিনশট আপলোড করুন!", "error");
   }
 
-  const [imgUrl, isDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
-  if (apiError) {
-    return redirectWithFlash(req, res, `/work/job/${jobId}`, "স্ক্রিনশট আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে পরে আবার চেষ্টা করুন।", "error");
-  }
+  const [uploadedUrl, rawIsDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
+  const isDummy = Boolean(rawIsDummy || apiError || !uploadedUrl);
+  const imgUrl = !isDummy ? uploadedUrl : null;
   await db.insert("job_submissions", {
     user_id: user.id,
     job_id: jobId,
@@ -1866,16 +1861,17 @@ async function creditReferrerWithdrawBonus(payout: any) {
 }
 
 async function extractWithdrawProofUrl(req: Request): Promise<{ url: string | null; apiError: boolean }> {
+  let uploadFailed = false;
   if (req.file?.buffer?.length) {
     const [uploaded, isDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
-    if (apiError) return { url: null, apiError: true };
-    if (uploaded && !isDummy) return { url: uploaded, apiError: false };
+    if (uploaded && !isDummy && !apiError) return { url: uploaded, apiError: false };
+    uploadFailed = true;
   }
   const fallback = String(req.body?.proof_url || "").trim();
   if (fallback && (fallback.startsWith("http://") || fallback.startsWith("https://"))) {
     return { url: fallback, apiError: false };
   }
-  return { url: null, apiError: false };
+  return { url: null, apiError: uploadFailed };
 }
 
 async function safeUpdatePayoutPaid(payoutId: number, proofUrl: string | null) {
@@ -2584,10 +2580,10 @@ app.post("/admin/t/task/add", upload.single("typing_image"), async (req: Request
 
   let imgUrl: string | null = null;
   let uploadApiError = false;
-  if (req.file?.buffer) {
+  if (req.file?.buffer?.length) {
     const [uploaded, isDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
-    if (uploaded && !isDummy) imgUrl = uploaded;
-    else if (apiError) uploadApiError = true;
+    if (uploaded && !isDummy && !apiError) imgUrl = uploaded;
+    else uploadApiError = true;
   }
   if (!imgUrl && String(req.body.fallback_image_url || "").trim()) {
     imgUrl = String(req.body.fallback_image_url).trim();
@@ -2840,8 +2836,8 @@ app.post("/admin/job/add", upload.single("post_image"), async (req: Request, res
   let uploadApiError = false;
   if (req.file?.buffer?.length) {
     const [uploaded, isDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
-    if (uploaded && !isDummy) imgUrl = uploaded;
-    else if (apiError) uploadApiError = true;
+    if (uploaded && !isDummy && !apiError) imgUrl = uploaded;
+    else uploadApiError = true;
   }
   if (!imgUrl && String(req.body.image_url || "").trim()) {
     imgUrl = String(req.body.image_url).trim();
@@ -2923,8 +2919,8 @@ app.post("/admin/n/add", upload.array("images"), async (req: Request, res: Respo
   for (const img of files) {
     if (img.buffer?.length) {
       const [imgUrl, isDummy, apiError] = await uploadWithLoadBalancer(img.buffer);
-      if (imgUrl && !isDummy) uploadedUrls.push(imgUrl);
-      else if (apiError) uploadApiError = true;
+      if (imgUrl && !isDummy && !apiError) uploadedUrls.push(imgUrl);
+      else uploadApiError = true;
     }
   }
   if (uploadApiError && uploadedUrls.length === 0) {
@@ -2969,17 +2965,17 @@ app.post("/admin/r/add", upload.fields([{ name: "avatar_file" }, { name: "proof_
   const files = req.files as Record<string, Express.Multer.File[]> | undefined;
   let uploadApiError = false;
   let finalAvatar: string | null = String(req.body.avatar_url_input || "").trim() || null;
-  if (files?.avatar_file?.[0]?.buffer) {
+  if (files?.avatar_file?.[0]?.buffer?.length) {
     const [up, isDummy, apiError] = await uploadWithLoadBalancer(files.avatar_file[0].buffer);
-    if (up && !isDummy) finalAvatar = up;
-    else if (apiError) uploadApiError = true;
+    if (up && !isDummy && !apiError) finalAvatar = up;
+    else uploadApiError = true;
   }
 
   let finalProof: string | null = String(req.body.proof_url_input || "").trim() || null;
-  if (files?.proof_file?.[0]?.buffer) {
+  if (files?.proof_file?.[0]?.buffer?.length) {
     const [up, isDummy, apiError] = await uploadWithLoadBalancer(files.proof_file[0].buffer);
-    if (up && !isDummy) finalProof = up;
-    else if (apiError) uploadApiError = true;
+    if (up && !isDummy && !apiError) finalProof = up;
+    else uploadApiError = true;
   }
   if (uploadApiError) {
     return redirectWithFlash(req, res, "/admin/r", "ছবি আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে পরে আবার চেষ্টা করুন।", "error");
