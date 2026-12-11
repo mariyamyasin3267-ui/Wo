@@ -1,82 +1,79 @@
 <style>
   #iw-opening-screen {
     background:
-      radial-gradient(62% 50% at 50% 42%, rgba(225, 29, 72, 0.24) 0%, rgba(136, 19, 55, 0.08) 46%, transparent 72%),
-      radial-gradient(45% 40% at 22% 18%, rgba(251, 191, 36, 0.08) 0%, transparent 60%),
-      linear-gradient(165deg, #16040b 0%, #0d0206 58%, #060103 100%);
-    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      radial-gradient(56% 44% at 50% 46%, rgba(225, 29, 72, 0.10) 0%, rgba(251, 191, 36, 0.06) 44%, transparent 74%),
+      linear-gradient(170deg, #ffffff 0%, #fff9fa 60%, #fff2f4 100%);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #iw-opening-screen.splash-exit {
     opacity: 0;
-    transform: scale(1.035);
+    transform: scale(1.03);
     pointer-events: none;
   }
-  @keyframes ewOrbSpin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+  @keyframes ewFrameTrace {
+    0% { stroke-dashoffset: 380; opacity: 0.45; }
+    65% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: -120; opacity: 0.65; }
   }
-  @keyframes ewOrbBreathe {
-    0%, 100% { transform: scale(1); opacity: 0.55; }
-    50% { transform: scale(1.12); opacity: 0.9; }
-  }
-  @keyframes ewMarkRise {
-    0% { opacity: 0; transform: scale(0.88) translateY(6px); }
+  @keyframes ewCrestPop {
+    0% { opacity: 0; transform: scale(0.84) translateY(8px); }
+    60% { opacity: 1; transform: scale(1.03) translateY(-1px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
-  @keyframes ewTrackGlide {
-    0% { transform: translateX(-110%); }
-    100% { transform: translateX(230%); }
+  @keyframes ewDotWave {
+    0%, 80%, 100% { transform: scale(0.75); opacity: 0.35; }
+    40% { transform: scale(1.22); opacity: 1; }
   }
-  .ew-orb-spin { animation: ewOrbSpin 1.8s linear infinite; }
-  .ew-orb-spin-rev { animation: ewOrbSpin 3.2s linear infinite reverse; }
-  .ew-orb-breathe { animation: ewOrbBreathe 2.2s ease-in-out infinite; }
-  .ew-mark-rise { animation: ewMarkRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  .ew-track-glide { animation: ewTrackGlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  .ew-frame-trace {
+    stroke-dasharray: 220 160;
+    animation: ewFrameTrace 1.35s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .ew-crest-pop {
+    animation: ewCrestPop 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .ew-dot-1 { animation: ewDotWave 1.05s ease-in-out 0s infinite; }
+  .ew-dot-2 { animation: ewDotWave 1.05s ease-in-out 0.16s infinite; }
+  .ew-dot-3 { animation: ewDotWave 1.05s ease-in-out 0.32s infinite; }
   @media (prefers-reduced-motion: reduce) {
-    .ew-orb-spin, .ew-orb-spin-rev, .ew-orb-breathe, .ew-mark-rise, .ew-track-glide { animation: none !important; }
+    .ew-frame-trace, .ew-crest-pop, .ew-dot-1, .ew-dot-2, .ew-dot-3 { animation: none !important; }
   }
 </style>
 
 <div id="iw-opening-screen" aria-hidden="true"
      class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-center p-6 select-none">
-  <div class="ew-mark-rise relative flex flex-col items-center justify-center gap-8">
-    <!-- Orbital Studio Emblem (Zero Text) -->
-    <div class="relative w-36 h-36 flex items-center justify-center">
-      <!-- Ambient Core Glow -->
-      <div class="ew-orb-breathe absolute inset-4 rounded-full bg-rose-600/25 blur-xl"></div>
-
-      <!-- Dual Precision SVG Orbital Rings -->
-      <svg class="ew-orb-spin absolute inset-0 w-full h-full" viewBox="0 0 144 144" fill="none">
+  <div class="ew-crest-pop relative flex flex-col items-center justify-center gap-7">
+    <!-- Precision Rounded-Frame Crest (Zero Text) -->
+    <div class="relative w-32 h-32 flex items-center justify-center">
+      <!-- Animated SVG Perimeter Frame -->
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 128 128" fill="none">
         <defs>
-          <linearGradient id="ewSplashArc1" x1="0" y1="0" x2="144" y2="144" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fb7185" />
-            <stop offset="55%" stop-color="#e11d48" />
-            <stop offset="100%" stop-color="#fbbf24" />
+          <linearGradient id="ewSplashFrameGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e11d48" />
+            <stop offset="55%" stop-color="#fb7185" />
+            <stop offset="100%" stop-color="#f59e0b" />
           </linearGradient>
         </defs>
-        <circle cx="72" cy="72" r="64" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
-        <circle cx="72" cy="72" r="64" stroke="url(#ewSplashArc1)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="110 295" />
+        <rect x="6" y="6" width="116" height="116" rx="34" stroke="rgba(225,29,72,0.12)" stroke-width="2" />
+        <rect x="6" y="6" width="116" height="116" rx="34" stroke="url(#ewSplashFrameGrad)" stroke-width="2.75" stroke-linecap="round" class="ew-frame-trace" />
       </svg>
 
-      <svg class="ew-orb-spin-rev absolute inset-3 w-[120px] h-[120px]" viewBox="0 0 120 120" fill="none">
-        <circle cx="60" cy="60" r="52" stroke="rgba(251,191,36,0.22)" stroke-width="1.25" stroke-dasharray="28 300" stroke-linecap="round" />
-      </svg>
-
-      <!-- Center Glass-Obsidian Squircle Mark -->
-      <div class="relative w-20 h-20 rounded-[1.65rem] bg-gradient-to-br from-rose-500 via-rose-600 to-rose-800 p-[1.5px] shadow-[0_20px_50px_-10px_rgba(225,29,72,0.55)]">
-        <div class="w-full h-full rounded-[1.55rem] bg-gradient-to-br from-[#2a0815] via-[#1c050e] to-[#120309] flex items-center justify-center relative overflow-hidden">
-          <div class="absolute -top-6 -left-6 w-16 h-16 rounded-full bg-rose-500/20 blur-md"></div>
-          <svg class="w-10 h-10 text-white relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Elevated Crimson Monogram Mark -->
+      <div class="relative w-22 h-22 w-[88px] h-[88px] rounded-[24px] bg-white p-1.5 shadow-[0_20px_44px_-12px_rgba(225,29,72,0.32)] border border-rose-100 flex items-center justify-center">
+        <div class="w-full h-full rounded-[18px] bg-gradient-to-br from-rose-500 via-rose-600 to-rose-800 text-white flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent"></div>
+          <svg class="w-10 h-10 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13" />
-            <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#fbbf24" stroke="none" />
+            <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#fde047" stroke="none" />
           </svg>
         </div>
       </div>
     </div>
 
-    <!-- Razor-Slim Shimmer Track (Zero Text) -->
-    <div class="w-28 h-[2px] rounded-full bg-white/10 overflow-hidden">
-      <div class="ew-track-glide w-1/2 h-full rounded-full bg-gradient-to-r from-transparent via-rose-400 to-amber-300"></div>
+    <!-- Kinetic 3-Dot Pulse (Zero Text) -->
+    <div class="flex items-center justify-center gap-2">
+      <span class="ew-dot-1 w-2 h-2 rounded-full bg-rose-600"></span>
+      <span class="ew-dot-2 w-2 h-2 rounded-full bg-rose-500"></span>
+      <span class="ew-dot-3 w-2 h-2 rounded-full bg-amber-400"></span>
     </div>
   </div>
 </div>
@@ -103,7 +100,7 @@
       if (params.get("pwa") === "1" && window.location.pathname === "/") {
         window.location.replace("/home");
       }
-    }, 420);
-  }, 1050);
+    }, 400);
+  }, 1000);
 })();
 </script>
