@@ -1,0 +1,84 @@
+<%- include("partials/base_public_top", { pageTitle: "Privacy Policy - EverWork" }) %>
+
+<!-- Clean Minimal Public Header (Back to Landing Home) -->
+<header style="background-color: #ffffff;" class="sticky top-0 z-30 bg-white border-b border-slate-200/90 shadow-sm">
+  <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+      <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-xs">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
+      </span>
+      <span class="font-extrabold text-lg tracking-tight text-slate-950">EverWork</span>
+    </a>
+
+    <div class="flex items-center gap-4 text-xs sm:text-sm font-bold shrink-0">
+      <a href="/terms" class="text-slate-600 hover:text-rose-600 transition-colors whitespace-nowrap">Terms &amp; Conditions</a>
+      <a href="/" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors">
+        ← Home
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 py-8 sm:py-12 space-y-8">
+  <!-- Editorial Hero Intro -->
+  <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-3 shadow-sm">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-rose-600">
+      <span>Legal &amp; Compliance</span>
+      <span aria-hidden="true">·</span>
+      <span class="text-slate-500">Last updated: December 10, 2026</span>
+    </div>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-950 tracking-tight leading-tight" style="text-wrap: balance;">
+      Privacy Policy
+    </h1>
+    <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">
+      EverWork respects your privacy and is committed to protecting the personal information you share when creating an account, completing tasks, or requesting withdrawals on our platform.
+    </p>
+  </section>
+
+  <!-- Structured Policy Sections -->
+  <article class="bg-white border border-slate-200 rounded-3xl divide-y divide-slate-200/80 shadow-sm">
+    <section class="p-6 sm:p-8 space-y-2.5">
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-950">01. Information We Collect</h2>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        We only collect information required to operate your account and verify completed work. This includes your full name, email address, referral code, task proof screenshots or notes submitted for review, and payout account numbers (such as bKash, Nagad, Rocket, or Binance IDs) provided during withdrawal requests.
+      </p>
+    </section>
+
+    <section class="p-6 sm:p-8 space-y-2.5">
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-950">02. How We Use Your Information</h2>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Your information is used solely to manage your EverWork account, review and approve micro-task submissions, calculate referral bonuses, process zero-fee payouts accurately, and respond to support inquiries.
+      </p>
+    </section>
+
+    <section class="p-6 sm:p-8 space-y-2.5">
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-950">03. Data Security &amp; Third-Party Sharing</h2>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Account passwords are stored in securely hashed form and are never visible in plain text. EverWork does not sell, rent, or trade your personal email address, payout details, or account records to third-party advertisers or external brokers.
+      </p>
+    </section>
+
+    <section class="p-6 sm:p-8 space-y-2.5">
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-950">04. Cookies &amp; Session Storage</h2>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        We use essential browser cookies to keep you signed in and deliver fast navigation across your dashboard. You may clear cookies or log out at any time using your account controls or browser settings.
+      </p>
+    </section>
+
+    <section class="p-6 sm:p-8 space-y-2.5">
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-950">05. Policy Updates &amp; Contact</h2>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        We may update this Privacy Policy from time to time as platform features evolve. Any revisions will take effect immediately upon posting on this page. If you have questions regarding your data, please reach out via our <a href="/contact" class="text-rose-600 font-bold hover:underline">Contact page</a> or official Telegram support.
+      </p>
+    </section>
+  </article>
+
+  <footer class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+    <span class="font-bold text-slate-900">© 2026 EverWork</span>
+    <div class="flex items-center gap-4 font-bold">
+      <a href="/" class="hover:text-rose-600">Home</a>
+      <a href="/terms" class="hover:text-rose-600">Terms &amp; Conditions</a>
+    </div>
+  </footer>
+</main>
+<%- include("partials/base_public_bottom") %>

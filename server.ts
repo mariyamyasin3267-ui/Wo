@@ -377,20 +377,27 @@ app.get("/signup", async (req: Request, res: Response) => {
 });
 
 app.post("/signup", async (req: Request, res: Response) => {
-  const { name = "", email = "", password = "", referral_code = "", device_id = "", lock_token = "" } = req.body;
+  const { name = "", email = "", password = "", referral_code = "", device_id = "" } = req.body;
+  const nameClean = String(name).trim();
   const emailClean = String(email).trim().toLowerCase();
+  const pwClean = String(password);
   const clientIp = getClientIp(req);
-  const lockClean = String(lock_token).trim() || req.cookies?.iw_lock_token || "";
+
+  if (nameClean.length < 2) {
+    return redirectWithFlash(req, res, "/signup", "অনুগ্রহ করে আপনার সঠিক নাম লিখুন।", "error");
+  }
+  if (!emailClean || !emailClean.includes("@")) {
+    return redirectWithFlash(req, res, "/signup", "সঠিক ইমেইল ঠিকানা লিখুন।", "error");
+  }
+  if (pwClean.length < 4) {
+    return redirectWithFlash(req, res, "/signup", "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", "error");
+  }
 
   let deviceClean = String(device_id).trim() || req.cookies?.iw_device || "";
   if (deviceClean.length < 8) {
     const ua = req.headers["user-agent"] || "";
     const lang = req.headers["accept-language"] || "";
     deviceClean = crypto.createHash("sha256").update(`${ua}|${lang}|${clientIp}`).digest("hex").slice(0, 32);
-  }
-
-  if (req.cookies?.iw_registered === "1" || lockClean) {
-    return redirectWithFlash(req, res, "/signup", "এই ডিভাইস থেকে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা হয়েছে!", "error");
   }
 
   const existingEmail = await db.select("users", { filters: { email: emailClean }, single: true });
@@ -466,8 +473,6 @@ app.post("/signup", async (req: Request, res: Response) => {
   const token = createSessionToken(newUser.id);
   res.cookie("iw_auth", token, { httpOnly: true, maxAge: 14 * 86400_000, sameSite: "lax" });
   res.cookie("iw_device", deviceClean, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-  res.cookie("iw_registered", "1", { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-  res.cookie("iw_lock_token", newLockToken, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
   return res.redirect(303, "/home");
 });
 
@@ -487,10 +492,6 @@ app.post("/login", async (req: Request, res: Response) => {
 
   setFlash(req, res, `স্বাগতম, ${user.name}!`, "success");
   res.cookie("iw_auth", createSessionToken(user.id), { httpOnly: true, maxAge: 14 * 86400_000, sameSite: "lax" });
-  res.cookie("iw_registered", "1", { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-  if (user.lock_token) {
-    res.cookie("iw_lock_token", user.lock_token, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-  }
   return res.redirect(303, "/home");
 });
 
@@ -508,6 +509,16 @@ app.get("/app", async (req: Request, res: Response) => {
 app.get("/about", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   res.render("about", baseCtx(req, res, user, "about"));
+});
+
+app.get("/privacy", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  res.render("privacy", baseCtx(req, res, user, "privacy"));
+});
+
+app.get("/terms", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  res.render("terms", baseCtx(req, res, user, "terms"));
 });
 
 app.get("/contact", async (req: Request, res: Response) => {
@@ -1207,6 +1218,13 @@ app.get("/payout", (_req: Request, res: Response) => {
 app.get("/withdraw", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
+  let wdSuccess: any = null;
+  if (req.cookies?.ew_wd_success) {
+    try {
+      wdSuccess = JSON.parse(String(req.cookies.ew_wd_success));
+    } catch {}
+    res.clearCookie("ew_wd_success");
+  }
   const [payouts, referrals] = await Promise.all([
     db.select("payouts", { filters: { user_id: user.id }, order: "created_at.desc" }),
     db.select("users", { filters: { referred_by: user.referral_code } }),
@@ -1218,6 +1236,7 @@ app.get("/withdraw", async (req: Request, res: Response) => {
     referral_count: referrals.length,
     min_withdraw: activePro ? activePro.min_withdraw : 300,
     active_pro: activePro,
+    wd_success: wdSuccess,
   });
 });
 
@@ -1246,13 +1265,23 @@ app.post(["/withdraw", "/payout"], async (req: Request, res: Response) => {
   if (amount > currentBal) return redirectWithFlash(req, res, "/withdraw", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
 
   await db.update("users", { id: user.id }, { balance: currentBal - amount });
-  await db.insert("payouts", {
+  const createdPayout = await db.insert("payouts", {
     user_id: user.id,
     method,
     account_number: accountNumber,
     amount,
     status: "pending",
   });
+  res.cookie(
+    "ew_wd_success",
+    JSON.stringify({
+      id: createdPayout.id,
+      method,
+      account_number: accountNumber,
+      amount: Number(amount).toFixed(2),
+    }),
+    { maxAge: 60_000, sameSite: "lax" }
+  );
   return redirectWithFlash(req, res, "/withdraw", "উইথড্র রিকুয়েস্ট সফলভাবে পাঠানো হয়েছে!", "success");
 });
 

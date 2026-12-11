@@ -1,0 +1,105 @@
+<style>
+  #ew-top-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    z-index: 10050;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  #ew-top-loader-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.72), 0 1px 4px rgba(14, 165, 233, 0.55);
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    border-top-right-radius: 9999px;
+    border-bottom-right-radius: 9999px;
+  }
+</style>
+<div id="ew-top-loader" aria-hidden="true">
+  <div id="ew-top-loader-bar"></div>
+</div>
+<script>
+  (function () {
+    var wrap = document.getElementById("ew-top-loader");
+    var bar = document.getElementById("ew-top-loader-bar");
+    var trickleTimer = null;
+    var hideTimer = null;
+    var safetyTimer = null;
+    var current = 0;
+
+    function setPct(pct) {
+      current = pct;
+      if (bar) bar.style.width = pct + "%";
+    }
+
+    function start() {
+      if (!wrap || !bar) return;
+      clearTimeout(hideTimer);
+      clearTimeout(safetyTimer);
+      clearInterval(trickleTimer);
+      wrap.style.opacity = "1";
+      if (current <= 0 || current >= 100) {
+        bar.style.transition = "none";
+        setPct(14);
+        void bar.offsetWidth;
+        bar.style.transition = "width 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+      }
+      requestAnimationFrame(function () {
+        setPct(Math.max(current, 34));
+      });
+      trickleTimer = setInterval(function () {
+        if (current < 88) {
+          var step = current < 55 ? 10 : current < 75 ? 4 : 1.5;
+          setPct(Math.min(88, Number((current + step).toFixed(1))));
+        }
+      }, 240);
+      safetyTimer = setTimeout(done, 7000);
+    }
+
+    function done() {
+      if (!wrap || !bar) return;
+      clearInterval(trickleTimer);
+      clearTimeout(hideTimer);
+      clearTimeout(safetyTimer);
+      if (current <= 0) return;
+      setPct(100);
+      hideTimer = setTimeout(function () {
+        wrap.style.opacity = "0";
+        setTimeout(function () {
+          if (wrap.style.opacity === "0") {
+            bar.style.transition = "none";
+            setPct(0);
+            bar.style.transition = "width 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+          }
+        }, 200);
+      }, 160);
+    }
+
+    window.ewTopLoader = { start: start, done: done };
+
+    try {
+      var navAt = Number(sessionStorage.getItem("ew_top_nav_at") || 0);
+      if (navAt && Date.now() - navAt < 10000) {
+        sessionStorage.removeItem("ew_top_nav_at");
+        wrap.style.opacity = "1";
+        bar.style.transition = "none";
+        setPct(74);
+        void bar.offsetWidth;
+        bar.style.transition = "width 0.26s cubic-bezier(0.22, 1, 0.36, 1)";
+        if (document.readyState === "complete") {
+          requestAnimationFrame(done);
+        } else {
+          window.addEventListener("DOMContentLoaded", function () {
+            requestAnimationFrame(done);
+          }, { once: true });
+          setTimeout(done, 1200);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>

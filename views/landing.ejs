@@ -65,11 +65,11 @@
     </a>
 
     <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-rose-900/80">
-      <a href="#how-it-works" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">কীভাবে শুরু করবেন</a>
-      <a href="#revenue-model" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">আয়ের উৎস</a>
       <a href="#work-catalog" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">কাজসমূহ</a>
       <a href="/review" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">পেমেন্ট প্রুফ</a>
       <a href="/about" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">আমাদের সম্পর্কে</a>
+      <a href="/privacy" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">Privacy Policy</a>
+      <a href="/terms" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">Terms &amp; Conditions</a>
     </nav>
 
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -95,12 +95,12 @@
 
   <!-- Mobile Dropdown -->
   <div id="landing-mobile-menu" class="hidden lg:hidden px-4 pb-4 pt-3 border-t border-rose-100 bg-gradient-to-b from-white to-rose-50/60 grid grid-cols-2 gap-2 text-xs font-bold text-rose-950 ew-animate-in">
-    <a href="#how-it-works" onclick="toggleLandingMenu()" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">কীভাবে শুরু করবেন</a>
-    <a href="#revenue-model" onclick="toggleLandingMenu()" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">আয়ের উৎস</a>
     <a href="#work-catalog" onclick="toggleLandingMenu()" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">কাজসমূহ</a>
     <a href="/review" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">পেমেন্ট প্রুফ</a>
     <a href="/about" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">আমাদের সম্পর্কে</a>
     <a href="/contact" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">যোগাযোগ</a>
+    <a href="/privacy" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">Privacy Policy</a>
+    <a href="/terms" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-100 hover:border-rose-300 transition-colors">Terms &amp; Conditions</a>
     <% if (!user) { %>
     <a href="/login" class="col-span-2 px-3.5 py-2.5 rounded-xl ew-btn-primary text-white text-center">লগইন করুন</a>
     <% } %>
@@ -590,13 +590,13 @@
 
       <details class="ew-faq-toggle rounded-2xl p-4 sm:p-5 cursor-pointer">
         <summary class="font-bold text-xs sm:text-sm text-rose-950 flex items-center justify-between gap-3 list-none">
-          <span>৩. একটি মোবাইল থেকে কয়টি অ্যাকাউন্ট খোলা যায়?</span>
+          <span>৩. নতুন অ্যাকাউন্ট খুলতে কি কোনো জটিল ভেরিফিকেশন লাগে?</span>
           <span class="ew-faq-icon w-7 h-7 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-plus text-xs"></i>
           </span>
         </summary>
         <p class="text-xs sm:text-sm text-rose-800/85 mt-3 pt-3 border-t border-rose-100 leading-relaxed">
-          সবার জন্য সমান কাজের সুযোগ রাখতে প্রতিটি ডিভাইসে মাত্র একটি অ্যাকাউন্ট খোলার অনুমতি রয়েছে।
+          না। শুধুমাত্র নাম, সচল ইমেইল এবং ৪ অক্ষরের পাসওয়ার্ড দিয়েই কয়েক সেকেন্ডে নতুন অ্যাকাউন্ট তৈরি করে কাজ শুরু করা যায়।
         </p>
       </details>
     </div>
@@ -687,6 +687,8 @@
             <li><a href="/notice" class="inline-block py-0.5 hover:text-rose-600 transition-colors">অফিশিয়াল নোটিশ</a></li>
             <li><a href="/leaderboard" class="inline-block py-0.5 hover:text-rose-600 transition-colors">টপ আর্নার লিডারবোর্ড</a></li>
             <li><a href="/refer" class="inline-block py-0.5 hover:text-rose-600 transition-colors">রেফার ও বোনাস (৳২০)</a></li>
+            <li><a href="/privacy" class="inline-block py-0.5 hover:text-rose-600 transition-colors">Privacy Policy</a></li>
+            <li><a href="/terms" class="inline-block py-0.5 hover:text-rose-600 transition-colors">Terms &amp; Conditions</a></li>
           </ul>
         </div>
 
@@ -709,7 +711,11 @@
 
     <div class="bg-rose-50/75 border-t border-rose-200/70 px-6 sm:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-800/90">
       <div class="font-bold text-rose-950">© 2026 EverWork · সর্বস্বত্ব সংরক্ষিত</div>
-      <div class="text-center sm:text-right font-medium">১০০% ডিপোজিটমুক্ত কাজ · ০% ফি পেমেন্ট · বিশ্বস্ত অনলাইন আর্নিং</div>
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-medium">
+        <a href="/privacy" class="hover:text-rose-600 transition-colors">Privacy Policy</a>
+        <span aria-hidden="true" class="text-rose-300">·</span>
+        <a href="/terms" class="hover:text-rose-600 transition-colors">Terms &amp; Conditions</a>
+      </div>
     </div>
   </footer>
 </main>

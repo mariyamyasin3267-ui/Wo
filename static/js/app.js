@@ -229,10 +229,76 @@ function initAntiDoubleClick() {
   );
 }
 
+function initChromeTopLoader() {
+  const loader = window.ewTopLoader;
+  if (!loader) return;
+
+  // Trigger on internal navigation link clicks
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!link) return;
+    const href = (link.getAttribute("href") || "").trim();
+    if (
+      !href ||
+      href.startsWith("#") ||
+      href.startsWith("javascript:") ||
+      href.startsWith("mailto:") ||
+      href.startsWith("tel:") ||
+      link.hasAttribute("download") ||
+      (link.target && link.target !== "_self")
+    ) {
+      return;
+    }
+    try {
+      sessionStorage.setItem("ew_top_nav_at", String(Date.now()));
+    } catch {}
+    loader.start();
+  });
+
+  // Trigger on form submissions
+  document.addEventListener("submit", (e) => {
+    if (e.defaultPrevented) return;
+    try {
+      sessionStorage.setItem("ew_top_nav_at", String(Date.now()));
+    } catch {}
+    loader.start();
+  });
+
+  // Catch programmatic window.location navigations
+  window.addEventListener("beforeunload", () => {
+    try {
+      sessionStorage.setItem("ew_top_nav_at", String(Date.now()));
+    } catch {}
+    loader.start();
+  });
+
+  // Clear cleanly on bfcache back/forward restore
+  window.addEventListener("pageshow", () => {
+    loader.done();
+  });
+
+  // Wrap fetch() so background API requests also show the Chrome-blue top bar
+  if (typeof window.fetch === "function" && !window.__ewFetchWrapped) {
+    const origFetch = window.fetch.bind(window);
+    let activeFetches = 0;
+    window.fetch = function () {
+      activeFetches += 1;
+      loader.start();
+      return origFetch.apply(this, arguments).finally(() => {
+        activeFetches = Math.max(0, activeFetches - 1);
+        if (activeFetches === 0) loader.done();
+      });
+    };
+    window.__ewFetchWrapped = true;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   getOrCreateDeviceId();
   persistDeviceLockFromCookie();
   initAntiDoubleClick();
+  initChromeTopLoader();
 
   // 2. Auto-show & Auto-hide Redesigned Flash Toasts
   const toasts = document.querySelectorAll(".iw-flash-toast");

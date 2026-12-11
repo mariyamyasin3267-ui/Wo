@@ -446,4 +446,114 @@ function closePayoutProofModal() {
   }
 }
 </script>
+
+<% if (typeof wd_success !== 'undefined' && wd_success) {
+  const wdLogos = {
+    bKash: "https://i.ibb.co.com/sJFLsk86/images.png",
+    Nagad: "https://i.ibb.co.com/PGK30M24/images-1.png",
+    Rocket: "https://i.ibb.co.com/gMLVbnfV/images-2.png",
+  };
+  const wdLogo = wdLogos[wd_success.method] || "";
+%>
+<!-- 5-Second Withdrawal Success Confirmation Popup -->
+<div id="wd-success-popup" onclick="if (event.target === this) closeWdSuccessPopup()" class="fixed inset-0 z-[95] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-emerald-200 my-auto">
+    <!-- Top Animated 5s Drain Bar -->
+    <div class="h-1.5 w-full bg-emerald-100 overflow-hidden">
+      <div id="wd-success-bar" class="h-full w-full bg-emerald-500 transition-[width] duration-[5000ms] ease-linear"></div>
+    </div>
+
+    <div class="p-6 text-center space-y-4">
+      <!-- Verified Checkmark Emblem -->
+      <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
+        <span class="absolute inset-0 rounded-full bg-emerald-400/25 animate-ping"></span>
+        <div class="relative w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/30">
+          <i class="fa-solid fa-check"></i>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Withdrawal Done</div>
+        <h2 class="text-xl font-extrabold text-slate-950">Withdrawal Successful!</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          আপনার পেমেন্ট রিকুয়েস্ট সফলভাবে গ্রহণ করা হয়েছে।
+        </p>
+      </div>
+
+      <!-- Compact Summary Card -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2.5 text-xs tabular-nums text-left">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+          <div class="flex items-center gap-2">
+            <% if (wdLogo) { %>
+            <img src="<%= wdLogo %>" alt="<%= wd_success.method %>" referrerpolicy="no-referrer" class="w-6 h-6 object-contain rounded-lg bg-white border border-slate-200 p-0.5" />
+            <% } %>
+            <span class="font-extrabold text-slate-950"><%= wd_success.method %></span>
+          </div>
+          <span class="font-mono font-bold text-slate-700">#EW-PAY-<%= wd_success.id %></span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 font-medium">উত্তোলনের পরিমাণ</span>
+          <span class="text-lg font-extrabold text-emerald-700">৳<%= wd_success.amount %></span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 font-medium">অ্যাকাউন্ট নম্বর</span>
+          <span class="font-mono font-bold text-slate-900"><%= wd_success.account_number %></span>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button type="button" onclick="closeWdSuccessPopup()" class="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-xs transition-colors">
+          ঠিক আছে (<span id="wd-success-sec">5</span>s)
+        </button>
+        <div class="text-[11px] text-slate-500 font-medium">
+          এই পপআপটি <span id="wd-success-sec-label">5</span> সেকেন্ড পর স্বয়ংক্রিয়ভাবে বন্ধ হবে
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initWdSuccessPopup() {
+  var popup = document.getElementById("wd-success-popup");
+  if (!popup) return;
+  if (popup.parentElement !== document.body) document.body.appendChild(popup);
+  document.body.style.overflow = "hidden";
+
+  var bar = document.getElementById("wd-success-bar");
+  var secBtn = document.getElementById("wd-success-sec");
+  var secLbl = document.getElementById("wd-success-sec-label");
+  var remaining = 5;
+
+  var interval = null;
+  var autoTimer = null;
+
+  function closeWdSuccessPopup() {
+    clearInterval(interval);
+    clearTimeout(autoTimer);
+    if (popup && popup.parentNode) popup.remove();
+    document.body.style.overflow = "";
+  }
+  window.closeWdSuccessPopup = closeWdSuccessPopup;
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      if (bar) bar.style.width = "0%";
+    });
+  });
+
+  interval = setInterval(function () {
+    remaining -= 1;
+    if (remaining <= 0) {
+      closeWdSuccessPopup();
+      return;
+    }
+    if (secBtn) secBtn.innerText = String(remaining);
+    if (secLbl) secLbl.innerText = String(remaining);
+  }, 1000);
+
+  autoTimer = setTimeout(closeWdSuccessPopup, 5000);
+})();
+</script>
+<% } %>
 <%- include("partials/base_app_bottom") %>

@@ -1,55 +1,82 @@
 <style>
   #iw-opening-screen {
     background:
-      radial-gradient(circle at 22% 18%, rgba(251, 113, 133, 0.18) 0%, transparent 46%),
-      radial-gradient(circle at 80% 82%, rgba(251, 191, 36, 0.16) 0%, transparent 46%),
-      linear-gradient(160deg, #ffffff 0%, #fff8f9 55%, #fff1f3 100%);
-    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      radial-gradient(62% 50% at 50% 42%, rgba(225, 29, 72, 0.24) 0%, rgba(136, 19, 55, 0.08) 46%, transparent 72%),
+      radial-gradient(45% 40% at 22% 18%, rgba(251, 191, 36, 0.08) 0%, transparent 60%),
+      linear-gradient(165deg, #16040b 0%, #0d0206 58%, #060103 100%);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #iw-opening-screen.splash-exit {
     opacity: 0;
-    transform: scale(1.03);
+    transform: scale(1.035);
     pointer-events: none;
   }
-  @keyframes ewSplashRipple {
-    0% { transform: scale(0.84); opacity: 0.65; }
-    100% { transform: scale(1.42); opacity: 0; }
+  @keyframes ewOrbSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
   }
-  @keyframes ewSplashLogoFloat {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-5px) scale(1.03); }
+  @keyframes ewOrbBreathe {
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50% { transform: scale(1.12); opacity: 0.9; }
   }
-  @keyframes ewSplashBarSweep {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(220%); }
+  @keyframes ewMarkRise {
+    0% { opacity: 0; transform: scale(0.88) translateY(6px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
   }
-  .ew-splash-ripple-1 { animation: ewSplashRipple 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-  .ew-splash-ripple-2 { animation: ewSplashRipple 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.65s infinite; }
-  .ew-splash-float { animation: ewSplashLogoFloat 2.4s ease-in-out infinite; }
-  .ew-splash-sweep { animation: ewSplashBarSweep 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  @keyframes ewTrackGlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(230%); }
+  }
+  .ew-orb-spin { animation: ewOrbSpin 1.8s linear infinite; }
+  .ew-orb-spin-rev { animation: ewOrbSpin 3.2s linear infinite reverse; }
+  .ew-orb-breathe { animation: ewOrbBreathe 2.2s ease-in-out infinite; }
+  .ew-mark-rise { animation: ewMarkRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .ew-track-glide { animation: ewTrackGlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .ew-orb-spin, .ew-orb-spin-rev, .ew-orb-breathe, .ew-mark-rise, .ew-track-glide { animation: none !important; }
+  }
 </style>
 
 <div id="iw-opening-screen" aria-hidden="true"
      class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-center p-6 select-none">
-  <div class="relative flex flex-col items-center justify-center gap-7">
-    <!-- Pure Icon & Ripple Rings (Zero Text) -->
+  <div class="ew-mark-rise relative flex flex-col items-center justify-center gap-8">
+    <!-- Orbital Studio Emblem (Zero Text) -->
     <div class="relative w-36 h-36 flex items-center justify-center">
-      <span class="ew-splash-ripple-1 absolute inset-2 rounded-full border-2 border-rose-400/40"></span>
-      <span class="ew-splash-ripple-2 absolute inset-2 rounded-full border-2 border-amber-400/35"></span>
+      <!-- Ambient Core Glow -->
+      <div class="ew-orb-breathe absolute inset-4 rounded-full bg-rose-600/25 blur-xl"></div>
 
-      <div class="ew-splash-float relative w-24 h-24 rounded-[2rem] bg-white shadow-[0_22px_50px_-12px_rgba(225,29,72,0.32)] border border-rose-100 flex items-center justify-center">
-        <div class="w-[72px] h-[72px] rounded-2xl bg-gradient-to-br from-rose-500 via-rose-600 to-rose-700 text-white flex items-center justify-center shadow-inner">
-          <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Dual Precision SVG Orbital Rings -->
+      <svg class="ew-orb-spin absolute inset-0 w-full h-full" viewBox="0 0 144 144" fill="none">
+        <defs>
+          <linearGradient id="ewSplashArc1" x1="0" y1="0" x2="144" y2="144" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fb7185" />
+            <stop offset="55%" stop-color="#e11d48" />
+            <stop offset="100%" stop-color="#fbbf24" />
+          </linearGradient>
+        </defs>
+        <circle cx="72" cy="72" r="64" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
+        <circle cx="72" cy="72" r="64" stroke="url(#ewSplashArc1)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="110 295" />
+      </svg>
+
+      <svg class="ew-orb-spin-rev absolute inset-3 w-[120px] h-[120px]" viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="60" r="52" stroke="rgba(251,191,36,0.22)" stroke-width="1.25" stroke-dasharray="28 300" stroke-linecap="round" />
+      </svg>
+
+      <!-- Center Glass-Obsidian Squircle Mark -->
+      <div class="relative w-20 h-20 rounded-[1.65rem] bg-gradient-to-br from-rose-500 via-rose-600 to-rose-800 p-[1.5px] shadow-[0_20px_50px_-10px_rgba(225,29,72,0.55)]">
+        <div class="w-full h-full rounded-[1.55rem] bg-gradient-to-br from-[#2a0815] via-[#1c050e] to-[#120309] flex items-center justify-center relative overflow-hidden">
+          <div class="absolute -top-6 -left-6 w-16 h-16 rounded-full bg-rose-500/20 blur-md"></div>
+          <svg class="w-10 h-10 text-white relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13" />
-            <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#fde047" stroke="none" />
+            <path d="M18.2 10l2.2 2-2.2 2-2.2-2z" fill="#fbbf24" stroke="none" />
           </svg>
         </div>
       </div>
     </div>
 
-    <!-- Minimal Sleek Progress Bar (Zero Text / Numbers) -->
-    <div class="w-32 h-1.5 rounded-full bg-rose-100 overflow-hidden">
-      <div class="ew-splash-sweep w-1/2 h-full rounded-full bg-gradient-to-r from-rose-500 via-rose-600 to-amber-400"></div>
+    <!-- Razor-Slim Shimmer Track (Zero Text) -->
+    <div class="w-28 h-[2px] rounded-full bg-white/10 overflow-hidden">
+      <div class="ew-track-glide w-1/2 h-full rounded-full bg-gradient-to-r from-transparent via-rose-400 to-amber-300"></div>
     </div>
   </div>
 </div>
@@ -76,7 +103,7 @@
       if (params.get("pwa") === "1" && window.location.pathname === "/") {
         window.location.replace("/home");
       }
-    }, 440);
+    }, 420);
   }, 1050);
 })();
 </script>
