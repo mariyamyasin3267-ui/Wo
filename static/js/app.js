@@ -310,7 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setTimeout(() => {
       dismissFlashToast(toast);
-    }, 4500 + idx * 300);
+    }, 6000 + idx * 300);
   });
 
   // 2b. Full-Site Scroll & Staggered Reveal Animations (respecting reduced motion)

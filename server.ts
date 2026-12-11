@@ -727,7 +727,7 @@ app.post("/task/:taskId/submit", upload.single("proof_image"), async (req: Reque
     status: "pending",
     reward: task.rate,
   });
-  return redirectWithFlash(req, res, "/task", "আপনার কাজ সফলভাবে জমা হয়েছে! ভেরিফিকেশনের পর পেমেন্ট যুক্ত হবে।", "success");
+  return redirectWithFlash(req, res, "/task", "আপনার কাজ সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
 });
 
 app.get(["/work/ai-image", "/work/ai-image/:taskId", "/work/survey", "/work/survey/:surveyId", "/work/tiktok-sell"], (_req: Request, res: Response) => {
@@ -778,7 +778,7 @@ app.post("/work/fbfarm/submit", async (req: Request, res: Response) => {
     reward: fbRate,
   });
 
-  return redirectWithFlash(req, res, "/work/fbfarm", "আপনার Facebook অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! অ্যাপ্রুভ হলে ব্যালেন্সে টাকা যোগ হবে।", "success");
+  return redirectWithFlash(req, res, "/work/fbfarm", "আপনার Facebook অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
 });
 
 app.get("/work/igfarm", async (req: Request, res: Response) => {
@@ -822,7 +822,7 @@ app.post("/work/igfarm/submit", async (req: Request, res: Response) => {
     reward: igRate,
   });
 
-  return redirectWithFlash(req, res, "/work/igfarm", "আপনার Instagram অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! ভেরিফিকেশনের পর টাকা যোগ হবে।", "success");
+  return redirectWithFlash(req, res, "/work/igfarm", "আপনার Instagram অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
 });
 
 app.get("/work/job", async (req: Request, res: Response) => {
@@ -932,7 +932,7 @@ app.post("/work/job/:jobId/submit", upload.single("screenshot"), async (req: Req
     reward: Number(job.reward || 15),
   });
 
-  return redirectWithFlash(req, res, "/work/job", `${job.title} সফলভাবে জমা হয়েছে! ভেরিফিকেশনের পর ব্যালেন্সে টাকা যোগ হবে।`, "success");
+  return redirectWithFlash(req, res, "/work/job", `${job.title} সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।`, "success");
 });
 
 app.get("/work/typing", async (req: Request, res: Response) => {
@@ -984,7 +984,7 @@ app.post("/work/typing/:taskId/submit", async (req: Request, res: Response) => {
     status: "pending",
     reward: task.reward,
   });
-  return redirectWithFlash(req, res, "/work/typing", `${task.title} সফলভাবে জমা হয়েছে! অ্যাপ্রুভ হলে টাকা যোগ হবে।`, "success");
+  return redirectWithFlash(req, res, "/work/typing", `${task.title} সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।`, "success");
 });
 
 app.get("/work/cube-game", (_req: Request, res: Response) => {
