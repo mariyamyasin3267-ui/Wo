@@ -54,25 +54,37 @@
   }
 </style>
 
-<!-- Sticky Editorial Top Bar (3-zone contract, zero-overflow on small phones) -->
+<!-- Sticky Editorial Top Bar (Centered Brand Logo, zero-overflow on small phones) -->
 <header style="background-color: #ffffff;" class="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-sm">
-  <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
-    <a href="/" class="flex items-center gap-2 whitespace-nowrap shrink-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
+    <!-- Left Zone: Mobile Menu Toggle / Desktop Nav -->
+    <div class="flex items-center justify-start min-w-0">
+      <button id="landing-menu-toggle" type="button" onclick="toggleLandingMenu()" aria-expanded="false" aria-label="Toggle navigation"
+              class="ew-menu-toggle lg:hidden w-10 h-10 rounded-2xl border border-rose-200/90 bg-gradient-to-br from-white to-rose-50 text-rose-900 flex flex-col items-center justify-center gap-[3.5px] shrink-0 shadow-xs hover:border-rose-400 transition-colors">
+        <span class="bar bar-1 block w-4 h-[2px] rounded-full bg-rose-700"></span>
+        <span class="bar bar-2 block w-3 h-[2px] rounded-full bg-rose-500"></span>
+        <span class="bar bar-3 block w-4 h-[2px] rounded-full bg-rose-700"></span>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 text-xs xl:text-sm font-semibold text-rose-900/80">
+        <a href="#work-catalog" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">কাজসমূহ</a>
+        <a href="/review" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">পেমেন্ট প্রুফ</a>
+        <a href="/about" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">আমাদের সম্পর্কে</a>
+        <a href="/privacy" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">Privacy Policy</a>
+        <a href="/terms" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">Terms</a>
+      </nav>
+    </div>
+
+    <!-- Center Brand Logo -->
+    <a href="/" class="flex items-center justify-center gap-2 whitespace-nowrap shrink-0 justify-self-center">
       <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-xs">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
       </span>
       <span class="font-extrabold text-base sm:text-lg tracking-tight text-rose-950">EverWork</span>
     </a>
 
-    <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-rose-900/80">
-      <a href="#work-catalog" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">কাজসমূহ</a>
-      <a href="/review" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">পেমেন্ট প্রুফ</a>
-      <a href="/about" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">আমাদের সম্পর্কে</a>
-      <a href="/privacy" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">Privacy Policy</a>
-      <a href="/terms" class="hover:text-rose-600 hover:underline underline-offset-4 whitespace-nowrap shrink-0">Terms &amp; Conditions</a>
-    </nav>
-
-    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+    <!-- Right Action Zone -->
+    <div class="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
       <% if (user) { %>
       <a href="/home" class="ew-btn-primary text-white px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0">
         ড্যাশবোর্ড →
@@ -83,13 +95,6 @@
         ফ্রি অ্যাকাউন্ট খুলুন
       </a>
       <% } %>
-
-      <button id="landing-menu-toggle" type="button" onclick="toggleLandingMenu()" aria-expanded="false" aria-label="Toggle navigation"
-              class="ew-menu-toggle lg:hidden w-10 h-10 rounded-2xl border border-rose-200/90 bg-gradient-to-br from-white to-rose-50 text-rose-900 flex flex-col items-center justify-center gap-[3.5px] shrink-0 shadow-xs hover:border-rose-400 transition-colors">
-        <span class="bar bar-1 block w-4 h-[2px] rounded-full bg-rose-700"></span>
-        <span class="bar bar-2 block w-3 h-[2px] rounded-full bg-rose-500"></span>
-        <span class="bar bar-3 block w-4 h-[2px] rounded-full bg-rose-700"></span>
-      </button>
     </div>
   </div>
 

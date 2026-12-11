@@ -187,11 +187,36 @@
     <% } %>
   </div>
 
-  <!-- Crisp Pure White App Top Bar -->
+  <!-- Crisp Pure White App Top Bar (Centered Brand Logo) -->
   <header style="background-color: #ffffff;" class="sticky top-0 z-30 bg-white border-b border-slate-200/90 shadow-sm">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-3 sm:gap-4">
-      <!-- Brand Zone -->
-      <a href="/home" class="flex items-center gap-2.5 shrink-0 group">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
+      <!-- Left Zone: Mobile Profile Avatar / Desktop Nav Links -->
+      <div class="flex items-center justify-start min-w-0">
+        <a href="/profile" title="<%= user ? user.name : 'Profile' %>" class="md:hidden relative flex items-center rounded-full p-0.5 bg-white border border-slate-200 shadow-xs shrink-0">
+          <span class="relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-rose-500 via-rose-600 to-amber-400 shrink-0">
+            <span class="w-full h-full rounded-full bg-white p-[1.5px] flex items-center justify-center overflow-hidden">
+              <% if (user && user.avatar_url) { %>
+              <img src="<%= user.avatar_url %>" alt="<%= user.name %>" class="w-full h-full rounded-full object-cover" />
+              <% } else { %>
+              <span class="w-full h-full rounded-full bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center font-extrabold text-xs">
+                <%= user && user.name ? String(user.name)[0].toUpperCase() : 'U' %>
+              </span>
+              <% } %>
+            </span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-4 lg:gap-5 text-[13px] lg:text-sm font-semibold text-slate-700">
+          <a href="/home" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'home' ? 'text-rose-600 font-bold' : '' %>">ড্যাশবোর্ড</a>
+          <a href="/work" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'work' ? 'text-rose-600 font-bold' : '' %>">সকল কাজ</a>
+          <a href="/withdraw" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'payout' ? 'text-rose-600 font-bold' : '' %>">উইথড্র</a>
+          <a href="/history" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'history' ? 'text-rose-600 font-bold' : '' %>">হিস্টোরি</a>
+          <a href="/refer" class="hidden lg:inline hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'refer' ? 'text-rose-600 font-bold' : '' %>">রেফার</a>
+        </nav>
+      </div>
+
+      <!-- Center Brand Zone -->
+      <a href="/home" class="flex items-center justify-center gap-2 shrink-0 justify-self-center group whitespace-nowrap">
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13" />
@@ -201,18 +226,9 @@
         <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-950 whitespace-nowrap">EverWork</span>
       </a>
 
-      <!-- Center Desktop Nav Links -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-700">
-        <a href="/home" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'home' ? 'text-rose-600 font-bold' : '' %>">ড্যাশবোর্ড</a>
-        <a href="/work" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'work' ? 'text-rose-600 font-bold' : '' %>">সকল কাজ</a>
-        <a href="/withdraw" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'payout' ? 'text-rose-600 font-bold' : '' %>">উইথড্র</a>
-        <a href="/refer" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'refer' ? 'text-rose-600 font-bold' : '' %>">রেফার</a>
-        <a href="/history" class="hover:text-rose-600 transition-colors whitespace-nowrap <%= active_nav == 'history' ? 'text-rose-600 font-bold' : '' %>">হিস্টোরি</a>
-      </nav>
-
-      <!-- Right Action Controls (Clean White Profile Avatar + Animated Toggle Menu) -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <a href="/profile" title="<%= user ? user.name : 'Profile' %>" class="relative group flex items-center gap-2 rounded-full pl-1 pr-1 sm:pr-3 py-1 bg-white border border-slate-200 hover:border-slate-300 shadow-sm transition-all">
+      <!-- Right Action Controls (Desktop Profile Avatar + Animated Toggle Menu) -->
+      <div class="flex items-center justify-end gap-2.5 shrink-0">
+        <a href="/profile" title="<%= user ? user.name : 'Profile' %>" class="hidden md:flex relative group items-center gap-2 rounded-full pl-1 pr-3 py-1 bg-white border border-slate-200 hover:border-slate-300 shadow-sm transition-all">
           <span class="relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-rose-500 via-rose-600 to-amber-400 shadow-sm shrink-0">
             <span class="w-full h-full rounded-full bg-white p-[1.5px] flex items-center justify-center overflow-hidden">
               <% if (user && user.avatar_url) { %>
@@ -223,9 +239,8 @@
               </span>
               <% } %>
             </span>
-            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </span>
-          <span class="hidden sm:inline-block text-xs font-bold text-slate-900 max-w-[96px] truncate"><%= user ? user.name.split(' ')[0] : 'প্রোফাইল' %></span>
+          <span class="text-xs font-bold text-slate-900 max-w-[96px] truncate"><%= user ? user.name.split(' ')[0] : 'প্রোফাইল' %></span>
         </a>
 
         <button id="ew-drawer-toggle" type="button" onclick="toggleMenuDrawer()" aria-expanded="false" aria-label="Menu"

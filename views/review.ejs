@@ -6,7 +6,6 @@ for (const rv of listReviews) {
   const rt = Math.max(1, Math.min(5, Math.round(Number(rv.rating || 5))));
   starCounts[rt] = (starCounts[rt] || 0) + 1;
 }
-const denom = Math.max(1, listReviews.length);
 %>
 
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
@@ -15,66 +14,28 @@ const denom = Math.max(1, listReviews.length);
 </style>
 
 <div class="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-6 space-y-6 min-w-0">
-  <!-- 1. RATING & VERIFIED PROOF HERO CARD -->
+  <!-- 1. CLEAN MINIMAL REVIEW HERO CARD -->
   <section class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm">
-    <div class="grid md:grid-cols-12 gap-6 items-center">
-      <div class="md:col-span-7 space-y-3">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+      <div class="space-y-2.5 max-w-2xl">
         <div class="ew-serif italic text-sm sm:text-base font-semibold text-rose-600">
           Verified Member Stories · Payment Proofs
         </div>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-[1.15]" style="text-wrap: balance;">
           সদস্যদের আসল অভিজ্ঞতা ও পেমেন্ট প্রুফ
         </h1>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
-          bKash, Nagad, Rocket এবং Binance-এ নিয়মিত উত্তোলন করা সদস্যদের যাচাইকৃত রিভিউ এবং পেমেন্ট স্ক্রিনশট দেখুন।
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          bKash, Nagad এবং Rocket-এ নিয়মিত উত্তোলন করা সদস্যদের যাচাইকৃত রিভিউ এবং পেমেন্ট স্ক্রিনশট দেখুন।
         </p>
-
-        <div class="flex flex-wrap items-center gap-4 pt-1 tabular-nums">
-          <div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono leading-none">
-              <%= total_reviews %>+
-            </div>
-            <div class="text-[11px] font-semibold text-slate-500 mt-1">মোট যাচাইকৃত রিভিউ</div>
-          </div>
-          <div class="h-9 w-px bg-slate-200"></div>
-          <div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-amber-500 font-mono leading-none flex items-center gap-1.5">
-              <span><%= avg_rating %></span>
-              <i class="fa-solid fa-star text-lg"></i>
-            </div>
-            <div class="text-[11px] font-semibold text-slate-500 mt-1">গড় সন্তুষ্টি রেটিং</div>
-          </div>
-          <div class="h-9 w-px bg-slate-200"></div>
-          <div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 font-mono leading-none">
-              <%= proof_count %>
-            </div>
-            <div class="text-[11px] font-semibold text-slate-500 mt-1">পেমেন্ট প্রুফ স্ক্রিনশট</div>
-          </div>
-        </div>
       </div>
 
-      <!-- Right: Star Rating Distribution Panel -->
-      <div class="md:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs tabular-nums">
-        <div class="font-extrabold text-slate-900 pb-1">রেটিং বিশ্লেষণ</div>
-        <% for (const st of [5, 4, 3, 2, 1]) { %>
-        <% const cnt = starCounts[st] || 0; %>
-        <% const pct = listReviews.length ? Math.round((cnt / denom) * 100) : (st === 5 ? 92 : st === 4 ? 8 : 0); %>
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 font-mono font-bold text-slate-700 shrink-0"><%= st %> ★</span>
-          <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div class="h-full bg-amber-400 rounded-full" style="width: <%= pct %>%"></div>
-          </div>
-          <span class="w-9 text-right font-mono text-slate-500 shrink-0"><%= pct %>%</span>
-        </div>
-        <% } %>
-
+      <div class="shrink-0">
         <% if (user) { %>
-        <a href="#write-review-box" class="mt-2 w-full bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+        <a href="#write-review-box" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors whitespace-nowrap">
           <i class="fa-solid fa-pen-to-square"></i> আপনার রিভিউ লিখুন
         </a>
         <% } else { %>
-        <a href="/login" class="mt-2 w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+        <a href="/login" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl font-extrabold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors whitespace-nowrap">
           রিভিউ দিতে লগইন করুন →
         </a>
         <% } %>
@@ -106,12 +67,13 @@ const denom = Math.max(1, listReviews.length);
                 class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <label class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
-          <i class="fa-solid fa-image text-rose-600"></i>
-          <span id="user-proof-label" class="truncate max-w-[220px]">পেমেন্ট প্রুফ ছবি (অপশনাল)</span>
-          <input type="file" name="proof_file" accept="image/*" class="hidden"
-                 onchange="if(this.files[0]) document.getElementById('user-proof-label').innerText = this.files[0].name" />
-        </label>
+        <div class="relative inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer overflow-hidden">
+          <input type="file" name="proof_file" accept="image/*"
+                 class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                 onchange="if(this.files && this.files[0]) document.getElementById('user-proof-label').innerText = this.files[0].name" />
+          <i class="fa-solid fa-image text-rose-600 pointer-events-none"></i>
+          <span id="user-proof-label" class="truncate max-w-[220px] pointer-events-none">পেমেন্ট প্রুফ ছবি (অপশনাল)</span>
+        </div>
 
         <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition-colors">
           <i class="fa-solid fa-paper-plane mr-1.5"></i> রিভিউ সাবমিট করুন
@@ -121,27 +83,25 @@ const denom = Math.max(1, listReviews.length);
   </section>
   <% } %>
 
-  <!-- 3. INTERACTIVE REVIEW FILTER BAR -->
+  <!-- 3. INTERACTIVE REVIEW FILTER BAR & 2-COLUMN REVIEWS GRID -->
   <section class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2.5 px-1">
-      <h2 class="font-extrabold text-sm sm:text-base text-slate-950">সকল সদস্যের রিভিউ</h2>
-      <div class="flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-sm text-xs">
+    <div class="flex items-center justify-end">
+      <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-sm text-xs">
         <button type="button" onclick="filterReviews('all', this)"
-                class="rev-filter-btn bg-rose-600 text-white px-3 py-1.5 rounded-lg font-extrabold whitespace-nowrap transition-colors">
+                class="rev-filter-btn bg-rose-600 text-white px-3.5 py-2 rounded-lg font-extrabold whitespace-nowrap transition-colors text-center">
           সব (<%= listReviews.length %>)
         </button>
         <button type="button" onclick="filterReviews('proof', this)"
-                class="rev-filter-btn text-slate-700 hover:text-slate-950 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap transition-colors">
+                class="rev-filter-btn text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-lg font-bold whitespace-nowrap transition-colors text-center">
           প্রুফসহ (<%= proof_count %>)
         </button>
         <button type="button" onclick="filterReviews('five', this)"
-                class="rev-filter-btn text-slate-700 hover:text-slate-950 px-3 py-1.5 rounded-lg font-bold whitespace-nowrap transition-colors">
+                class="rev-filter-btn text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-lg font-bold whitespace-nowrap transition-colors text-center">
           ৫ স্টার (<%= starCounts[5] || 0 %>)
         </button>
       </div>
     </div>
 
-    <!-- 2-COLUMN EDITORIAL REVIEWS GRID -->
     <% if (listReviews.length > 0) { %>
     <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <% listReviews.forEach((r, idx) => { %>
@@ -187,7 +147,7 @@ const denom = Math.max(1, listReviews.length);
         <div class="pt-2 border-t border-slate-100">
           <button type="button" onclick="openReviewLightbox('<%= r.proof_image %>')"
                   class="group relative w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 block text-left">
-            <img src="<%= r.proof_image %>" alt="Payment Proof" class="w-full h-44 object-cover group-hover:scale-[1.02] transition duration-300" />
+            <img src="<%= r.proof_image %>" alt="Payment Proof" referrerpolicy="no-referrer" class="w-full h-44 object-cover group-hover:scale-[1.02] transition duration-300" />
             <div class="px-3 py-1.5 bg-white/95 text-[11px] font-bold text-rose-700 flex items-center justify-between border-t border-slate-100">
               <span><i class="fa-solid fa-receipt mr-1"></i> সংযুক্ত পেমেন্ট প্রুফ</span>
               <span>জুম করুন ↗</span>
@@ -211,16 +171,16 @@ const denom = Math.max(1, listReviews.length);
     <div class="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-2 shadow-sm">
       <div class="text-3xl text-amber-400"><i class="fa-solid fa-star"></i></div>
       <p class="text-sm font-extrabold text-slate-950">এখনো কোনো রিভিউ পোস্ট করা হয়নি</p>
-      <p class="text-xs text-slate-500">মোট <%= total_reviews %>+ সদস্যের রেটিং আর্কাইভ রয়েছে।</p>
+      <p class="text-xs text-slate-500">আপনার অভিজ্ঞতা শেয়ার করে প্রথম রিভিউ দিন।</p>
     </div>
     <% } %>
   </section>
 </div>
 
 <!-- Viewport-Safe Lightbox Modal -->
-<div id="review-lightbox" onclick="closeReviewLightbox()" class="hidden fixed inset-0 z-[80] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="review-lightbox" onclick="if (event.target === this) closeReviewLightbox()" class="hidden fixed inset-0 z-[80] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
   <button type="button" onclick="closeReviewLightbox()" aria-label="Close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-lg flex items-center justify-center">✕</button>
-  <img id="review-lightbox-img" src="" alt="Proof" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()" />
+  <img id="review-lightbox-img" src="" alt="Proof" referrerpolicy="no-referrer" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
 </div>
 
 <script>

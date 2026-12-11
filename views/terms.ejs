@@ -1,20 +1,23 @@
 <%- include("partials/base_public_top", { pageTitle: "Terms & Conditions - EverWork" }) %>
 
-<!-- Clean Minimal Public Header (Back to Landing Home) -->
+<!-- Clean Minimal Public Header (Centered Logo) -->
 <header style="background-color: #ffffff;" class="sticky top-0 z-30 bg-white border-b border-slate-200/90 shadow-sm">
-  <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-    <a href="/" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+  <div class="max-w-4xl mx-auto px-4 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+    <div class="flex items-center justify-start">
+      <a href="/" class="bg-rose-50 hover:bg-rose-100 text-rose-900 px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors">
+        ← Home
+      </a>
+    </div>
+
+    <a href="/" class="flex items-center justify-center gap-2 shrink-0 justify-self-center whitespace-nowrap">
       <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-xs">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
       </span>
       <span class="font-extrabold text-lg tracking-tight text-slate-950">EverWork</span>
     </a>
 
-    <div class="flex items-center gap-4 text-xs sm:text-sm font-bold shrink-0">
-      <a href="/privacy" class="text-slate-600 hover:text-rose-600 transition-colors whitespace-nowrap">Privacy Policy</a>
-      <a href="/" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors">
-        ← Home
-      </a>
+    <div class="flex items-center justify-end text-xs sm:text-sm font-bold shrink-0">
+      <a href="/privacy" class="text-slate-600 hover:text-rose-600 transition-colors whitespace-nowrap">Privacy</a>
     </div>
   </div>
 </header>

@@ -17,11 +17,11 @@
   <form action="/admin/payment-gateways" method="POST" class="bg-white rounded-3xl border border-rose-200/80 p-5 sm:p-6 space-y-4 shadow-sm">
     <input type="hidden" name="redirect_to" value="/admin/pro" />
     <div class="flex items-center justify-between border-b border-rose-100 pb-3">
-      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket, Binance)</h2>
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket)</h2>
       <span class="text-[11px] font-bold text-rose-600">Premium / Pro অর্ডারে ব্যবহৃত হবে</span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <% for (const gw of (payment_gateways || [])) { %>
       <div class="rounded-2xl border border-rose-200/80 bg-rose-50/30 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2">

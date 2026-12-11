@@ -1,24 +1,27 @@
 <%- include("partials/base_public_top", { pageTitle: "আমাদের সম্পর্কে - EverWork" }) %>
 
-<!-- Crisp Pure-White 3-Zone Top Header -->
+<!-- Crisp Pure-White Centered-Logo Header -->
 <header style="background-color: #ffffff;" class="sticky top-0 z-30 bg-white border-b border-slate-200/90 shadow-sm">
-  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-6">
-    <a href="/" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+  <div class="max-w-6xl mx-auto px-4 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+    <div class="flex items-center justify-start min-w-0">
+      <a href="/" class="md:hidden text-xs font-bold text-slate-700 hover:text-rose-600 whitespace-nowrap">← হোম</a>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-700">
+        <a href="/" class="hover:text-rose-600 transition-colors whitespace-nowrap">হোম</a>
+        <a href="/about" class="text-rose-600 font-bold whitespace-nowrap">আমাদের সম্পর্কে</a>
+        <a href="/review" class="hover:text-rose-600 transition-colors whitespace-nowrap">রিভিউ</a>
+        <a href="/contact" class="hover:text-rose-600 transition-colors whitespace-nowrap">যোগাযোগ</a>
+      </nav>
+    </div>
+
+    <a href="/" class="flex items-center justify-center gap-2 shrink-0 justify-self-center whitespace-nowrap">
       <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white flex items-center justify-center shadow-sm">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
       </span>
       <span class="font-extrabold text-lg tracking-tight text-slate-950">EverWork</span>
     </a>
 
-    <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-700">
-      <a href="/" class="hover:text-rose-600 transition-colors whitespace-nowrap">হোম</a>
-      <a href="/about" class="text-rose-600 font-bold whitespace-nowrap">আমাদের সম্পর্কে</a>
-      <a href="/review" class="hover:text-rose-600 transition-colors whitespace-nowrap">রিভিউ</a>
-      <a href="/contact" class="hover:text-rose-600 transition-colors whitespace-nowrap">যোগাযোগ</a>
-    </nav>
-
-    <div class="shrink-0">
-      <a href="<%= user ? '/home' : '/signup' %>" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm whitespace-nowrap transition-colors">
+    <div class="flex items-center justify-end shrink-0">
+      <a href="<%= user ? '/home' : '/signup' %>" class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm whitespace-nowrap transition-colors">
         <%= user ? 'ড্যাশবোর্ড →' : 'ফ্রি জয়েন করুন →' %>
       </a>
     </div>

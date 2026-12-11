@@ -24,7 +24,7 @@ const PRO_TIERS = [
       "প্রতিদিন ফ্রি বোনাস ৳12 (7 দিনে ৳84)",
       "7 দিনের সম্পূর্ণ Silver Pass মেয়াদ",
       "Special Task (35+ প্রজেক্ট) সম্পূর্ণ আনলক",
-      "0% ফিতে bKash, Nagad, Rocket ও Binance",
+      "0% ফিতে bKash, Nagad ও Rocket",
       "টাইপিং ও কয়েন স্প্রিন্ট কাজে ফুল অ্যাক্সেস",
       "Silver ব্যাজ ও Telegram Live Support"
     ]
@@ -390,7 +390,7 @@ const PRO_TIERS = [
           <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
         <div class="font-extrabold text-sm text-rose-950">বর্তমানে কোনো পেমেন্ট গেটওয়ে চালু নেই</div>
-        <p class="text-xs text-rose-800 leading-relaxed">অ্যাডমিন প্যানেল থেকে bKash, Nagad, Rocket অথবা Binance গেটওয়ে সক্রিয় করা হলে এখান থেকে পেমেন্ট করতে পারবেন।</p>
+        <p class="text-xs text-rose-800 leading-relaxed">অ্যাডমিন প্যানেল থেকে bKash, Nagad অথবা Rocket গেটওয়ে সক্রিয় করা হলে এখান থেকে পেমেন্ট করতে পারবেন।</p>
         <a href="<%= support_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-rose-600 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">
           সাপোর্টে যোগাযোগ করুন
         </a>
@@ -407,8 +407,7 @@ let currentGatewayAccount = PRO_GATEWAYS.length ? PRO_GATEWAYS[0].account : "";
 const GW_LOGOS = {
   bkash: `<img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-7 h-7 object-contain" />`,
   nagad: `<img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-7 h-7 object-contain" />`,
-  rocket: `<img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-7 h-7 object-contain" />`,
-  binance: `<svg viewBox="0 0 24 24" class="w-6 h-6 text-amber-500" fill="currentColor" aria-hidden="true"><path d="M12 2 6.5 7.5l2 2L12 6l3.5 3.5 2-2L12 2Zm-7.5 7.5L2.5 12l2 2 2-2-2-2.5Zm15 0-2 2.5 2 2 2-2-2-2.5ZM12 9.5 9.5 12 12 14.5 14.5 12 12 9.5Zm0 8.5-3.5-3.5-2 2L12 22l5.5-5.5-2-2L12 18Z"/></svg>`
+  rocket: `<img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-7 h-7 object-contain" />`
 };
 
 function selectProGateway(key) {

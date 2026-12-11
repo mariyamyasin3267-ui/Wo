@@ -136,7 +136,7 @@ async function setSettingValue(key: string, value: string): Promise<void> {
   else await db.insert("site_settings", { key, value });
 }
 
-type PaymentGatewayKey = "bkash" | "nagad" | "rocket" | "binance";
+type PaymentGatewayKey = "bkash" | "nagad" | "rocket";
 
 interface PaymentGatewayConfig {
   key: PaymentGatewayKey;
@@ -197,20 +197,6 @@ const PAYMENT_GATEWAY_DEFS: Omit<PaymentGatewayConfig, "enabled" | "account">[] 
     trxPlaceholder: "যেমন: RC9281745",
     accentHex: "#7e22ce",
     badgeBg: "bg-purple-50 text-purple-700 border-purple-200",
-  },
-  {
-    key: "binance",
-    label: "Binance",
-    bnLabel: "বাইন্যান্স (Binance)",
-    accountLabel: "Binance Pay ID / UID / USDT (TRC20)",
-    placeholder: "Pay ID / UID বা TRC20 অ্যাড্রেস",
-    instruction: "নিচের Binance Pay ID বা অ্যাড্রেসে সমপরিমাণ USDT পাঠান, তারপর আপনার Pay ID/UID ও Order/TxID জমা দিন।",
-    senderLabel: "আপনার Binance Pay ID বা UID",
-    senderPlaceholder: "যেমন: 482910384",
-    trxLabel: "Binance Order ID / TxID",
-    trxPlaceholder: "যেমন: 294810573920",
-    accentHex: "#ca8a04",
-    badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
   },
 ];
 
@@ -1299,7 +1285,7 @@ app.post("/sp", async (req: Request, res: Response) => {
   const method = String(req.body.method || "");
   const accountNumber = String(req.body.account_number || "").trim();
   const amount = Number(req.body.amount || 0);
-  if (!["bKash", "Nagad", "Rocket", "Binance"].includes(method)) {
+  if (!["bKash", "Nagad", "Rocket"].includes(method)) {
     return redirectWithFlash(req, res, "/sp", "সঠিক পেমেন্ট মেথড নির্বাচন করুন!", "error");
   }
   if (amount < 1) return redirectWithFlash(req, res, "/sp", "সঠিক টাকার পরিমাণ লিখুন!", "error");
@@ -1638,7 +1624,7 @@ app.post("/admin/payment-gateways", async (req: Request, res: Response) => {
     await setSettingValue(`pg_${def.key}_account`, account);
   }
 
-  return redirectWithFlash(req, res, returnTo, "পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket, Binance) সফলভাবে আপডেট হয়েছে!", "success");
+  return redirectWithFlash(req, res, returnTo, "পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket) সফলভাবে আপডেট হয়েছে!", "success");
 });
 
 app.get("/admin/user", async (req: Request, res: Response) => {
