@@ -1,26 +1,13 @@
 <%- include(user ? "partials/base_app_top" : "partials/base_public_top", { pageTitle: "ইউজার রিভিউ ও পেমেন্ট প্রুফ - EverWork" }) %>
 <%
 const listReviews = reviews || [];
-const starCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-for (const rv of listReviews) {
-  const rt = Math.max(1, Math.min(5, Math.round(Number(rv.rating || 5))));
-  starCounts[rt] = (starCounts[rt] || 0) + 1;
-}
 %>
-
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-<style>
-  .ew-serif { font-family: 'Playfair Display', Georgia, serif; }
-</style>
 
 <div class="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-6 space-y-6 min-w-0">
   <!-- 1. CLEAN MINIMAL REVIEW HERO CARD -->
   <section class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
       <div class="space-y-2.5 max-w-2xl">
-        <div class="ew-serif italic text-sm sm:text-base font-semibold text-rose-600">
-          Verified Member Stories · Payment Proofs
-        </div>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-[1.15]" style="text-wrap: balance;">
           সদস্যদের আসল অভিজ্ঞতা ও পেমেন্ট প্রুফ
         </h1>
@@ -83,25 +70,8 @@ for (const rv of listReviews) {
   </section>
   <% } %>
 
-  <!-- 3. INTERACTIVE REVIEW FILTER BAR & 2-COLUMN REVIEWS GRID -->
+  <!-- 3. 2-COLUMN REVIEWS GRID -->
   <section class="space-y-4">
-    <div class="flex items-center justify-end">
-      <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-sm text-xs">
-        <button type="button" onclick="filterReviews('all', this)"
-                class="rev-filter-btn bg-rose-600 text-white px-3.5 py-2 rounded-lg font-extrabold whitespace-nowrap transition-colors text-center">
-          সব (<%= listReviews.length %>)
-        </button>
-        <button type="button" onclick="filterReviews('proof', this)"
-                class="rev-filter-btn text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-lg font-bold whitespace-nowrap transition-colors text-center">
-          প্রুফসহ (<%= proof_count %>)
-        </button>
-        <button type="button" onclick="filterReviews('five', this)"
-                class="rev-filter-btn text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-lg font-bold whitespace-nowrap transition-colors text-center">
-          ৫ স্টার (<%= starCounts[5] || 0 %>)
-        </button>
-      </div>
-    </div>
-
     <% if (listReviews.length > 0) { %>
     <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <% listReviews.forEach((r, idx) => { %>
@@ -210,30 +180,6 @@ function closeReviewLightbox() {
 
 function revealAllReviews() {
   document.querySelectorAll(".review-extra").forEach((el) => el.classList.remove("hidden"));
-  const wrap = document.getElementById("review-show-more-wrap");
-  if (wrap) wrap.classList.add("hidden");
-}
-
-function filterReviews(mode, btn) {
-  document.querySelectorAll(".rev-filter-btn").forEach((b) => {
-    b.classList.remove("bg-rose-600", "text-white", "font-extrabold");
-    b.classList.add("text-slate-700", "font-bold");
-  });
-  if (btn) {
-    btn.classList.remove("text-slate-700", "font-bold");
-    btn.classList.add("bg-rose-600", "text-white", "font-extrabold");
-  }
-
-  document.querySelectorAll("#reviews-grid .review-card-item").forEach((card) => {
-    card.classList.remove("review-extra");
-    const hasProof = card.dataset.hasProof === "1";
-    const rating = Number(card.dataset.rating || 5);
-    const show =
-      mode === "all" ||
-      (mode === "proof" && hasProof) ||
-      (mode === "five" && rating === 5);
-    card.style.display = show ? "" : "none";
-  });
   const wrap = document.getElementById("review-show-more-wrap");
   if (wrap) wrap.classList.add("hidden");
 }
