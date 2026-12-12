@@ -29,8 +29,25 @@ import {
 
 const app = express();
 app.set("trust proxy", 1);
+app.set("etag", false);
 app.set("view engine", "ejs");
 app.set("views", VIEWS_DIR);
+
+app.use((req: Request, res: Response, next) => {
+  const p = req.path || "";
+  if (
+    !p.startsWith("/static/") &&
+    !p.startsWith("/pwa-icon") &&
+    p !== "/favicon.ico" &&
+    p !== "/manifest.json" &&
+    p !== "/sw.js"
+  ) {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+  }
+  next();
+});
 
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
@@ -679,6 +696,17 @@ app.get("/home", async (req: Request, res: Response) => {
   });
 });
 
+app.get("/api/me/sync", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: "unauthorized" });
+  return res.json({
+    ok: true,
+    id: user.id,
+    balance: Math.round(Number(user.balance || 0) * 100) / 100,
+    total_earned: Math.round(Number(user.total_earned || 0) * 100) / 100,
+  });
+});
+
 app.get("/work", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
@@ -1245,7 +1273,7 @@ app.post(["/withdraw", "/payout"], async (req: Request, res: Response) => {
   if (amount < minWd) return redirectWithFlash(req, res, "/withdraw", `সর্বনিম্ন উইথড্র ${minWd}৳!`, "error");
   if (amount > currentBal) return redirectWithFlash(req, res, "/withdraw", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
 
-  await db.update("users", { id: user.id }, { balance: currentBal - amount });
+  await db.update("users", { id: user.id }, { balance: Math.round((currentBal - amount) * 100) / 100 });
   const createdPayout = await db.insert("payouts", {
     user_id: user.id,
     method,
@@ -1344,12 +1372,16 @@ app.get("/history", async (req: Request, res: Response) => {
       : "pending";
   const labelMap: Record<string, string> = { approved: "Approved", pending: "Pending", rejected: "Rejected" };
 
+  const approvedJobCounts = new Map<string, number>();
+  const approvedIgCounts = new Map<string, number>();
+  const approvedFbCounts = new Map<string, number>();
+
   for (const sub of submissions) {
     const ns = norm(String(sub.status || "pending").toLowerCase(), true);
     combined.push({
       icon_cls: "fa-solid fa-list-check text-rose-600 bg-rose-100",
-      title: taskMap[sub.task_id]?.title || `Micro Task #${sub.task_id}`,
-      subtitle: `Micro Task • ${sub.proof_note || "স্ক্রিনশট জমা দেওয়া হয়েছে"}`,
+      title: taskMap[sub.task_id]?.title || `Task #${sub.task_id}`,
+      subtitle: `Task • ${sub.proof_note || "স্ক্রিনশট জমা দেওয়া হয়েছে"}`,
       amount: Number(sub.reward || 0),
       norm_status: ns,
       status_label: labelMap[ns],
@@ -1360,6 +1392,10 @@ app.get("/history", async (req: Request, res: Response) => {
 
   for (const sub of jobSubs) {
     const ns = norm(String(sub.status || "pending").toLowerCase());
+    if (ns === "approved") {
+      const k = String(sub.job_id);
+      approvedJobCounts.set(k, (approvedJobCounts.get(k) || 0) + 1);
+    }
     combined.push({
       icon_cls: "fa-solid fa-share-nodes text-rose-600 bg-rose-100",
       title: jobMap[sub.job_id]?.title || `Job Poster #${sub.job_id}`,
@@ -1374,6 +1410,10 @@ app.get("/history", async (req: Request, res: Response) => {
 
   for (const sub of igSubs) {
     const ns = norm(String(sub.status || "pending").toLowerCase());
+    if (ns === "approved") {
+      const k = String(sub.uid || "").trim();
+      approvedIgCounts.set(k, (approvedIgCounts.get(k) || 0) + 1);
+    }
     combined.push({
       icon_cls: "fa-brands fa-instagram text-pink-600 bg-pink-100",
       title: `IG Farm (${sub.uid})`,
@@ -1388,6 +1428,10 @@ app.get("/history", async (req: Request, res: Response) => {
 
   for (const sub of fbSubs) {
     const ns = norm(String(sub.status || "pending").toLowerCase());
+    if (ns === "approved") {
+      const k = String(sub.uid || "").trim();
+      approvedFbCounts.set(k, (approvedFbCounts.get(k) || 0) + 1);
+    }
     combined.push({
       icon_cls: "fa-brands fa-facebook text-blue-600 bg-blue-100",
       title: `FB Farm (${sub.uid})`,
@@ -1416,6 +1460,29 @@ app.get("/history", async (req: Request, res: Response) => {
 
   for (const log of workLogs) {
     const wtype = log.work_type || "Work";
+    const detailsStr = String(log.details || "").trim();
+    if (wtype === "Job Poster") {
+      const m = /^Job #(\d+) Approved$/i.exec(detailsStr);
+      if (m && (approvedJobCounts.get(m[1]) || 0) > 0) {
+        approvedJobCounts.set(m[1], approvedJobCounts.get(m[1])! - 1);
+        continue;
+      }
+    } else if (wtype === "IG Farm") {
+      const m = /^IG \((.+)\) Approved$/i.exec(detailsStr);
+      const uidKey = m ? m[1].trim() : "";
+      if (uidKey && (approvedIgCounts.get(uidKey) || 0) > 0) {
+        approvedIgCounts.set(uidKey, approvedIgCounts.get(uidKey)! - 1);
+        continue;
+      }
+    } else if (wtype === "FB Farm") {
+      const m = /^FB \((.+)\) Approved$/i.exec(detailsStr);
+      const uidKey = m ? m[1].trim() : "";
+      if (uidKey && (approvedFbCounts.get(uidKey) || 0) > 0) {
+        approvedFbCounts.set(uidKey, approvedFbCounts.get(uidKey)! - 1);
+        continue;
+      }
+    }
+
     const [iconCls, displayTitle] = iconMap[wtype] || ["fa-solid fa-briefcase text-rose-600 bg-rose-100", wtype];
     const ns = norm(String(log.status || "completed").toLowerCase(), true);
     combined.push({
@@ -1438,9 +1505,11 @@ app.get("/history", async (req: Request, res: Response) => {
     pending: combined.filter((x) => x.norm_status === "pending").length,
     rejected: combined.filter((x) => x.norm_status === "rejected").length,
   };
+  const rawApprovedAmt = combined.filter((x) => x.norm_status === "approved").reduce((s, x) => s + Number(x.amount || 0), 0);
+  const rawPendingAmt = combined.filter((x) => x.norm_status === "pending").reduce((s, x) => s + Number(x.amount || 0), 0);
   const summary = {
-    approved_amt: combined.filter((x) => x.norm_status === "approved").reduce((s, x) => s + Number(x.amount || 0), 0),
-    pending_amt: combined.filter((x) => x.norm_status === "pending").reduce((s, x) => s + Number(x.amount || 0), 0),
+    approved_amt: Math.round(rawApprovedAmt * 100) / 100,
+    pending_amt: Math.round(rawPendingAmt * 100) / 100,
   };
   const statusReq = String(req.query.status || "all");
   const statusFilter = ["all", "approved", "pending", "rejected"].includes(statusReq) ? statusReq : "all";
@@ -1990,12 +2059,59 @@ app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
       const jobMap = Object.fromEntries(allJobs.map((t: any) => [t.id, t]));
       const typingMap = Object.fromEntries(typingTasks.map((t: any) => [t.id, t]));
 
-      for (const s of submissions) historyItems.push({ type: "Micro Task", title: taskMap[s.task_id]?.title || `Task #${s.task_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
-      for (const s of jobSubs) historyItems.push({ type: "Job Poster", title: jobMap[s.job_id]?.title || `Job #${s.job_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
-      for (const s of igSubs) historyItems.push({ type: "IG Farm", title: `IG (${s.uid})`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
-      for (const s of fbSubs) historyItems.push({ type: "FB Farm", title: `FB (${s.uid})`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      const ckApprovedJobCounts = new Map<string, number>();
+      const ckApprovedIgCounts = new Map<string, number>();
+      const ckApprovedFbCounts = new Map<string, number>();
+
+      for (const s of submissions) historyItems.push({ type: "Task", title: taskMap[s.task_id]?.title || `Task #${s.task_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      for (const s of jobSubs) {
+        const st = String(s.status || "pending").toLowerCase();
+        if (st === "approved") ckApprovedJobCounts.set(String(s.job_id), (ckApprovedJobCounts.get(String(s.job_id)) || 0) + 1);
+        historyItems.push({ type: "Job Poster", title: jobMap[s.job_id]?.title || `Job #${s.job_id}`, status: st.toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      }
+      for (const s of igSubs) {
+        const st = String(s.status || "pending").toLowerCase();
+        if (st === "approved") {
+          const uk = String(s.uid || "").trim();
+          ckApprovedIgCounts.set(uk, (ckApprovedIgCounts.get(uk) || 0) + 1);
+        }
+        historyItems.push({ type: "IG Farm", title: `IG (${s.uid})`, status: st.toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      }
+      for (const s of fbSubs) {
+        const st = String(s.status || "pending").toLowerCase();
+        if (st === "approved") {
+          const uk = String(s.uid || "").trim();
+          ckApprovedFbCounts.set(uk, (ckApprovedFbCounts.get(uk) || 0) + 1);
+        }
+        historyItems.push({ type: "FB Farm", title: `FB (${s.uid})`, status: st.toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
+      }
       for (const s of typingSubs) historyItems.push({ type: "Image Typing", title: typingMap[s.typing_task_id]?.title || `Typing #${s.typing_task_id}`, status: String(s.status || "pending").toUpperCase(), amount: Number(s.reward || 0), created_at: s.created_at || "" });
-      for (const l of workLogs) historyItems.push({ type: l.work_type || "Work", title: l.details || l.work_type || "Activity", status: String(l.status || "completed").toUpperCase(), amount: Number(l.reward || 0), created_at: l.created_at || "" });
+      for (const l of workLogs) {
+        const wt = l.work_type || "Work";
+        const det = String(l.details || "").trim();
+        if (wt === "Job Poster") {
+          const m = /^Job #(\d+) Approved$/i.exec(det);
+          if (m && (ckApprovedJobCounts.get(m[1]) || 0) > 0) {
+            ckApprovedJobCounts.set(m[1], ckApprovedJobCounts.get(m[1])! - 1);
+            continue;
+          }
+        } else if (wt === "IG Farm") {
+          const m = /^IG \((.+)\) Approved$/i.exec(det);
+          const uk = m ? m[1].trim() : "";
+          if (uk && (ckApprovedIgCounts.get(uk) || 0) > 0) {
+            ckApprovedIgCounts.set(uk, ckApprovedIgCounts.get(uk)! - 1);
+            continue;
+          }
+        } else if (wt === "FB Farm") {
+          const m = /^FB \((.+)\) Approved$/i.exec(det);
+          const uk = m ? m[1].trim() : "";
+          if (uk && (ckApprovedFbCounts.get(uk) || 0) > 0) {
+            ckApprovedFbCounts.set(uk, ckApprovedFbCounts.get(uk)! - 1);
+            continue;
+          }
+        }
+        historyItems.push({ type: wt, title: l.details || l.work_type || "Activity", status: String(l.status || "completed").toUpperCase(), amount: Number(l.reward || 0), created_at: l.created_at || "" });
+      }
 
       historyItems.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
       activeRefCount = referrals.filter((r: any) => Number(r.total_earned || 0) > REFERRAL_NEW_USER_BONUS).length;
@@ -2463,13 +2579,24 @@ app.post("/admin/submiton/bulk", async (req: Request, res: Response) => {
   if (approveIds.length) await db.updateWhereIn("task_submissions", "id", approveIds, { status: "approved" });
   if (rejectIds.length) await db.updateWhereIn("task_submissions", "id", rejectIds, { status: "rejected" });
 
+  const userRewardTotals = new Map<number, number>();
   for (const s of approveSubs) {
-    const u = await db.select("users", { filters: { id: s.user_id }, single: true });
-    if (u) {
-      const reward = Number(s.reward || 0);
-      await db.update("users", { id: u.id }, { balance: Number(u.balance || 0) + reward, total_earned: Number(u.total_earned || 0) + reward });
+    const uid = Number(s.user_id);
+    const rew = Number(s.reward || 0);
+    if (uid > 0 && rew > 0) {
+      userRewardTotals.set(uid, Math.round(((userRewardTotals.get(uid) || 0) + rew) * 100) / 100);
     }
   }
+  await Promise.all(
+    Array.from(userRewardTotals.entries()).map(async ([uid, addReward]) => {
+      const u = await db.select("users", { filters: { id: uid }, single: true });
+      if (u) {
+        const nextBalance = Math.round((Number(u.balance || 0) + addReward) * 100) / 100;
+        const nextTotalEarned = Math.round((Number(u.total_earned || 0) + addReward) * 100) / 100;
+        await db.update("users", { id: uid }, { balance: nextBalance, total_earned: nextTotalEarned });
+      }
+    })
+  );
 
   return redirectWithFlash(
     req,
@@ -2493,7 +2620,10 @@ app.post(["/admin/submiton/:subId/:action", "/admin/submission/:subId/:action"],
     const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
     if (target) {
       const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, { balance: Number(target.balance) + reward, total_earned: Number(target.total_earned) + reward });
+      await db.update("users", { id: target.id }, {
+        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+      });
     }
     return redirectWithFlash(req, res, backUrl, "সাবমিশন Approved হয়েছে ও টাকা যোগ হয়েছে!", "success");
   }
@@ -2626,7 +2756,10 @@ app.post("/admin/t/submission/:subId/:action", async (req: Request, res: Respons
     const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
     if (target) {
       const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, { balance: Number(target.balance) + reward, total_earned: Number(target.total_earned) + reward });
+      await db.update("users", { id: target.id }, {
+        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+      });
     }
     return redirectWithFlash(req, res, "/admin/t", "টাইপিং অ্যাপ্রুভ হয়েছে ও ইউজারের ব্যালেন্সে টাকা যোগ হয়েছে!", "success");
   }
@@ -2700,7 +2833,10 @@ app.post("/admin/ig/:subId/:action", async (req: Request, res: Response) => {
     await db.update("ig_submissions", { id: subId }, { status: "approved", reward });
     const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
     if (target) {
-      await db.update("users", { id: target.id }, { balance: Number(target.balance || 0) + reward, total_earned: Number(target.total_earned || 0) + reward });
+      await db.update("users", { id: target.id }, {
+        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+      });
       await db.insert("work_logs", { user_id: target.id, work_type: "IG Farm", details: `IG (${sub.uid}) Approved`, reward, status: "completed" });
     }
     return redirectWithFlash(req, res, "/admin/ig", `IG অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
@@ -2772,7 +2908,10 @@ app.post("/admin/fb/:subId/:action", async (req: Request, res: Response) => {
     await db.update("fb_submissions", { id: subId }, { status: "approved", reward });
     const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
     if (target) {
-      await db.update("users", { id: target.id }, { balance: Number(target.balance || 0) + reward, total_earned: Number(target.total_earned || 0) + reward });
+      await db.update("users", { id: target.id }, {
+        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+      });
       await db.insert("work_logs", { user_id: target.id, work_type: "FB Farm", details: `FB (${sub.uid}) Approved`, reward, status: "completed" });
     }
     return redirectWithFlash(req, res, "/admin/fb", `FB অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
@@ -2892,7 +3031,10 @@ app.post("/admin/job/submission/:subId/:action", async (req: Request, res: Respo
     const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
     if (target) {
       const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, { balance: Number(target.balance || 0) + reward, total_earned: Number(target.total_earned || 0) + reward });
+      await db.update("users", { id: target.id }, {
+        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+      });
       await db.insert("work_logs", { user_id: target.id, work_type: "Job Poster", details: `Job #${sub.job_id} Approved`, reward, status: "completed" });
     }
     return redirectWithFlash(req, res, "/admin/job", `Job Poster অ্যাপ্রুভ হয়েছে ও ৳${sub.reward} যোগ হয়েছে!`, "success");
@@ -3282,7 +3424,7 @@ app.get("/manifest.json", (_req: Request, res: Response) => {
 });
 
 app.get("/sw.js", (_req: Request, res: Response) => {
-  const swCode = `const CACHE_NAME = "everwork-pwa-v3";
+  const swCode = `const CACHE_NAME = "everwork-pwa-v4";
 const CORE_ASSETS = ["/manifest.json", "/pwa-icon.svg", "/pwa-icon/192.png", "/pwa-icon/512.png", "/static/js/app.js"];
 const OFFLINE_HTML = '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EverWork - Offline</title><style>body{font-family:system-ui,sans-serif;background:#fff7f7;color:#4c0519;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center}.card{background:#fff;border:1px solid #fecdd3;border-radius:24px;padding:28px;max-width:340px;box-shadow:0 12px 30px rgba(190,18,60,.12)}h1{font-size:20px;margin:0 0 8px}p{font-size:13px;color:#881337;margin:0 0 18px}button{background:#e11d48;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-weight:700;cursor:pointer}</style></head><body><div class="card"><h1>ইন্টারনেট সংযোগ নেই</h1><p>EverWork ব্যবহার করতে অনুগ্রহ করে ইন্টারনেট চালু করে পুনরায় চেষ্টা করুন।</p><button onclick="location.reload()">পুনরায় চেষ্টা করুন</button></div></body></html>';
 
@@ -3311,13 +3453,18 @@ self.addEventListener("fetch", (event) => {
 
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-store" })
         .then((res) => res)
         .catch(async () => {
           const cached = await caches.match(event.request);
           return cached || new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
         })
     );
+    return;
+  }
+
+  if (url.pathname.startsWith("/api/")) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
   }
 

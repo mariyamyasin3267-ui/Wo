@@ -273,14 +273,18 @@ function initChromeTopLoader() {
     loader.start();
   });
 
-  // Clear cleanly on bfcache back/forward restore
-  window.addEventListener("pageshow", () => {
+  // Clear cleanly on bfcache back/forward restore & reload authenticated pages so balances never stay stale
+  window.addEventListener("pageshow", (event) => {
     loader.done();
+    if (event.persisted && document.body && document.body.dataset.userBalance !== "") {
+      window.location.reload();
+    }
   });
 
   // Wrap fetch() so background API requests also show the Chrome-blue top bar
   if (typeof window.fetch === "function" && !window.__ewFetchWrapped) {
     const origFetch = window.fetch.bind(window);
+    window.__ewRawFetch = origFetch;
     let activeFetches = 0;
     window.fetch = function () {
       activeFetches += 1;
@@ -294,11 +298,52 @@ function initChromeTopLoader() {
   }
 }
 
+function initForegroundDataSync() {
+  if (!document.body || document.body.dataset.userBalance === "") return;
+  let hiddenAt = 0;
+  let syncing = false;
+
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "hidden") {
+      hiddenAt = Date.now();
+      return;
+    }
+    if (document.visibilityState !== "visible") return;
+    if (hiddenAt === 0 || Date.now() - hiddenAt < 12000 || syncing) return;
+
+    const activeTag = document.activeElement ? document.activeElement.tagName : "";
+    if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+    if (document.querySelector('form[data-ew-submitting="1"]')) return;
+
+    syncing = true;
+    try {
+      const fetchFn = window.__ewRawFetch || window.fetch.bind(window);
+      const res = await fetchFn("/api/me/sync?_t=" + Date.now(), {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok && Number.isFinite(Number(data.balance))) {
+        const liveBal = Number(data.balance).toFixed(2);
+        const pageBal = document.body.dataset.userBalance;
+        if (pageBal !== "" && liveBal !== pageBal) {
+          window.location.reload();
+        }
+      }
+    } catch {}
+    finally {
+      syncing = false;
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   getOrCreateDeviceId();
   persistDeviceLockFromCookie();
   initAntiDoubleClick();
   initChromeTopLoader();
+  initForegroundDataSync();
 
   // 2. Auto-show & Auto-hide Redesigned Flash Toasts
   const toasts = document.querySelectorAll(".iw-flash-toast");

@@ -686,6 +686,7 @@ class SupabaseRestDB {
     const base: Record<string, string> = {
       apikey: this.key,
       "Content-Type": "application/json",
+      "Cache-Control": "no-cache",
       ...extra,
     };
     if (this.key.startsWith("eyJ")) {
@@ -720,6 +721,7 @@ class SupabaseRestDB {
     const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
       method: "GET",
       headers: this.headers({ Prefer: "count=exact" }),
+      cache: "no-store",
     });
     if (!res.ok) await this.throwRestError("count", table, res);
     const range = res.headers.get("content-range") || "";
@@ -731,17 +733,36 @@ class SupabaseRestDB {
     const params = this.buildFilterParams(opts.filters);
     params.set("select", "*");
     if (opts.order) params.set("order", opts.order);
-    if (opts.single) params.set("limit", "1");
-    else if (opts.limit != null) params.set("limit", String(opts.limit));
 
-    const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
-      method: "GET",
-      headers: this.headers(),
-    });
-    if (!res.ok) await this.throwRestError("select", table, res);
-    const data = (await res.json()) as Row[];
-    if (opts.single) return data.length > 0 ? data[0] : null;
-    return data;
+    if (opts.single || opts.limit != null) {
+      params.set("limit", opts.single ? "1" : String(opts.limit));
+      const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+        method: "GET",
+        headers: this.headers(),
+        cache: "no-store",
+      });
+      if (!res.ok) await this.throwRestError("select", table, res);
+      const data = (await res.json()) as Row[];
+      if (opts.single) return data.length > 0 ? data[0] : null;
+      return data;
+    }
+
+    const pageSize = 1000;
+    const allRows: Row[] = [];
+    for (let page = 0; page < 50; page++) {
+      const from = page * pageSize;
+      const to = from + pageSize - 1;
+      const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+        method: "GET",
+        headers: this.headers({ Range: `${from}-${to}` }),
+        cache: "no-store",
+      });
+      if (!res.ok) await this.throwRestError("select", table, res);
+      const batch = (await res.json()) as Row[];
+      allRows.push(...batch);
+      if (batch.length < pageSize) break;
+    }
+    return allRows;
   }
 
   async insert(table: string, payload: Row): Promise<Row> {
@@ -749,6 +770,7 @@ class SupabaseRestDB {
       method: "POST",
       headers: this.headers({ Prefer: "return=representation" }),
       body: JSON.stringify(payload),
+      cache: "no-store",
     });
     if (!res.ok) await this.throwRestError("insert", table, res);
     const data = (await res.json()) as Row[];
@@ -761,6 +783,7 @@ class SupabaseRestDB {
       method: "PATCH",
       headers: this.headers({ Prefer: "return=representation" }),
       body: JSON.stringify(payload),
+      cache: "no-store",
     });
     if (!res.ok) await this.throwRestError("update", table, res);
     return (await res.json()) as Row[];
@@ -774,6 +797,7 @@ class SupabaseRestDB {
       method: "PATCH",
       headers: this.headers({ Prefer: "return=representation" }),
       body: JSON.stringify(payload),
+      cache: "no-store",
     });
     if (!res.ok) await this.throwRestError("updateWhereIn", table, res);
     return (await res.json()) as Row[];
@@ -784,6 +808,7 @@ class SupabaseRestDB {
     const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
       method: "DELETE",
       headers: this.headers(),
+      cache: "no-store",
     });
     if (!res.ok) await this.throwRestError("delete", table, res);
   }

@@ -150,7 +150,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-24 antialiased">
+<body class="min-h-screen pb-24 antialiased" data-user-balance="<%= user ? Number(user.balance || 0).toFixed(2) : '' %>">
   <%- include('top_loader') %>
   <%- include('splash') %>
 
