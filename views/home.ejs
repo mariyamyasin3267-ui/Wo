@@ -1,9 +1,9 @@
 <%- include("partials/base_app_top", { pageTitle: "ড্যাশবোর্ড - EverWork" }) %>
 
-<div class="space-y-5 sm:space-y-6 w-full max-w-full min-w-0">
+<div class="space-y-3.5 sm:space-y-5 w-full max-w-full min-w-0">
   <!-- 1. WALLET BALANCE CARD (STANDALONE SECTION, PROPERLY CLOSED) -->
   <section class="w-full min-w-0">
-    <div class="w-full rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-5 sm:p-7 relative overflow-hidden border border-rose-400/30 shadow-[0_18px_40px_-18px_rgba(159,18,57,0.55)] flex flex-col justify-between gap-5 sm:gap-6 min-w-0">
+    <div class="w-full rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-4 sm:p-6 relative overflow-hidden border border-rose-400/30 shadow-[0_18px_40px_-18px_rgba(159,18,57,0.55)] flex flex-col justify-between gap-3.5 sm:gap-5 min-w-0">
       <!-- Subtle Static Geometric Accents -->
       <div class="pointer-events-none absolute -top-16 -right-14 w-56 h-56 rounded-full bg-white/[0.07]"></div>
       <div class="pointer-events-none absolute -bottom-20 -left-10 w-52 h-52 rounded-full border border-white/10"></div>
@@ -88,27 +88,21 @@
     </div>
   </section>
 
-  <!-- SHORT NOTICE BANNER WITH PAYMENT BADGES & IMGBB ICONS -->
-  <section class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-50/90 via-white to-red-50/80 border border-rose-200/90 space-y-3 w-full min-w-0 overflow-hidden">
-    <div class="flex items-start gap-3 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-rose-800 text-white flex items-center justify-center text-sm shrink-0 shadow-xs mt-0.5">
+  <!-- COMPACT NOTICE BANNER WITH PAYMENT BADGES -->
+  <section class="soft-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 bg-gradient-to-r from-rose-50/90 via-white to-red-50/80 border border-rose-200/90 flex items-center justify-between gap-2.5 w-full min-w-0 overflow-hidden">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-600 to-rose-800 text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
         <i class="fa-solid fa-bullhorn"></i>
       </div>
-      <div class="flex-1 min-w-0">
-        <p class="text-xs sm:text-sm font-extrabold text-rose-950 leading-relaxed">
-          আপনি ১০০% ফ্রি তে কাজ করে টাকা তুলতে পারবেন, কোনো ডিপোজিট করতে হবে না
-        </p>
-      </div>
+      <p class="text-[11px] sm:text-xs font-extrabold text-rose-950 leading-snug line-clamp-2">
+        ১০০% ফ্রি কাজ ও পেমেন্ট গ্যারান্টি — কোনো ডিপোজিট নেই
+      </p>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-rose-100 min-w-0">
-      <span class="text-[11px] font-bold text-rose-700 whitespace-nowrap">গ্রহণকৃত পেমেন্ট মাধ্যম:</span>
-      <!-- Payment Badges with ImgBB Links -->
-      <div class="flex items-center gap-2 shrink-0">
-        <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="h-6 sm:h-7 w-auto object-contain rounded-md border border-rose-200 shadow-xs bg-white p-0.5" title="bKash Payout" />
-        <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="h-6 sm:h-7 w-auto object-contain rounded-md border border-rose-200 shadow-xs bg-white p-0.5" title="Nagad Payout" />
-        <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="h-6 sm:h-7 w-auto object-contain rounded-md border border-rose-200 shadow-xs bg-white p-0.5" title="Rocket Payout" />
-      </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="h-5 sm:h-6 w-auto object-contain rounded border border-rose-200 bg-white p-0.5" title="bKash Payout" />
+      <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="h-5 sm:h-6 w-auto object-contain rounded border border-rose-200 bg-white p-0.5" title="Nagad Payout" />
+      <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="h-5 sm:h-6 w-auto object-contain rounded border border-rose-200 bg-white p-0.5" title="Rocket Payout" />
     </div>
   </section>
 
@@ -135,7 +129,7 @@
           </span>
         </div>
         <div class="min-w-0">
-          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">মাইক্রো টাস্ক</div>
+          <div class="font-extrabold text-xs sm:text-sm text-rose-950 truncate">Task</div>
           <div class="text-[10px] sm:text-[11px] text-rose-700/80 font-medium truncate mt-0.5">সোশ্যাল ও ওয়েব কাজ</div>
         </div>
       </a>
