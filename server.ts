@@ -559,7 +559,7 @@ app.get("/review", async (req: Request, res: Response) => {
     ...baseCtx(req, res, user, "review"),
     reviews: visible,
     avg_rating: avgRating,
-    total_reviews: 1648 + visible.length * 4,
+    total_reviews: 1567 + visible.length * 7,
     proof_count: visible.filter((r: any) => Boolean(r.proof_image)).length,
   });
 });

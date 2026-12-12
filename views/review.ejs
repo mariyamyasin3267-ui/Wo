@@ -7,13 +7,21 @@ const listReviews = reviews || [];
   <!-- 1. CLEAN MINIMAL REVIEW HERO CARD -->
   <section class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
-      <div class="space-y-2.5 max-w-2xl">
+      <div class="space-y-3 max-w-2xl">
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-[1.15]" style="text-wrap: balance;">
           সদস্যদের আসল অভিজ্ঞতা ও পেমেন্ট প্রুফ
         </h1>
         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
           bKash, Nagad এবং Rocket-এ নিয়মিত উত্তোলন করা সদস্যদের যাচাইকৃত রিভিউ এবং পেমেন্ট স্ক্রিনশট দেখুন।
         </p>
+        <div class="inline-flex items-center gap-2.5 bg-rose-50/90 border border-rose-200/80 rounded-2xl px-3.5 py-2">
+          <span class="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-star"></i>
+          </span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-950 tabular-nums">
+            <%= Number(total_reviews || 1567).toLocaleString('en-US') %>+ রিভিউ
+          </span>
+        </div>
       </div>
 
       <div class="shrink-0">
@@ -74,10 +82,10 @@ const listReviews = reviews || [];
   <section class="space-y-4">
     <% if (listReviews.length > 0) { %>
     <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <% listReviews.forEach((r, idx) => { %>
+      <% listReviews.forEach((r) => { %>
       <article data-has-proof="<%= r.proof_image ? '1' : '0' %>"
                data-rating="<%= Math.round(Number(r.rating || 5)) %>"
-               class="review-card-item <%= idx >= 10 ? 'review-extra hidden' : '' %> bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col justify-between gap-3.5">
+               class="review-card-item bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col justify-between gap-3.5">
         <div class="space-y-3">
           <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -129,14 +137,13 @@ const listReviews = reviews || [];
       <% }) %>
     </div>
 
-    <% if (listReviews.length > 10) { %>
-    <div id="review-show-more-wrap" class="pt-2 text-center">
-      <button type="button" onclick="revealAllReviews()"
-              class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 px-6 py-2.5 rounded-xl text-xs font-extrabold shadow-sm inline-flex items-center gap-2 transition">
-        <i class="fa-solid fa-angles-down text-rose-600"></i> বাকি <%= listReviews.length - 10 %>টি রিভিউ দেখুন
+    <div id="review-show-more-wrap" class="pt-3 text-center">
+      <button id="review-load-more-btn" type="button" onclick="startInfiniteReviewLoad(this)"
+              class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 px-6 py-2.5 rounded-xl text-xs font-extrabold shadow-sm inline-flex items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-rotate text-rose-600"></i>
+        <span>আরও রিভিউ দেখুন</span>
       </button>
     </div>
-    <% } %>
     <% } else { %>
     <div class="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-2 shadow-sm">
       <div class="text-3xl text-amber-400"><i class="fa-solid fa-star"></i></div>
@@ -178,10 +185,13 @@ function closeReviewLightbox() {
   document.body.style.overflow = "";
 }
 
-function revealAllReviews() {
-  document.querySelectorAll(".review-extra").forEach((el) => el.classList.remove("hidden"));
-  const wrap = document.getElementById("review-show-more-wrap");
-  if (wrap) wrap.classList.add("hidden");
+function startInfiniteReviewLoad(btn) {
+  if (!btn || btn.dataset.spinning === "1") return;
+  btn.dataset.spinning = "1";
+  btn.disabled = true;
+  btn.setAttribute("aria-busy", "true");
+  btn.classList.add("cursor-wait", "opacity-90");
+  btn.innerHTML = '<span class="inline-block w-4 h-4 rounded-full border-2 border-rose-600 border-t-transparent animate-spin" aria-hidden="true"></span><span>লোড হচ্ছে...</span>';
 }
 </script>
 
