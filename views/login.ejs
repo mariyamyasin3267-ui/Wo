@@ -1,86 +1,125 @@
 <%- include("partials/base_public_top", { pageTitle: "লগইন - EverWork" }) %>
-<div class="min-h-screen flex items-center justify-center px-3 pt-4 pb-24 sm:px-6 sm:py-10">
-  <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 ew-surface rounded-2xl sm:rounded-3xl overflow-hidden ew-animate-in">
-    <!-- Left Editorial Showcase (Compact & Clean on Small Phones) -->
-    <div class="lg:col-span-5 bg-gradient-to-br from-rose-600 via-rose-700 to-rose-900 text-white p-5 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6 relative overflow-hidden">
-      <div class="space-y-3 sm:space-y-4 relative z-10">
-        <div class="flex items-center justify-between gap-3">
-          <a href="/" class="inline-flex items-center gap-2 font-extrabold text-lg sm:text-xl">
-            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/><path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/></svg>
-            </span>
-            <span>EverWork</span>
-          </a>
 
-          <!-- Mini Taka Emblem on Small Phones -->
-          <div class="flex sm:hidden w-10 h-10 rounded-full bg-white/15 border border-white/25 items-center justify-center shrink-0">
-            <span class="w-7 h-7 rounded-full bg-amber-400 text-rose-950 font-extrabold text-sm flex items-center justify-center">৳</span>
-          </div>
-        </div>
-
-        <p class="text-sm sm:text-xl font-extrabold leading-relaxed text-white">
-          ১০০% ফ্রি সাইট, কোনো ডিপোজিট ছাড়াই ফ্রিতে কাজ করে টাকা তুলতে পারবেন।
-        </p>
-      </div>
-
-      <!-- Custom Minimal Desk & Payout SVG -->
-      <div class="hidden sm:flex justify-center py-2 ew-float">
-        <svg viewBox="0 0 240 150" class="w-52 lg:w-56 h-auto" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="18" width="144" height="104" rx="16" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
-          <rect x="36" y="34" width="68" height="10" rx="5" fill="#fef08a" />
-          <rect x="36" y="54" width="108" height="8" rx="4" fill="rgba(255,255,255,0.45)" />
-          <rect x="36" y="70" width="90" height="8" rx="4" fill="rgba(255,255,255,0.3)" />
-          <rect x="36" y="90" width="54" height="16" rx="8" fill="#ffffff" />
-          <circle cx="176" cy="90" r="36" fill="#fff1f2" />
-          <circle cx="176" cy="90" r="27" fill="#fbbf24" />
-          <text x="176" y="99" text-anchor="middle" fill="#881337" font-size="26" font-weight="800" font-family="sans-serif">৳</text>
+<div class="min-h-screen w-full flex-1 flex flex-col justify-between bg-white bg-[radial-gradient(ellipse_at_top_right,_rgba(251,113,133,0.18)_0%,_rgba(255,241,242,0.6)_38%,_#ffffff_82%)] text-rose-950 ew-animate-in">
+  <!-- Compact Top Header -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-3.5 sm:pt-5 flex items-center justify-between gap-3">
+    <a href="/" class="inline-flex items-center gap-2 font-extrabold text-base text-rose-950 whitespace-nowrap shrink-0">
+      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-xs">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 5.5h11M6 12h7.5M6 18.5h11M6 5.5v13"/>
+          <path d="M18 10l2 2-2 2-2-2z" fill="#fef08a" stroke="none"/>
         </svg>
-      </div>
-    </div>
+      </span>
+      <span>EverWork</span>
+    </a>
 
-    <!-- Right Clean Login Form (Responsive Touch Targets, No Forgot Password Notice) -->
-    <div class="lg:col-span-7 p-5 sm:p-10 flex flex-col justify-center space-y-5 sm:space-y-6 bg-gradient-to-br from-white via-white to-rose-50/40">
-      <div class="space-y-1">
-        <p class="text-xs font-semibold text-rose-600">স্বাগতম · আপনার অ্যাকাউন্ট</p>
-        <h1 class="text-xl sm:text-3xl font-extrabold text-rose-950 leading-tight">EverWork-এ লগইন করুন</h1>
-      </div>
+    <a href="/" class="min-h-[36px] px-3 py-1.5 rounded-full bg-white hover:bg-rose-50 border border-rose-200/80 text-xs font-semibold text-rose-800 inline-flex items-center gap-1.5 shadow-xs transition-colors whitespace-nowrap shrink-0">
+      <i class="fa-solid fa-arrow-left text-[10px] text-rose-600"></i>
+      <span>হোম</span>
+    </a>
+  </header>
 
-      <form id="login-form" action="/login" method="POST" class="space-y-4">
-        <div>
-          <label for="login-email" class="text-xs font-bold text-rose-900 block mb-1.5">ইমেইল ঠিকানা</label>
-          <div class="relative">
-            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 text-xs"></i>
-            <input id="login-email" type="email" name="email" required autocomplete="email" placeholder="you@gmail.com"
-                   class="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/35 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-base sm:text-sm" />
-          </div>
+  <!-- Compact Responsive Full-Screen Light Auth Canvas -->
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-8 flex-1 flex items-center">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
+
+      <!-- Desktop Left Editorial Showcase -->
+      <div class="hidden lg:flex lg:col-span-6 flex-col justify-center space-y-5 pr-4">
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold text-rose-600 tracking-wide">১০০% ফ্রি · বিশ্বস্ত আয়ের প্ল্যাটফর্ম</p>
+          <h2 class="text-3xl xl:text-4xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
+            এক টাকাও খরচ ছাড়াই <span class="bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent">প্রতিদিন নিশ্চিত আয়</span>
+          </h2>
+          <p class="text-sm text-rose-900/75 leading-relaxed max-w-md">
+            স্মার্টফোন বা কম্পিউটার দিয়ে সহজ টাস্ক, টাইপিং ও গেম খেলে সরাসরি বিকাশ, নগদ, রকেট বা বাইন্যান্সে পেমেন্ট নিন।
+          </p>
         </div>
 
-        <div>
-          <label for="login-pw" class="text-xs font-bold text-rose-900 block mb-1.5">পাসওয়ার্ড</label>
-          <div class="relative">
-            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 text-xs"></i>
-            <input id="login-pw" type="password" name="password" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন"
-                   class="w-full min-h-[46px] pl-10 pr-12 py-2.5 rounded-xl border border-rose-200 bg-rose-50/35 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-base sm:text-sm" />
-            <button type="button" onclick="toggleLoginPw()" aria-label="Show password"
-                    class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-rose-600 hover:text-rose-900 rounded-lg">
-              <i id="login-pw-eye" class="fa-solid fa-eye text-sm"></i>
+        <div class="space-y-2.5 text-xs sm:text-sm text-rose-900/85">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-check text-[10px]"></i>
+            </span>
+            <span>কোনো ডিপোজিট, জয়েনিং ফি বা প্যাকেজ কেনার ঝামেলা নেই।</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-check text-[10px]"></i>
+            </span>
+            <span>টাকা উত্তোলনে ০% চার্জ — পুরো টাকা সরাসরি আপনার ওয়ালেটে।</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-check text-[10px]"></i>
+            </span>
+            <span>নতুন অ্যাকাউন্ট খুললেই সাথে সাথে ৳২০ ওয়েলকাম বোনাস।</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Open Form Column -->
+      <div class="lg:col-span-6 w-full lg:border-l lg:border-rose-200/70 lg:pl-10 flex justify-center lg:justify-start">
+        <div class="w-full max-w-sm space-y-4">
+          <div class="text-center lg:text-left space-y-1">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight tracking-tight" style="text-wrap: balance;">
+              স্বাগতম! <span class="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-500 bg-clip-text text-transparent">EverWork</span>
+            </h1>
+            <p class="text-xs text-rose-800/70">আপনার অ্যাকাউন্টে লগইন করে কাজ শুরু করুন</p>
+          </div>
+
+          <!-- Clear Compact 100% Free Notice -->
+          <div class="rounded-xl bg-rose-50/90 border border-rose-200/80 px-3 py-2 flex items-start gap-2 text-left">
+            <i class="fa-solid fa-circle-check text-rose-600 text-xs mt-0.5 shrink-0"></i>
+            <p class="text-[11px] sm:text-xs text-rose-900 leading-snug font-medium">
+              <strong class="text-rose-700">১০০% ফ্রি:</strong> এখানে কোনো ডিপোজিট নেই, কাজ করতে বা টাকা তুলতেও কোনো টাকা লাগে না।
+            </p>
+          </div>
+
+          <form id="login-form" action="/login" method="POST" class="space-y-3">
+            <div class="space-y-1">
+              <label for="login-email" class="text-[11px] font-semibold text-rose-950 block px-0.5">ইমেইল ঠিকানা</label>
+              <div class="relative">
+                <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 text-xs"></i>
+                <input id="login-email" type="email" name="email" required autocomplete="email" placeholder="you@gmail.com"
+                       class="w-full min-h-[42px] pl-9 pr-3.5 py-2 rounded-xl bg-white border border-rose-200/90 text-rose-950 placeholder-rose-400/65 shadow-xs focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 text-sm transition-colors" />
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="login-pw" class="text-[11px] font-semibold text-rose-950 block px-0.5">পাসওয়ার্ড</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 text-xs"></i>
+                <input id="login-pw" type="password" name="password" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড"
+                       class="w-full min-h-[42px] pl-9 pr-10 py-2 rounded-xl bg-white border border-rose-200/90 text-rose-950 placeholder-rose-400/65 shadow-xs focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 text-sm transition-colors" />
+                <button type="button" data-allow-rapid="true" onclick="toggleLoginPw()" aria-label="Show password"
+                        class="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-rose-500 hover:text-rose-800 rounded-lg transition-colors">
+                  <i id="login-pw-eye" class="fa-regular fa-eye text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="login-submit-btn" type="submit"
+                    class="w-full min-h-[44px] rounded-full bg-gradient-to-r from-rose-500 via-rose-600 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white py-2.5 px-5 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_10px_22px_-6px_rgba(225,29,72,0.45)] transition-all active:scale-[0.98] disabled:opacity-60 mt-1">
+              <i id="login-btn-icon" class="fa-solid fa-right-to-bracket"></i>
+              <span id="login-btn-text">লগইন করুন</span>
             </button>
+          </form>
+
+          <div class="flex items-center gap-3">
+            <span class="h-px flex-1 bg-rose-200/75"></span>
+            <span class="text-[10px] font-medium text-rose-400">অথবা</span>
+            <span class="h-px flex-1 bg-rose-200/75"></span>
+          </div>
+
+          <div class="text-center text-xs text-rose-900/75 pb-1">
+            এখনো অ্যাকাউন্ট নেই?
+            <a href="/signup" class="font-bold text-rose-600 hover:text-rose-700 hover:underline ml-1">ফ্রি অ্যাকাউন্ট খুলুন</a>
           </div>
         </div>
-
-        <button id="login-submit-btn" type="submit"
-                class="w-full min-h-[48px] ew-btn-primary text-white py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
-          <i id="login-btn-icon" class="fa-solid fa-right-to-bracket"></i>
-          <span id="login-btn-text">ড্যাশবোর্ডে প্রবেশ করুন</span>
-        </button>
-      </form>
-
-      <div class="pt-4 border-t border-rose-100 flex flex-wrap items-center justify-between gap-2.5 text-xs text-rose-800">
-        <span>এখনো অ্যাকাউন্ট নেই? <a href="/signup" class="font-bold text-rose-600 hover:underline">নতুন অ্যাকাউন্ট খুলুন</a></span>
-        <a href="/" class="text-rose-600 hover:text-rose-950 font-semibold py-1">← হোম পেজ</a>
       </div>
+
     </div>
-  </div>
+  </main>
 </div>
 
 <script>
@@ -89,10 +128,10 @@ function toggleLoginPw() {
   const eye = document.getElementById("login-pw-eye");
   if (input.type === "password") {
     input.type = "text";
-    eye.className = "fa-solid fa-eye-slash text-sm";
+    eye.className = "fa-regular fa-eye-slash text-xs";
   } else {
     input.type = "password";
-    eye.className = "fa-solid fa-eye text-sm";
+    eye.className = "fa-regular fa-eye text-xs";
   }
 }
 

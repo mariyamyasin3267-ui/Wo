@@ -1776,6 +1776,19 @@ app.post("/profile/avatar", upload.single("avatar"), async (req: Request, res: R
   return redirectWithFlash(req, res, "/profile", "ছবি আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে পরে আবার চেষ্টা করুন।", "error");
 });
 
+app.post("/profile/update", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
+  const name = String(req.body.name || "").trim().replace(/\s+/g, " ");
+  if (name.length < 2 || name.length > 60) {
+    return redirectWithFlash(req, res, "/profile", "নাম কমপক্ষে ২ থেকে ৬০ অক্ষরের মধ্যে হতে হবে।", "error");
+  }
+  return withActionLock(`profile_update:${user.id}`, async () => {
+    await db.update("users", { id: user.id }, { name });
+    return redirectWithFlash(req, res, "/profile", "প্রোফাইলের নাম সফলভাবে আপডেট হয়েছে!", "success");
+  });
+});
+
 app.post("/profile/password", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
