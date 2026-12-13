@@ -97,3 +97,106 @@ export function popFlashes(req: Request, res: Response): FlashMessage[] {
   }
   return items;
 }
+
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  "10minutemail.com",
+  "10minutemail.net",
+  "tempmail.com",
+  "temp-mail.org",
+  "temp-mail.io",
+  "guerrillamail.com",
+  "guerrillamail.info",
+  "mailinator.com",
+  "yopmail.com",
+  "yopmail.fr",
+  "trashmail.com",
+  "getnada.com",
+  "dispostable.com",
+  "fakeinbox.com",
+  "mohmal.com",
+  "maildrop.cc",
+  "sharklasers.com",
+  "throwawaymail.com",
+]);
+
+export function isValidEmailFormat(email: string): boolean {
+  return /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email.trim());
+}
+
+export function isDisposableEmail(email: string): boolean {
+  const atIdx = email.lastIndexOf("@");
+  if (atIdx === -1) return false;
+  const domain = email.slice(atIdx + 1).trim().toLowerCase();
+  return DISPOSABLE_EMAIL_DOMAINS.has(domain);
+}
+
+export function canonicalizeEmail(email: string): string {
+  const clean = email.trim().toLowerCase();
+  const atIdx = clean.lastIndexOf("@");
+  if (atIdx === -1) return clean;
+  let local = clean.slice(0, atIdx);
+  let domain = clean.slice(atIdx + 1);
+  if (domain === "googlemail.com") domain = "gmail.com";
+  if (domain === "gmail.com") {
+    const plusIdx = local.indexOf("+");
+    if (plusIdx !== -1) local = local.slice(0, plusIdx);
+    local = local.replace(/\./g, "");
+  } else {
+    const plusIdx = local.indexOf("+");
+    if (plusIdx !== -1) local = local.slice(0, plusIdx);
+  }
+  return `${local}@${domain}`;
+}
+
+export function isWeakPassword(password: string): string | null {
+  if (password.length < 6) {
+    return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  }
+  if (/^(.)\1+$/.test(password)) {
+    return "একই অক্ষর বা সংখ্যা বারবার দিয়ে পাসওয়ার্ড দেবেন না। একটু ভিন্ন পাসওয়ার্ড দিন।";
+  }
+  const lower = password.toLowerCase();
+  const commonWeak = new Set([
+    "123456",
+    "1234567",
+    "12345678",
+    "654321",
+    "abcdef",
+    "qwerty",
+    "password",
+    "000000",
+    "111111",
+  ]);
+  if (commonWeak.has(lower)) {
+    return "এই পাসওয়ার্ডটি খুবই সাধারণ ও অনিরাপদ। অনুগ্রহ করে একটু শক্তিশালী পাসওয়ার্ড দিন।";
+  }
+  return null;
+}
+
+export function createSignupFormToken(issuedAt = Date.now()): string {
+  const tsStr = String(issuedAt);
+  const sig = crypto.createHmac("sha256", SECRET_KEY).update(`ew_signup:${tsStr}`).digest("base64url").slice(0, 22);
+  return `${tsStr}.${sig}`;
+}
+
+export function verifySignupFormToken(token: string, minAgeMs = 800, maxAgeMs = 24 * 60 * 60 * 1000): boolean {
+  try {
+    const parts = String(token || "").trim().split(".");
+    if (parts.length !== 2) return false;
+    const [tsStr, sig] = parts;
+    const issuedAt = Number(tsStr);
+    if (!Number.isFinite(issuedAt) || issuedAt <= 0) return false;
+    const expectedSig = crypto
+      .createHmac("sha256", SECRET_KEY)
+      .update(`ew_signup:${tsStr}`)
+      .digest("base64url")
+      .slice(0, 22);
+    const a = Buffer.from(sig, "utf8");
+    const b = Buffer.from(expectedSig, "utf8");
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+    const age = Date.now() - issuedAt;
+    return age >= minAgeMs && age <= maxAgeMs;
+  } catch {
+    return false;
+  }
+}

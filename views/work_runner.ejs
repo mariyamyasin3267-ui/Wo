@@ -528,9 +528,12 @@ function finishRun() {
   const subtext = document.getElementById("gameover-subtext");
 
   if (scInt >= 50 && !activeClaimed) {
-    document.getElementById("claim-run-amt").innerText = `৳${rw.toFixed(2)}`;
-    claimBtn.classList.remove("hidden");
+    claimBtn.dataset.ewLocked = "0";
+    claimBtn.dataset.ewBusyUntil = "0";
+    claimBtn.removeAttribute("aria-disabled");
+    claimBtn.classList.remove("hidden", "opacity-70", "cursor-not-allowed", "pointer-events-none");
     claimBtn.disabled = false;
+    claimBtn.innerHTML = `<i class="fa-solid fa-gift mr-1"></i> ক্লেইম <span id="claim-run-amt">৳${rw.toFixed(2)}</span>`;
     subtext.innerText = `কয়েন: ${coinsCollected}টি · রিওয়ার্ড ক্লেইম করতে নিচে ক্লিক করুন!`;
   } else {
     claimBtn.classList.add("hidden");

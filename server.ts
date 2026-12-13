@@ -25,6 +25,12 @@ import {
   decodeSessionToken,
   setFlash,
   popFlashes,
+  isValidEmailFormat,
+  isDisposableEmail,
+  canonicalizeEmail,
+  isWeakPassword,
+  createSignupFormToken,
+  verifySignupFormToken,
 } from "./src/security.js";
 
 const app = express();
@@ -365,6 +371,30 @@ async function safeCount(table: string, filters?: Record<string, any>) {
   }
 }
 
+const actionLockQueues = new Map<string, Promise<void>>();
+async function withActionLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const prev = actionLockQueues.get(key) || Promise.resolve();
+  let release!: () => void;
+  const current = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chained = prev.then(() => current, () => current);
+  actionLockQueues.set(key, chained);
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (actionLockQueues.get(key) === chained) {
+      actionLockQueues.delete(key);
+    }
+  }
+}
+
+const runnerStartTimestamps = new Map<number, number>();
+const signupIpHistory = new Map<string, number[]>();
+const loginFailureMap = new Map<string, { count: number; firstAt: number; lockedUntil: number }>();
+
 // ---------------- PUBLIC ROUTES ----------------
 
 app.get("/", async (req: Request, res: Response) => {
@@ -376,24 +406,43 @@ app.get("/signup", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (user) return res.redirect(303, "/home");
   const ref = String(req.query.ref || "");
-  res.render("signup", { ...baseCtx(req, res, null, "signup"), ref_code: ref });
+  res.render("signup", { ...baseCtx(req, res, null, "signup"), ref_code: ref, form_token: createSignupFormToken() });
 });
 
 app.post("/signup", async (req: Request, res: Response) => {
-  const { name = "", email = "", password = "", referral_code = "", device_id = "" } = req.body;
+  const {
+    name = "",
+    email = "",
+    password = "",
+    referral_code = "",
+    device_id = "",
+    lock_token = "",
+    form_token = "",
+    website_url = "",
+  } = req.body;
   const nameClean = String(name).trim();
   const emailClean = String(email).trim().toLowerCase();
   const pwClean = String(password);
   const clientIp = getClientIp(req);
 
+  if (String(website_url || "").trim() !== "") {
+    return redirectWithFlash(req, res, "/signup", "অবৈধ অনুরোধ পাওয়া গেছে। আবার চেষ্টা করুন।", "error");
+  }
+  if (!verifySignupFormToken(String(form_token || ""))) {
+    return redirectWithFlash(req, res, "/signup", "সিকিউরিটি যাচাই ব্যর্থ হয়েছে। অনুগ্রহ করে পেজটি রিলোড করে আবার চেষ্টা করুন।", "error");
+  }
   if (nameClean.length < 2) {
     return redirectWithFlash(req, res, "/signup", "অনুগ্রহ করে আপনার সঠিক নাম লিখুন।", "error");
   }
-  if (!emailClean || !emailClean.includes("@")) {
-    return redirectWithFlash(req, res, "/signup", "সঠিক ইমেইল ঠিকানা লিখুন।", "error");
+  if (!isValidEmailFormat(emailClean)) {
+    return redirectWithFlash(req, res, "/signup", "সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।", "error");
   }
-  if (pwClean.length < 4) {
-    return redirectWithFlash(req, res, "/signup", "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", "error");
+  if (isDisposableEmail(emailClean)) {
+    return redirectWithFlash(req, res, "/signup", "অস্থায়ী বা টেম্পোরারি ইমেইল ব্যবহার করা যাবে না! আপনার আসল ইমেইল দিন।", "error");
+  }
+  const weakPwMsg = isWeakPassword(pwClean);
+  if (weakPwMsg) {
+    return redirectWithFlash(req, res, "/signup", weakPwMsg, "error");
   }
 
   let deviceClean = String(device_id).trim() || req.cookies?.iw_device || "";
@@ -402,81 +451,137 @@ app.post("/signup", async (req: Request, res: Response) => {
     const lang = req.headers["accept-language"] || "";
     deviceClean = crypto.createHash("sha256").update(`${ua}|${lang}|${clientIp}`).digest("hex").slice(0, 32);
   }
+  const lockTokenClean = String(lock_token || req.cookies?.iw_lock_token || "").trim();
 
-  const existingEmail = await db.select("users", { filters: { email: emailClean }, single: true });
-  if (existingEmail) {
-    return redirectWithFlash(req, res, "/signup", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট তৈরি করা হয়েছে।", "error");
-  }
-
-  const refInput = String(referral_code).trim().toUpperCase();
-  let initialBalance = 0.0;
-  let validReferrer: any = null;
-  if (refInput) {
-    validReferrer = await db.select("users", { filters: { referral_code: refInput }, single: true });
-    if (!validReferrer) {
-      return redirectWithFlash(req, res, "/signup", "ভুল রেফারেল কোড দেওয়া হয়েছে!", "error");
+  if (clientIp) {
+    const nowMs = Date.now();
+    const recentSignups = (signupIpHistory.get(clientIp) || []).filter((t) => nowMs - t < 15 * 60_000);
+    if (recentSignups.length >= 4) {
+      signupIpHistory.set(clientIp, recentSignups);
+      return redirectWithFlash(req, res, "/signup", "অল্প সময়ের মধ্যে অনেকগুলো অ্যাকাউন্ট তৈরি করা হয়েছে। অনুগ্রহ করে ১৫ মিনিট পর চেষ্টা করুন।", "error");
     }
-    initialBalance = REFERRAL_NEW_USER_BONUS;
   }
 
-  let newRefCode = generateReferralCode();
-  for (let tries = 0; tries < 10; tries++) {
-    const clash = await db.select("users", { filters: { referral_code: newRefCode }, single: true });
-    if (!clash) break;
-    newRefCode = generateReferralCode();
-  }
-  const newLockToken = crypto.randomBytes(16).toString("hex");
-  const newUser = await db.insert("users", {
-    name: String(name).trim(),
-    email: emailClean,
-    password_hash: hashPassword(String(password)),
-    referral_code: newRefCode,
-    referred_by: validReferrer ? refInput : null,
-    device_id: deviceClean,
-    signup_ip: clientIp || null,
-    lock_token: newLockToken,
-    balance: initialBalance,
-    total_earned: initialBalance,
-    is_admin: emailClean === ADMIN_EMAIL,
-    avatar_url: null,
-  });
+  const canonicalNew = canonicalizeEmail(emailClean);
+  return withActionLock(`signup:${canonicalNew}`, async () => {
+    const existingEmail = await db.select("users", { filters: { email: emailClean }, single: true });
+    if (existingEmail) {
+      return redirectWithFlash(req, res, "/signup", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট তৈরি করা হয়েছে।", "error");
+    }
+    const allUsers = await db.select("users");
+    const hasCanonicalDup = allUsers.some((u: any) => canonicalizeEmail(String(u.email || "")) === canonicalNew);
+    if (hasCanonicalDup) {
+      return redirectWithFlash(req, res, "/signup", "এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা আছে।", "error");
+    }
 
-  if (validReferrer) {
-    await db.update(
-      "users",
-      { id: validReferrer.id },
-      {
-        balance: Number(validReferrer.balance || 0) + REFERRAL_OWNER_BONUS,
-        total_earned: Number(validReferrer.total_earned || 0) + REFERRAL_OWNER_BONUS,
+    const sameDeviceMap = new Map<number, any>();
+    for (const u of allUsers) {
+      const matchDev = deviceClean && u.device_id && String(u.device_id) === deviceClean;
+      const matchLock = lockTokenClean && u.lock_token && String(u.lock_token) === lockTokenClean;
+      if (matchDev || matchLock) {
+        sameDeviceMap.set(Number(u.id), u);
       }
-    );
-    await db.insert("work_logs", {
-      user_id: validReferrer.id,
-      work_type: "Referral Bonus",
-      details: `রেফারেল বোনাস (${String(name).trim()})`,
-      reward: REFERRAL_OWNER_BONUS,
-    });
-  }
+    }
+    const sameDeviceCount = sameDeviceMap.size;
+    if (sameDeviceCount >= 2) {
+      return redirectWithFlash(
+        req,
+        res,
+        "/signup",
+        "নিরাপত্তার স্বার্থে একটি ডিভাইস থেকে সর্বোচ্চ ২টি অ্যাকাউন্ট খোলা যায়। অনুগ্রহ করে আগের অ্যাকাউন্টে লগইন করুন।",
+        "error"
+      );
+    }
 
-  if (initialBalance > 0) {
-    await db.insert("work_logs", {
-      user_id: newUser.id,
-      work_type: "Welcome Referral Bonus",
-      details: `রেফার কোড ${refInput} ব্যবহারের বোনাস`,
-      reward: initialBalance,
-    });
-  }
+    const refInput = String(referral_code).trim().toUpperCase();
+    let initialBalance = 0.0;
+    let validReferrer: any = null;
+    let blockedSelfReferral = false;
+    if (refInput) {
+      validReferrer = await db.select("users", { filters: { referral_code: refInput }, single: true });
+      if (!validReferrer) {
+        return redirectWithFlash(req, res, "/signup", "ভুল রেফারেল কোড দেওয়া হয়েছে!", "error");
+      }
+      const isSameDeviceAsReferrer =
+        (validReferrer.device_id && validReferrer.device_id === deviceClean) ||
+        (lockTokenClean && validReferrer.lock_token && validReferrer.lock_token === lockTokenClean);
 
-  setFlash(
-    req,
-    res,
-    `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance > 0 ? "২০৳ রেফারেল বোনাস যোগ হয়েছে।" : "স্বাগতম!"}`,
-    "success"
-  );
-  const token = createSessionToken(newUser.id);
-  res.cookie("iw_auth", token, { httpOnly: true, maxAge: 14 * 86400_000, sameSite: "lax" });
-  res.cookie("iw_device", deviceClean, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-  return res.redirect(303, "/home");
+      if (isSameDeviceAsReferrer || sameDeviceCount > 0) {
+        validReferrer = null;
+        initialBalance = 0.0;
+        blockedSelfReferral = true;
+      } else {
+        initialBalance = REFERRAL_NEW_USER_BONUS;
+      }
+    }
+
+    let newRefCode = generateReferralCode();
+    for (let tries = 0; tries < 10; tries++) {
+      const clash = await db.select("users", { filters: { referral_code: newRefCode }, single: true });
+      if (!clash) break;
+      newRefCode = generateReferralCode();
+    }
+    const newLockToken = lockTokenClean || crypto.randomBytes(16).toString("hex");
+    const newUser = await db.insert("users", {
+      name: nameClean,
+      email: emailClean,
+      password_hash: hashPassword(pwClean),
+      referral_code: newRefCode,
+      referred_by: validReferrer ? refInput : null,
+      device_id: deviceClean,
+      signup_ip: clientIp || null,
+      lock_token: newLockToken,
+      balance: initialBalance,
+      total_earned: initialBalance,
+      is_admin: emailClean === ADMIN_EMAIL,
+      avatar_url: null,
+    });
+
+    if (clientIp) {
+      const nowMs = Date.now();
+      const recent = (signupIpHistory.get(clientIp) || []).filter((t) => nowMs - t < 15 * 60_000);
+      recent.push(nowMs);
+      signupIpHistory.set(clientIp, recent);
+    }
+
+    if (validReferrer) {
+      const freshRef = (await db.select("users", { filters: { id: validReferrer.id }, single: true })) || validReferrer;
+      await db.update(
+        "users",
+        { id: validReferrer.id },
+        {
+          balance: Math.round((Number(freshRef.balance || 0) + REFERRAL_OWNER_BONUS) * 100) / 100,
+          total_earned: Math.round((Number(freshRef.total_earned || 0) + REFERRAL_OWNER_BONUS) * 100) / 100,
+        }
+      );
+      await db.insert("work_logs", {
+        user_id: validReferrer.id,
+        work_type: "Referral Bonus",
+        details: `রেফারেল বোনাস (${nameClean})`,
+        reward: REFERRAL_OWNER_BONUS,
+      });
+    }
+
+    if (initialBalance > 0) {
+      await db.insert("work_logs", {
+        user_id: newUser.id,
+        work_type: "Welcome Referral Bonus",
+        details: `রেফার কোড ${refInput} ব্যবহারের বোনাস`,
+        reward: initialBalance,
+      });
+    }
+
+    const welcomeMsg = blockedSelfReferral
+      ? "অ্যাকাউন্ট তৈরি হয়েছে! তবে একই ডিভাইসে আগে অ্যাকাউন্ট থাকায় রেফারেল বোনাস যুক্ত হয়নি।"
+      : `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance > 0 ? "২০৳ রেফারেল বোনাস যোগ হয়েছে।" : "স্বাগতম!"}`;
+    setFlash(req, res, welcomeMsg, blockedSelfReferral ? "info" : "success");
+
+    const token = createSessionToken(newUser.id);
+    res.cookie("iw_auth", token, { httpOnly: true, maxAge: 14 * 86400_000, sameSite: "lax" });
+    res.cookie("iw_device", deviceClean, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
+    res.cookie("iw_lock_token", newLockToken, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
+    return res.redirect(303, "/home");
+  });
 });
 
 app.get("/login", async (req: Request, res: Response) => {
@@ -488,13 +593,32 @@ app.get("/login", async (req: Request, res: Response) => {
 app.post("/login", async (req: Request, res: Response) => {
   const emailClean = String(req.body.email || "").trim().toLowerCase();
   const password = String(req.body.password || "");
+  const clientIp = getClientIp(req);
+  const failKey = `${clientIp}:${emailClean}`;
+  const nowMs = Date.now();
+  const failRec = loginFailureMap.get(failKey);
+  if (failRec && failRec.lockedUntil > nowMs) {
+    const minsLeft = Math.max(1, Math.ceil((failRec.lockedUntil - nowMs) / 60_000));
+    return redirectWithFlash(req, res, "/login", `অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে! নিরাপত্তার জন্য ${minsLeft} মিনিট পর চেষ্টা করুন।`, "error");
+  }
+
   const user = await db.select("users", { filters: { email: emailClean }, single: true });
   if (!user || !verifyPassword(password, user.password_hash)) {
+    const prev = failRec && nowMs - failRec.firstAt < 10 * 60_000 ? failRec : { count: 0, firstAt: nowMs, lockedUntil: 0 };
+    const nextCount = prev.count + 1;
+    loginFailureMap.set(failKey, {
+      count: nextCount,
+      firstAt: prev.firstAt,
+      lockedUntil: nextCount >= 5 ? nowMs + 5 * 60_000 : 0,
+    });
     return redirectWithFlash(req, res, "/login", "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়!", "error");
   }
 
+  loginFailureMap.delete(failKey);
   setFlash(req, res, `স্বাগতম, ${user.name}!`, "success");
   res.cookie("iw_auth", createSessionToken(user.id), { httpOnly: true, maxAge: 14 * 86400_000, sameSite: "lax" });
+  if (user.device_id) res.cookie("iw_device", String(user.device_id), { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
+  if (user.lock_token) res.cookie("iw_lock_token", String(user.lock_token), { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
   return res.redirect(303, "/home");
 });
 
@@ -732,7 +856,15 @@ app.get("/task/:taskId", async (req: Request, res: Response) => {
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
   const taskId = Number(req.params.taskId);
   const task = await db.select("tasks", { filters: { id: taskId }, single: true });
-  if (!task) return redirectWithFlash(req, res, "/task", "টাস্কটি পাওয়া যায়নি!", "error");
+  if (!task || !task.is_active) return redirectWithFlash(req, res, "/task", "টাস্কটি পাওয়া যায়নি!", "error");
+
+  const userSubs = await db.select("task_submissions", { filters: { user_id: user.id } });
+  const alreadySubmitted = userSubs.some(
+    (s: any) => Number(s.task_id) === taskId && ["pending", "approved", "completed"].includes(String(s.status || "").toLowerCase())
+  );
+  if (alreadySubmitted) {
+    return redirectWithFlash(req, res, "/task", "আপনি এই টাস্কটি ইতিমধ্যেই জমা দিয়েছেন!", "info");
+  }
   res.render("task_detail", { ...baseCtx(req, res, user, "work"), task });
 });
 
@@ -740,22 +872,33 @@ app.post("/task/:taskId/submit", upload.single("proof_image"), async (req: Reque
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
   const taskId = Number(req.params.taskId);
-  const task = await db.select("tasks", { filters: { id: taskId }, single: true });
-  if (!task) return redirectWithFlash(req, res, "/task", "টাস্কটি পাওয়া যায়নি!", "error");
 
-  const [uploadedUrl, rawIsDummy, apiError] = await uploadWithLoadBalancer(req.file?.buffer);
-  const isDummy = Boolean(rawIsDummy || apiError || !uploadedUrl);
-  const imgUrl = !isDummy ? uploadedUrl : null;
-  await db.insert("task_submissions", {
-    user_id: user.id,
-    task_id: taskId,
-    proof_note: String(req.body.proof_note || "").trim(),
-    proof_image_url: imgUrl,
-    is_dummy: isDummy,
-    status: "pending",
-    reward: task.rate,
+  return withActionLock(`task:${user.id}:${taskId}`, async () => {
+    const task = await db.select("tasks", { filters: { id: taskId }, single: true });
+    if (!task || !task.is_active) return redirectWithFlash(req, res, "/task", "টাস্কটি পাওয়া যায়নি!", "error");
+
+    const userSubs = await db.select("task_submissions", { filters: { user_id: user.id } });
+    const alreadySubmitted = userSubs.some(
+      (s: any) => Number(s.task_id) === taskId && ["pending", "approved", "completed"].includes(String(s.status || "").toLowerCase())
+    );
+    if (alreadySubmitted) {
+      return redirectWithFlash(req, res, "/task", "আপনি এই টাস্কটি ইতিমধ্যেই জমা দিয়েছেন! ডাবল সাবমিট অনুমোদিত নয়।", "info");
+    }
+
+    const [uploadedUrl, rawIsDummy, apiError] = await uploadWithLoadBalancer(req.file?.buffer);
+    const isDummy = Boolean(rawIsDummy || apiError || !uploadedUrl);
+    const imgUrl = !isDummy ? uploadedUrl : null;
+    await db.insert("task_submissions", {
+      user_id: user.id,
+      task_id: taskId,
+      proof_note: String(req.body.proof_note || "").trim(),
+      proof_image_url: imgUrl,
+      is_dummy: isDummy,
+      status: "pending",
+      reward: task.rate,
+    });
+    return redirectWithFlash(req, res, "/task", "আপনার কাজ সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
   });
-  return redirectWithFlash(req, res, "/task", "আপনার কাজ সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
 });
 
 app.get(["/work/ai-image", "/work/ai-image/:taskId", "/work/survey", "/work/survey/:surveyId", "/work/tiktok-sell"], (_req: Request, res: Response) => {
@@ -795,18 +938,29 @@ app.post("/work/fbfarm/submit", async (req: Request, res: Response) => {
     return redirectWithFlash(req, res, "/work/fbfarm", "অনুগ্রহ করে UID, Pass, 2FA Key এবং Email সবগুলো ঘর পূরণ করুন!", "error");
   }
 
-  const fbRate = Math.max(1, Number(await getSettingValue("fb_rate", "30")) || 30);
-  await db.insert("fb_submissions", {
-    user_id: user.id,
-    uid,
-    password,
-    two_fa_key: twoFaKey,
-    email,
-    status: "pending",
-    reward: fbRate,
-  });
+  const uidLower = uid.toLowerCase();
+  return withActionLock(`fbfarm:${uidLower}`, async () => {
+    const existingAll = await db.select("fb_submissions", { filters: { uid } });
+    const hasDup = existingAll.some(
+      (s: any) => String(s.uid || "").trim().toLowerCase() === uidLower && ["pending", "approved"].includes(String(s.status || "").toLowerCase())
+    );
+    if (hasDup) {
+      return redirectWithFlash(req, res, "/work/fbfarm", "এই Facebook UID ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
+    }
 
-  return redirectWithFlash(req, res, "/work/fbfarm", "আপনার Facebook অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
+    const fbRate = Math.max(1, Number(await getSettingValue("fb_rate", "30")) || 30);
+    await db.insert("fb_submissions", {
+      user_id: user.id,
+      uid,
+      password,
+      two_fa_key: twoFaKey,
+      email,
+      status: "pending",
+      reward: fbRate,
+    });
+
+    return redirectWithFlash(req, res, "/work/fbfarm", "আপনার Facebook অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
+  });
 });
 
 app.get("/work/igfarm", async (req: Request, res: Response) => {
@@ -839,18 +993,29 @@ app.post("/work/igfarm/submit", async (req: Request, res: Response) => {
     return redirectWithFlash(req, res, "/work/igfarm", "অনুগ্রহ করে Username/UID, Pass, 2FA Key এবং Email সবগুলো ঘর পূরণ করুন!", "error");
   }
 
-  const igRate = Math.max(1, Number(await getSettingValue("ig_rate", "25")) || 25);
-  await db.insert("ig_submissions", {
-    user_id: user.id,
-    uid,
-    password,
-    two_fa_key: twoFaKey,
-    email,
-    status: "pending",
-    reward: igRate,
-  });
+  const uidLower = uid.toLowerCase();
+  return withActionLock(`igfarm:${uidLower}`, async () => {
+    const existingAll = await db.select("ig_submissions", { filters: { uid } });
+    const hasDup = existingAll.some(
+      (s: any) => String(s.uid || "").trim().toLowerCase() === uidLower && ["pending", "approved"].includes(String(s.status || "").toLowerCase())
+    );
+    if (hasDup) {
+      return redirectWithFlash(req, res, "/work/igfarm", "এই Instagram Username/UID ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
+    }
 
-  return redirectWithFlash(req, res, "/work/igfarm", "আপনার Instagram অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
+    const igRate = Math.max(1, Number(await getSettingValue("ig_rate", "25")) || 25);
+    await db.insert("ig_submissions", {
+      user_id: user.id,
+      uid,
+      password,
+      two_fa_key: twoFaKey,
+      email,
+      status: "pending",
+      reward: igRate,
+    });
+
+    return redirectWithFlash(req, res, "/work/igfarm", "আপনার Instagram অ্যাকাউন্ট তথ্য সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।", "success");
+  });
 });
 
 app.get("/work/job", async (req: Request, res: Response) => {
@@ -936,31 +1101,33 @@ app.post("/work/job/:jobId/submit", upload.single("screenshot"), async (req: Req
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
   const jobId = Number(req.params.jobId);
-  const job = await db.select("job_posts", { filters: { id: jobId }, single: true });
-  if (!job || !job.is_active) return redirectWithFlash(req, res, "/work/job", "জব পোস্টার টাস্কটি পাওয়া যায়নি!", "error");
+  return withActionLock(`job:${user.id}:${jobId}`, async () => {
+    const job = await db.select("job_posts", { filters: { id: jobId }, single: true });
+    if (!job || !job.is_active) return redirectWithFlash(req, res, "/work/job", "জব পোস্টার টাস্কটি পাওয়া যায়নি!", "error");
 
-  const userSubs = await db.select("job_submissions", { filters: { user_id: user.id } });
-  if (userSubs.some((s: any) => s.job_id === jobId && ["pending", "approved"].includes(s.status))) {
-    return redirectWithFlash(req, res, "/work/job", "এই জব পোস্টটি ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
-  }
+    const userSubs = await db.select("job_submissions", { filters: { user_id: user.id } });
+    if (userSubs.some((s: any) => Number(s.job_id) === jobId && ["pending", "approved"].includes(String(s.status || "").toLowerCase()))) {
+      return redirectWithFlash(req, res, "/work/job", "এই জব পোস্টটি ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
+    }
 
-  if (!req.file?.buffer?.length) {
-    return redirectWithFlash(req, res, `/work/job/${jobId}`, "অনুগ্রহ করে ফেসবুকে পোস্ট করার স্ক্রিনশট আপলোড করুন!", "error");
-  }
+    if (!req.file?.buffer?.length) {
+      return redirectWithFlash(req, res, `/work/job/${jobId}`, "অনুগ্রহ করে ফেসবুকে পোস্ট করার স্ক্রিনশট আপলোড করুন!", "error");
+    }
 
-  const [uploadedUrl, rawIsDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
-  const isDummy = Boolean(rawIsDummy || apiError || !uploadedUrl);
-  const imgUrl = !isDummy ? uploadedUrl : null;
-  await db.insert("job_submissions", {
-    user_id: user.id,
-    job_id: jobId,
-    screenshot_url: imgUrl,
-    is_dummy: isDummy,
-    status: "pending",
-    reward: Number(job.reward || 15),
+    const [uploadedUrl, rawIsDummy, apiError] = await uploadWithLoadBalancer(req.file.buffer);
+    const isDummy = Boolean(rawIsDummy || apiError || !uploadedUrl);
+    const imgUrl = !isDummy ? uploadedUrl : null;
+    await db.insert("job_submissions", {
+      user_id: user.id,
+      job_id: jobId,
+      screenshot_url: imgUrl,
+      is_dummy: isDummy,
+      status: "pending",
+      reward: Number(job.reward || 15),
+    });
+
+    return redirectWithFlash(req, res, "/work/job", `${job.title} সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।`, "success");
   });
-
-  return redirectWithFlash(req, res, "/work/job", `${job.title} সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।`, "success");
 });
 
 app.get("/work/typing", async (req: Request, res: Response) => {
@@ -999,20 +1166,28 @@ app.post("/work/typing/:taskId/submit", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
   const taskId = Number(req.params.taskId);
-  const task = await db.select("typing_tasks", { filters: { id: taskId }, single: true });
-  if (!task) return redirectWithFlash(req, res, "/work/typing", "টাইপিং টাস্কটি পাওয়া যায়নি!", "error");
 
-  const typedText = String(req.body.typed_text || "").trim();
-  if (!typedText) return redirectWithFlash(req, res, `/work/typing/${taskId}`, "অনুগ্রহ করে ছবি দেখে টেক্সট টাইপ করুন।", "error");
+  return withActionLock(`typing:${user.id}:${taskId}`, async () => {
+    const task = await db.select("typing_tasks", { filters: { id: taskId }, single: true });
+    if (!task || !task.is_active) return redirectWithFlash(req, res, "/work/typing", "টাইপিং টাস্কটি পাওয়া যায়নি!", "error");
 
-  await db.insert("typing_submissions", {
-    user_id: user.id,
-    typing_task_id: taskId,
-    typed_text: typedText,
-    status: "pending",
-    reward: task.reward,
+    const userSubs = await db.select("typing_submissions", { filters: { user_id: user.id } });
+    if (userSubs.some((s: any) => Number(s.typing_task_id) === taskId && ["pending", "approved"].includes(String(s.status || "").toLowerCase()))) {
+      return redirectWithFlash(req, res, "/work/typing", "এই টাইপিং কাজটি ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
+    }
+
+    const typedText = String(req.body.typed_text || "").trim();
+    if (!typedText) return redirectWithFlash(req, res, `/work/typing/${taskId}`, "অনুগ্রহ করে ছবি দেখে টেক্সট টাইপ করুন।", "error");
+
+    await db.insert("typing_submissions", {
+      user_id: user.id,
+      typing_task_id: taskId,
+      typed_text: typedText,
+      status: "pending",
+      reward: task.reward,
+    });
+    return redirectWithFlash(req, res, "/work/typing", `${task.title} সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।`, "success");
   });
-  return redirectWithFlash(req, res, "/work/typing", `${task.title} সফলভাবে জমা হয়েছে! আপনার টাস্ক ৩০ মিনিট থেকে ২ ঘণ্টার মধ্যে অ্যাপ্রুভ করা হবে।`, "success");
 });
 
 app.get("/work/cube-game", (_req: Request, res: Response) => {
@@ -1030,29 +1205,35 @@ app.post("/work/runner-game/start", upload.none(), async (req: Request, res: Res
   const user = await getCurrentUser(req);
   if (!user) return res.status(401).json({ ok: false, message: "লগইন প্রয়োজন" });
 
-  const status = await syncRunnerDailyLimit(user);
-  if (status.plays_remaining <= 0) {
-    return res.status(403).json({
-      ok: false,
-      plays_used: status.plays_used,
-      plays_remaining: 0,
-      message: "আজকের ৭ বার খেলার সীমা শেষ হয়েছে! আগামীকাল আবার ৭ বার খেলতে পারবেন।",
+  return withActionLock(`game:${user.id}`, async () => {
+    const freshUser = await db.select("users", { filters: { id: user.id }, single: true });
+    if (!freshUser) return res.status(401).json({ ok: false, message: "লগইন প্রয়োজন" });
+
+    const status = await syncRunnerDailyLimit(freshUser);
+    if (status.plays_remaining <= 0) {
+      return res.status(403).json({
+        ok: false,
+        plays_used: status.plays_used,
+        plays_remaining: 0,
+        message: "আজকের ৭ বার খেলার সীমা শেষ হয়েছে! আগামীকাল আবার ৭ বার খেলতে পারবেন।",
+      });
+    }
+
+    const today = getBdTodayStr();
+    const nextUsed = status.plays_used + 1;
+    await db.update("users", { id: freshUser.id }, {
+      game_play_date: today,
+      game_plays_used: nextUsed,
+      game_active_claimed: false,
     });
-  }
+    runnerStartTimestamps.set(freshUser.id, Date.now());
 
-  const today = getBdTodayStr();
-  const nextUsed = status.plays_used + 1;
-  await db.update("users", { id: user.id }, {
-    game_play_date: today,
-    game_plays_used: nextUsed,
-    game_active_claimed: false,
-  });
-
-  return res.json({
-    ok: true,
-    plays_used: nextUsed,
-    plays_remaining: Math.max(0, DAILY_GAME_LIMIT_RUNS - nextUsed),
-    run_number: nextUsed,
+    return res.json({
+      ok: true,
+      plays_used: nextUsed,
+      plays_remaining: Math.max(0, DAILY_GAME_LIMIT_RUNS - nextUsed),
+      run_number: nextUsed,
+    });
   });
 });
 
@@ -1060,43 +1241,63 @@ app.post("/work/runner-game/claim", upload.none(), async (req: Request, res: Res
   const user = await getCurrentUser(req);
   if (!user) return res.status(401).json({ ok: false, message: "লগইন প্রয়োজন" });
 
-  const status = await syncRunnerDailyLimit(user);
-  if (status.plays_used <= 0) {
-    return res.status(400).json({ ok: false, message: "প্রথমে একটি রান শুরু করে খেলুন!" });
-  }
-  if (status.active_claimed) {
-    return res.status(400).json({ ok: false, message: "এই রানের রিওয়ার্ড ইতিমধ্যেই ক্লেইম করা হয়েছে!" });
-  }
+  return withActionLock(`game:${user.id}`, async () => {
+    const freshUser = await db.select("users", { filters: { id: user.id }, single: true });
+    if (!freshUser) return res.status(401).json({ ok: false, message: "লগইন প্রয়োজন" });
 
-  const score = Math.max(0, Math.floor(Number(req.body.score || 0)));
-  if (score < 50) {
-    return res.status(400).json({ ok: false, message: "রিওয়ার্ড পেতে কমপক্ষে ৫০ স্কোর করতে হবে!" });
-  }
+    const status = await syncRunnerDailyLimit(freshUser);
+    if (status.plays_used <= 0) {
+      return res.status(400).json({ ok: false, message: "প্রথমে একটি রান শুরু করে খেলুন!" });
+    }
+    if (status.active_claimed) {
+      return res.status(400).json({ ok: false, message: "এই রানের রিওয়ার্ড ইতিমধ্যেই ক্লেইম করা হয়েছে!" });
+    }
 
-  const reward = Math.min(8.0, Math.round((score / 50) * 100) / 100);
-  const newBalance = Number(user.balance || 0) + reward;
-  const newTotalEarned = Number(user.total_earned || 0) + reward;
+    const rawScore = Number(req.body.score || 0);
+    if (!Number.isFinite(rawScore) || rawScore < 50) {
+      return res.status(400).json({ ok: false, message: "রিওয়ার্ড পেতে কমপক্ষে ৫০ স্কোর করতে হবে!" });
+    }
 
-  await db.update(
-    "users",
-    { id: user.id },
-    { balance: newBalance, total_earned: newTotalEarned, game_active_claimed: true }
-  );
-  await db.insert("work_logs", {
-    user_id: user.id,
-    work_type: "Coin Sprint Game",
-    details: `Score: ${score} (Run ${status.plays_used}/${DAILY_GAME_LIMIT_RUNS})`,
-    reward,
-    status: "completed",
-  });
+    const startedAt = runnerStartTimestamps.get(freshUser.id);
+    if (startedAt) {
+      const elapsedMs = Math.max(0, Date.now() - startedAt);
+      if (elapsedMs < 2000) {
+        return res.status(400).json({ ok: false, message: "সঠিক সময় ধরে গেম খেলে স্কোর ক্লেইম করুন!" });
+      }
+      const maxRealisticScore = Math.max(60, Math.floor((elapsedMs / 1000) * 70 + 40));
+      if (rawScore > maxRealisticScore * 2) {
+        return res.status(400).json({ ok: false, message: "অস্বাভাবিক স্কোর পাওয়া গেছে! আবার সঠিকভাবে খেলুন।" });
+      }
+    }
 
-  return res.json({
-    ok: true,
-    reward,
-    new_balance: newBalance,
-    plays_used: status.plays_used,
-    plays_remaining: status.plays_remaining,
-    message: `দারুণ! ৳${reward.toFixed(2)} আপনার ব্যালেন্সে যোগ হয়েছে।`,
+    const score = Math.min(400, Math.max(50, Math.floor(rawScore)));
+    const reward = Math.min(8.0, Math.round((score / 50) * 100) / 100);
+    const newBalance = Math.round((Number(freshUser.balance || 0) + reward) * 100) / 100;
+    const newTotalEarned = Math.round((Number(freshUser.total_earned || 0) + reward) * 100) / 100;
+
+    await db.update(
+      "users",
+      { id: freshUser.id },
+      { balance: newBalance, total_earned: newTotalEarned, game_active_claimed: true }
+    );
+    runnerStartTimestamps.delete(freshUser.id);
+
+    await db.insert("work_logs", {
+      user_id: freshUser.id,
+      work_type: "Coin Sprint Game",
+      details: `Score: ${score} (Run ${status.plays_used}/${DAILY_GAME_LIMIT_RUNS})`,
+      reward,
+      status: "completed",
+    });
+
+    return res.json({
+      ok: true,
+      reward,
+      new_balance: newBalance,
+      plays_used: status.plays_used,
+      plays_remaining: status.plays_remaining,
+      message: `দারুণ! ৳${reward.toFixed(2)} আপনার ব্যালেন্সে যোগ হয়েছে।`,
+    });
   });
 });
 
@@ -1197,27 +1398,37 @@ app.post("/pro/checkout", async (req: Request, res: Response) => {
 app.post("/pro/daily-claim", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে লগইন করুন।", "error");
-  const activePro = getActiveProInfo(user);
-  if (!activePro) return redirectWithFlash(req, res, "/pro", "ডেইলি ক্লেইম করতে অ্যাক্টিভ Pro প্যাকেজ থাকতে হবে!", "error");
 
-  const today = getBdTodayStr();
-  if (user.pro_last_claim_date === today) {
-    return redirectWithFlash(req, res, "/pro", "আপনি আজকের ডেইলি ফ্রি ক্লেইম ইতিমধ্যেই নিয়ে নিয়েছেন!", "info");
-  }
+  return withActionLock(`proclaim:${user.id}`, async () => {
+    const freshUser = await db.select("users", { filters: { id: user.id }, single: true });
+    if (!freshUser) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে লগইন করুন।", "error");
 
-  const bonus = Number(activePro.daily_claim);
-  await db.update(
-    "users",
-    { id: user.id },
-    { balance: Number(user.balance) + bonus, total_earned: Number(user.total_earned) + bonus, pro_last_claim_date: today }
-  );
-  await db.insert("work_logs", {
-    user_id: user.id,
-    work_type: "Pro Daily Claim",
-    details: `${activePro.name} ডেইলি ফ্রি ক্লেইম`,
-    reward: bonus,
+    const activePro = getActiveProInfo(freshUser);
+    if (!activePro) return redirectWithFlash(req, res, "/pro", "ডেইলি ক্লেইম করতে অ্যাক্টিভ Pro প্যাকেজ থাকতে হবে!", "error");
+
+    const today = getBdTodayStr();
+    if (freshUser.pro_last_claim_date === today) {
+      return redirectWithFlash(req, res, "/pro", "আপনি আজকের ডেইলি ফ্রি ক্লেইম ইতিমধ্যেই নিয়ে নিয়েছেন!", "info");
+    }
+
+    const bonus = Number(activePro.daily_claim);
+    await db.update(
+      "users",
+      { id: freshUser.id },
+      {
+        balance: Math.round((Number(freshUser.balance || 0) + bonus) * 100) / 100,
+        total_earned: Math.round((Number(freshUser.total_earned || 0) + bonus) * 100) / 100,
+        pro_last_claim_date: today,
+      }
+    );
+    await db.insert("work_logs", {
+      user_id: freshUser.id,
+      work_type: "Pro Daily Claim",
+      details: `${activePro.name} ডেইলি ফ্রি ক্লেইম`,
+      reward: bonus,
+    });
+    return redirectWithFlash(req, res, "/pro", `অভিনন্দন! আজকের Pro ডেইলি বোনাস ৳${bonus.toFixed(0)} ব্যালেন্সে যোগ হয়েছে।`, "success");
   });
-  return redirectWithFlash(req, res, "/pro", `অভিনন্দন! আজকের Pro ডেইলি বোনাস ৳${bonus.toFixed(0)} ব্যালেন্সে যোগ হয়েছে।`, "success");
 });
 
 app.get("/payout", (_req: Request, res: Response) => {
@@ -1255,43 +1466,55 @@ app.post(["/withdraw", "/payout"], async (req: Request, res: Response) => {
 
   const method = String(req.body.method || "");
   const accountNumber = String(req.body.account_number || "").trim();
-  const amount = Number(req.body.amount || 0);
+  const rawAmount = Number(req.body.amount || 0);
+  const amount = Math.round(rawAmount * 100) / 100;
   if (!["bKash", "Nagad", "Rocket"].includes(method)) {
     return redirectWithFlash(req, res, "/withdraw", "সঠিক পেমেন্ট মেথড নির্বাচন করুন!", "error");
   }
-
-  const activePro = getActiveProInfo(user);
-  if (!user.is_admin && !activePro) {
-    const referrals = await db.select("users", { filters: { referred_by: user.referral_code } });
-    if (referrals.length < 4) {
-      return redirectWithFlash(req, res, "/withdraw", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
-    }
+  if (accountNumber.length < 6) {
+    return redirectWithFlash(req, res, "/withdraw", "অনুগ্রহ করে সঠিক পেমেন্ট অ্যাকাউন্ট নম্বর লিখুন!", "error");
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return redirectWithFlash(req, res, "/withdraw", "সঠিক টাকার পরিমাণ লিখুন!", "error");
   }
 
-  const minWd = activePro ? Number(activePro.min_withdraw || 300) : 300;
-  const currentBal = Number(user.balance || 0);
-  if (amount < minWd) return redirectWithFlash(req, res, "/withdraw", `সর্বনিম্ন উইথড্র ${minWd}৳!`, "error");
-  if (amount > currentBal) return redirectWithFlash(req, res, "/withdraw", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
+  return withActionLock(`withdraw:${user.id}`, async () => {
+    const freshUser = await db.select("users", { filters: { id: user.id }, single: true });
+    if (!freshUser) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
-  await db.update("users", { id: user.id }, { balance: Math.round((currentBal - amount) * 100) / 100 });
-  const createdPayout = await db.insert("payouts", {
-    user_id: user.id,
-    method,
-    account_number: accountNumber,
-    amount,
-    status: "pending",
-  });
-  res.cookie(
-    "ew_wd_success",
-    JSON.stringify({
-      id: createdPayout.id,
+    const activePro = getActiveProInfo(freshUser);
+    if (!freshUser.is_admin && !activePro) {
+      const referrals = await db.select("users", { filters: { referred_by: freshUser.referral_code } });
+      if (referrals.length < 4) {
+        return redirectWithFlash(req, res, "/withdraw", "উইথড্র করার জন্য কমপক্ষে ৪টি সফল রেফার প্রয়োজন!", "error");
+      }
+    }
+
+    const minWd = activePro ? Number(activePro.min_withdraw || 300) : 300;
+    const currentBal = Number(freshUser.balance || 0);
+    if (amount < minWd) return redirectWithFlash(req, res, "/withdraw", `সর্বনিম্ন উইথড্র ${minWd}৳!`, "error");
+    if (amount > currentBal) return redirectWithFlash(req, res, "/withdraw", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error");
+
+    await db.update("users", { id: freshUser.id }, { balance: Math.round((currentBal - amount) * 100) / 100 });
+    const createdPayout = await db.insert("payouts", {
+      user_id: freshUser.id,
       method,
       account_number: accountNumber,
-      amount: Number(amount).toFixed(2),
-    }),
-    { maxAge: 60_000, sameSite: "lax" }
-  );
-  return redirectWithFlash(req, res, "/withdraw", "উইথড্র রিকুয়েস্ট সফলভাবে পাঠানো হয়েছে!", "success");
+      amount,
+      status: "pending",
+    });
+    res.cookie(
+      "ew_wd_success",
+      JSON.stringify({
+        id: createdPayout.id,
+        method,
+        account_number: accountNumber,
+        amount: Number(amount).toFixed(2),
+      }),
+      { maxAge: 60_000, sameSite: "lax" }
+    );
+    return redirectWithFlash(req, res, "/withdraw", "উইথড্র রিকুয়েস্ট সফলভাবে পাঠানো হয়েছে!", "success");
+  });
 });
 
 app.get("/sp", async (req: Request, res: Response) => {
@@ -1307,28 +1530,30 @@ app.post("/sp", async (req: Request, res: Response) => {
 
   const method = String(req.body.method || "");
   const accountNumber = String(req.body.account_number || "").trim();
-  const amount = Number(req.body.amount || 0);
+  const amount = Math.round(Number(req.body.amount || 0) * 100) / 100;
   if (!["bKash", "Nagad", "Rocket"].includes(method)) {
     return redirectWithFlash(req, res, "/sp", "সঠিক পেমেন্ট মেথড নির্বাচন করুন!", "error");
   }
-  if (amount < 1) return redirectWithFlash(req, res, "/sp", "সঠিক টাকার পরিমাণ লিখুন!", "error");
+  if (!Number.isFinite(amount) || amount < 1) return redirectWithFlash(req, res, "/sp", "সঠিক টাকার পরিমাণ লিখুন!", "error");
+  if (accountNumber.length < 6) return redirectWithFlash(req, res, "/sp", "অনুগ্রহ করে আপনার সঠিক অ্যাকাউন্ট নম্বর দিন।", "error");
 
-  const existing = await db.select("special_withdrawals", { filters: { user_id: user.id }, single: true });
-  if (existing) {
-    return redirectWithFlash(req, res, "/sp", "আপনি ইতিমধ্যেই এই স্পেশাল উইথড্র ফর্মটি একবার ব্যবহার করেছেন!", "error");
-  }
-  if (!accountNumber) return redirectWithFlash(req, res, "/sp", "অনুগ্রহ করে আপনার অ্যাকাউন্ট নম্বর দিন।", "error");
+  return withActionLock(`sp:${user.id}`, async () => {
+    const existing = await db.select("special_withdrawals", { filters: { user_id: user.id }, single: true });
+    if (existing) {
+      return redirectWithFlash(req, res, "/sp", "আপনি ইতিমধ্যেই এই স্পেশাল উইথড্র ফর্মটি একবার ব্যবহার করেছেন!", "error");
+    }
 
-  await db.insert("special_withdrawals", { user_id: user.id, method, account_number: accountNumber, amount, status: "pending" });
-  await db.insert("payouts", { user_id: user.id, method, account_number: accountNumber, amount, status: "pending" });
+    await db.insert("special_withdrawals", { user_id: user.id, method, account_number: accountNumber, amount, status: "pending" });
+    await db.insert("payouts", { user_id: user.id, method, account_number: accountNumber, amount, status: "pending" });
 
-  return redirectWithFlash(
-    req,
-    res,
-    "/sp",
-    "আপনার স্পেশাল উইথড্র রিকুয়েস্ট সফলভাবে গৃহীত হয়েছে! আমাদের টিম যথাসময়ে পেমেন্ট পৌঁছে দেবে।",
-    "success"
-  );
+    return redirectWithFlash(
+      req,
+      res,
+      "/sp",
+      "আপনার স্পেশাল উইথড্র রিকুয়েস্ট সফলভাবে গৃহীত হয়েছে! আমাদের টিম যথাসময়ে পেমেন্ট পৌঁছে দেবে।",
+      "success"
+    );
+  });
 });
 
 app.get("/history", async (req: Request, res: Response) => {
@@ -1554,6 +1779,31 @@ app.post("/profile/avatar", upload.single("avatar"), async (req: Request, res: R
     return redirectWithFlash(req, res, "/profile", "প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!", "success");
   }
   return redirectWithFlash(req, res, "/profile", "ছবি আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে পরে আবার চেষ্টা করুন।", "error");
+});
+
+app.post("/profile/password", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
+
+  const currentPw = String(req.body.current_password || "");
+  const newPw = String(req.body.new_password || "");
+  const confirmPw = String(req.body.confirm_password || "");
+
+  if (!verifyPassword(currentPw, user.password_hash)) {
+    return redirectWithFlash(req, res, "/profile", "বর্তমান পাসওয়ার্ডটি সঠিক নয়!", "error");
+  }
+  const weakPwMsg = isWeakPassword(newPw);
+  if (weakPwMsg) {
+    return redirectWithFlash(req, res, "/profile", weakPwMsg, "error");
+  }
+  if (newPw !== confirmPw) {
+    return redirectWithFlash(req, res, "/profile", "নতুন পাসওয়ার্ড দুটি একরকম হয়নি!", "error");
+  }
+
+  return withActionLock(`pw_change:${user.id}`, async () => {
+    await db.update("users", { id: user.id }, { password_hash: hashPassword(newPw) });
+    return redirectWithFlash(req, res, "/profile", "আপনার অ্যাকাউন্টের পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!", "success");
+  });
 });
 
 app.get(["/refer", "/reffer"], async (req: Request, res: Response) => {
@@ -1979,50 +2229,56 @@ app.post("/admin/withdrew/:payoutId/:action", upload.single("proof_image"), asyn
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
-  const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
-  if (!p || String(p.status || "").trim().toLowerCase() !== "pending") return redirectWithFlash(req, res, "/admin/withdrew", "রিকুয়েস্টটি আগেই প্রসেস করা আছে।", "info");
 
-  if (req.params.action === "paid") {
-    const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);
-    if (apiError) {
-      return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে আবার চেষ্টা করুন।", "error");
+  return withActionLock(`admin_payout:${payoutId}`, async () => {
+    const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
+    if (!p || String(p.status || "").trim().toLowerCase() !== "pending") return redirectWithFlash(req, res, "/admin/withdrew", "রিকুয়েস্টটি আগেই প্রসেস করা আছে।", "info");
+
+    if (req.params.action === "paid") {
+      const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);
+      if (apiError) {
+        return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে আবার চেষ্টা করুন।", "error");
+      }
+      await safeUpdatePayoutPaid(payoutId, proofUrl);
+      await creditReferrerWithdrawBonus(p);
+      return redirectWithFlash(
+        req,
+        res,
+        "/admin/withdrew",
+        proofUrl ? `#EW-PAY-${payoutId} প্রুফসহ Paid হিসেবে মার্ক করা হয়েছে!` : `#EW-PAY-${payoutId} Paid হিসেবে মার্ক করা হয়েছে!`,
+        "success"
+      );
     }
-    await safeUpdatePayoutPaid(payoutId, proofUrl);
-    await creditReferrerWithdrawBonus(p);
-    return redirectWithFlash(
-      req,
-      res,
-      "/admin/withdrew",
-      proofUrl ? `#EW-PAY-${payoutId} প্রুফসহ Paid হিসেবে মার্ক করা হয়েছে!` : `#EW-PAY-${payoutId} Paid হিসেবে মার্ক করা হয়েছে!`,
-      "success"
-    );
-  }
-  await db.update("payouts", { id: payoutId }, { status: "rejected" });
-  const target = await db.select("users", { filters: { id: p.user_id }, single: true });
-  if (target) await db.update("users", { id: target.id }, { balance: Number(target.balance) + Number(p.amount) });
-  return redirectWithFlash(req, res, "/admin/withdrew", `#EW-PAY-${payoutId} Reject করা হয়েছে ও ব্যালেন্স ফেরত দেওয়া হয়েছে।`, "info");
+    await db.update("payouts", { id: payoutId }, { status: "rejected" });
+    const target = await db.select("users", { filters: { id: p.user_id }, single: true });
+    if (target) await db.update("users", { id: target.id }, { balance: Math.round((Number(target.balance) + Number(p.amount)) * 100) / 100 });
+    return redirectWithFlash(req, res, "/admin/withdrew", `#EW-PAY-${payoutId} Reject করা হয়েছে ও ব্যালেন্স ফেরত দেওয়া হয়েছে।`, "info");
+  });
 });
 
 app.post("/admin/payout/:payoutId/:action", upload.single("proof_image"), async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const payoutId = Number(req.params.payoutId);
-  const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
-  if (!p || String(p.status || "").trim().toLowerCase() !== "pending") return redirectWithFlash(req, res, "/admin", "পেইমেন্ট আগেই আপডেট হয়েছে।", "info");
 
-  if (req.params.action === "paid") {
-    const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);
-    if (apiError) {
-      return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)।", "error");
+  return withActionLock(`admin_payout:${payoutId}`, async () => {
+    const p = await db.select("payouts", { filters: { id: payoutId }, single: true });
+    if (!p || String(p.status || "").trim().toLowerCase() !== "pending") return redirectWithFlash(req, res, "/admin", "পেইমেন্ট আগেই আপডেট হয়েছে।", "info");
+
+    if (req.params.action === "paid") {
+      const { url: proofUrl, apiError } = await extractWithdrawProofUrl(req);
+      if (apiError) {
+        return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)।", "error");
+      }
+      await safeUpdatePayoutPaid(payoutId, proofUrl);
+      await creditReferrerWithdrawBonus(p);
+      return redirectWithFlash(req, res, "/admin", "পেইমেন্ট Paid হিসেবে মার্ক করা হয়েছে!", "success");
     }
-    await safeUpdatePayoutPaid(payoutId, proofUrl);
-    await creditReferrerWithdrawBonus(p);
-    return redirectWithFlash(req, res, "/admin", "পেইমেন্ট Paid হিসেবে মার্ক করা হয়েছে!", "success");
-  }
-  await db.update("payouts", { id: payoutId }, { status: "rejected" });
-  const target = await db.select("users", { filters: { id: p.user_id }, single: true });
-  if (target) await db.update("users", { id: target.id }, { balance: Number(target.balance) + Number(p.amount) });
-  return redirectWithFlash(req, res, "/admin", "উইথড্র বাতিল করে ব্যালেন্স ফেরত দেওয়া হয়েছে।", "info");
+    await db.update("payouts", { id: payoutId }, { status: "rejected" });
+    const target = await db.select("users", { filters: { id: p.user_id }, single: true });
+    if (target) await db.update("users", { id: target.id }, { balance: Math.round((Number(target.balance) + Number(p.amount)) * 100) / 100 });
+    return redirectWithFlash(req, res, "/admin", "উইথড্র বাতিল করে ব্যালেন্স ফেরত দেওয়া হয়েছে।", "info");
+  });
 });
 
 app.get(["/admin/ck", "/admin/check"], async (req: Request, res: Response) => {
@@ -2547,64 +2803,66 @@ app.post("/admin/submiton/bulk", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
-  const pendingSubs = await db.select("task_submissions", { filters: { status: "pending" }, order: "created_at.asc", limit: 500 });
-  if (!pendingSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "প্রসেস করার মতো কোনো Pending সাবমিশন নেই।", "info");
+  return withActionLock("admin_submiton_bulk", async () => {
+    const pendingSubs = await db.select("task_submissions", { filters: { status: "pending" }, order: "created_at.asc", limit: 500 });
+    if (!pendingSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "প্রসেস করার মতো কোনো Pending সাবমিশন নেই।", "info");
 
-  const rawSelected = req.body.selected_ids;
-  const selectedIds = Array.isArray(rawSelected) ? rawSelected.map(Number) : rawSelected ? [Number(rawSelected)] : [];
-  const batchLimit = Math.max(1, Math.min(Number(req.body.batch_limit || 60), 500));
-  const randomReject = Math.max(0, Number(req.body.random_reject ?? 5));
-  const mode = String(req.body.mode || "smart_bulk");
+    const rawSelected = req.body.selected_ids;
+    const selectedIds = Array.isArray(rawSelected) ? rawSelected.map(Number) : rawSelected ? [Number(rawSelected)] : [];
+    const batchLimit = Math.max(1, Math.min(Number(req.body.batch_limit || 60), 500));
+    const randomReject = Math.max(0, Number(req.body.random_reject ?? 5));
+    const mode = String(req.body.mode || "smart_bulk");
 
-  const pendingMap = Object.fromEntries(pendingSubs.map((s: any) => [s.id, s]));
-  const targetSubs = selectedIds.length ? selectedIds.map((id) => pendingMap[id]).filter(Boolean) : pendingSubs.slice(0, batchLimit);
-  if (!targetSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "কোনো বৈধ Pending সাবমিশন সিলেক্ট করা হয়নি।", "error");
+    const pendingMap = Object.fromEntries(pendingSubs.map((s: any) => [s.id, s]));
+    const targetSubs = selectedIds.length ? selectedIds.map((id) => pendingMap[id]).filter(Boolean) : pendingSubs.slice(0, batchLimit);
+    if (!targetSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "কোনো বৈধ Pending সাবমিশন সিলেক্ট করা হয়নি।", "error");
 
-  let approveSubs: any[] = [];
-  let rejectSubs: any[] = [];
-  if (mode === "reject_selected") rejectSubs = targetSubs;
-  else if (mode === "approve_selected") approveSubs = targetSubs;
-  else if (randomReject > 0 && targetSubs.length > 1) {
-    const shuffled = [...targetSubs].sort(() => Math.random() - 0.5);
-    const actualRj = targetSubs.length <= randomReject ? targetSubs.length - 1 : randomReject;
-    rejectSubs = shuffled.slice(0, actualRj);
-    const rjSet = new Set(rejectSubs.map((s) => s.id));
-    approveSubs = targetSubs.filter((s) => !rjSet.has(s.id));
-  } else {
-    approveSubs = targetSubs;
-  }
-
-  const approveIds = approveSubs.map((s) => s.id);
-  const rejectIds = rejectSubs.map((s) => s.id);
-  if (approveIds.length) await db.updateWhereIn("task_submissions", "id", approveIds, { status: "approved" });
-  if (rejectIds.length) await db.updateWhereIn("task_submissions", "id", rejectIds, { status: "rejected" });
-
-  const userRewardTotals = new Map<number, number>();
-  for (const s of approveSubs) {
-    const uid = Number(s.user_id);
-    const rew = Number(s.reward || 0);
-    if (uid > 0 && rew > 0) {
-      userRewardTotals.set(uid, Math.round(((userRewardTotals.get(uid) || 0) + rew) * 100) / 100);
+    let approveSubs: any[] = [];
+    let rejectSubs: any[] = [];
+    if (mode === "reject_selected") rejectSubs = targetSubs;
+    else if (mode === "approve_selected") approveSubs = targetSubs;
+    else if (randomReject > 0 && targetSubs.length > 1) {
+      const shuffled = [...targetSubs].sort(() => Math.random() - 0.5);
+      const actualRj = targetSubs.length <= randomReject ? targetSubs.length - 1 : randomReject;
+      rejectSubs = shuffled.slice(0, actualRj);
+      const rjSet = new Set(rejectSubs.map((s) => s.id));
+      approveSubs = targetSubs.filter((s) => !rjSet.has(s.id));
+    } else {
+      approveSubs = targetSubs;
     }
-  }
-  await Promise.all(
-    Array.from(userRewardTotals.entries()).map(async ([uid, addReward]) => {
-      const u = await db.select("users", { filters: { id: uid }, single: true });
-      if (u) {
-        const nextBalance = Math.round((Number(u.balance || 0) + addReward) * 100) / 100;
-        const nextTotalEarned = Math.round((Number(u.total_earned || 0) + addReward) * 100) / 100;
-        await db.update("users", { id: uid }, { balance: nextBalance, total_earned: nextTotalEarned });
-      }
-    })
-  );
 
-  return redirectWithFlash(
-    req,
-    res,
-    "/admin/submiton",
-    `Bulk সম্পন্ন! ${approveIds.length}টি Approved ও ${rejectIds.length}টি Random Rejected হয়েছে।`,
-    "success"
-  );
+    const approveIds = approveSubs.map((s) => s.id);
+    const rejectIds = rejectSubs.map((s) => s.id);
+    if (approveIds.length) await db.updateWhereIn("task_submissions", "id", approveIds, { status: "approved" });
+    if (rejectIds.length) await db.updateWhereIn("task_submissions", "id", rejectIds, { status: "rejected" });
+
+    const userRewardTotals = new Map<number, number>();
+    for (const s of approveSubs) {
+      const uid = Number(s.user_id);
+      const rew = Number(s.reward || 0);
+      if (uid > 0 && rew > 0) {
+        userRewardTotals.set(uid, Math.round(((userRewardTotals.get(uid) || 0) + rew) * 100) / 100);
+      }
+    }
+    await Promise.all(
+      Array.from(userRewardTotals.entries()).map(async ([uid, addReward]) => {
+        const u = await db.select("users", { filters: { id: uid }, single: true });
+        if (u) {
+          const nextBalance = Math.round((Number(u.balance || 0) + addReward) * 100) / 100;
+          const nextTotalEarned = Math.round((Number(u.total_earned || 0) + addReward) * 100) / 100;
+          await db.update("users", { id: uid }, { balance: nextBalance, total_earned: nextTotalEarned });
+        }
+      })
+    );
+
+    return redirectWithFlash(
+      req,
+      res,
+      "/admin/submiton",
+      `Bulk সম্পন্ন! ${approveIds.length}টি Approved ও ${rejectIds.length}টি Random Rejected হয়েছে।`,
+      "success"
+    );
+  });
 });
 
 app.post(["/admin/submiton/:subId/:action", "/admin/submission/:subId/:action"], async (req: Request, res: Response) => {
@@ -2612,23 +2870,26 @@ app.post(["/admin/submiton/:subId/:action", "/admin/submission/:subId/:action"],
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const subId = Number(req.params.subId);
   const backUrl = req.path.includes("submiton") ? "/admin/submiton" : "/admin";
-  const sub = await db.select("task_submissions", { filters: { id: subId }, single: true });
-  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, backUrl, "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
 
-  if (req.params.action === "approve") {
-    await db.update("task_submissions", { id: subId }, { status: "approved" });
-    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
-    if (target) {
-      const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, {
-        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
-        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
-      });
+  return withActionLock(`admin_task_sub:${subId}`, async () => {
+    const sub = await db.select("task_submissions", { filters: { id: subId }, single: true });
+    if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, backUrl, "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+
+    if (req.params.action === "approve") {
+      await db.update("task_submissions", { id: subId }, { status: "approved" });
+      const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
+      if (target) {
+        const reward = Number(sub.reward || 0);
+        await db.update("users", { id: target.id }, {
+          balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+          total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+        });
+      }
+      return redirectWithFlash(req, res, backUrl, "সাবমিশন Approved হয়েছে ও টাকা যোগ হয়েছে!", "success");
     }
-    return redirectWithFlash(req, res, backUrl, "সাবমিশন Approved হয়েছে ও টাকা যোগ হয়েছে!", "success");
-  }
-  await db.update("task_submissions", { id: subId }, { status: "rejected" });
-  return redirectWithFlash(req, res, backUrl, "সাবমিশন Rejected করা হয়েছে।", "info");
+    await db.update("task_submissions", { id: subId }, { status: "rejected" });
+    return redirectWithFlash(req, res, backUrl, "সাবমিশন Rejected করা হয়েছে।", "info");
+  });
 });
 
 app.get("/admin/reset", async (req: Request, res: Response) => {
@@ -2748,23 +3009,26 @@ app.post("/admin/t/submission/:subId/:action", async (req: Request, res: Respons
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const subId = Number(req.params.subId);
-  const sub = await db.select("typing_submissions", { filters: { id: subId }, single: true });
-  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/t", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
 
-  if (req.params.action === "approve") {
-    await db.update("typing_submissions", { id: subId }, { status: "approved" });
-    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
-    if (target) {
-      const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, {
-        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
-        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
-      });
+  return withActionLock(`admin_typing_sub:${subId}`, async () => {
+    const sub = await db.select("typing_submissions", { filters: { id: subId }, single: true });
+    if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/t", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+
+    if (req.params.action === "approve") {
+      await db.update("typing_submissions", { id: subId }, { status: "approved" });
+      const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
+      if (target) {
+        const reward = Number(sub.reward || 0);
+        await db.update("users", { id: target.id }, {
+          balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+          total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+        });
+      }
+      return redirectWithFlash(req, res, "/admin/t", "টাইপিং অ্যাপ্রুভ হয়েছে ও ইউজারের ব্যালেন্সে টাকা যোগ হয়েছে!", "success");
     }
-    return redirectWithFlash(req, res, "/admin/t", "টাইপিং অ্যাপ্রুভ হয়েছে ও ইউজারের ব্যালেন্সে টাকা যোগ হয়েছে!", "success");
-  }
-  await db.update("typing_submissions", { id: subId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/admin/t", "রিজেক্ট করা হয়েছে — ইউজার আবার টাইপ করতে পারবে।", "info");
+    await db.update("typing_submissions", { id: subId }, { status: "rejected" });
+    return redirectWithFlash(req, res, "/admin/t", "রিজেক্ট করা হয়েছে — ইউজার আবার টাইপ করতে পারবে।", "info");
+  });
 });
 
 app.get(["/admin/c", "/admin/s"], (_req: Request, res: Response) => {
@@ -2824,26 +3088,28 @@ app.post("/admin/ig/:subId/:action", async (req: Request, res: Response) => {
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const subId = Number(req.params.subId);
-  const sub = await db.select("ig_submissions", { filters: { id: subId }, single: true });
-  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/ig", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+  return withActionLock(`admin_ig_sub:${subId}`, async () => {
+    const sub = await db.select("ig_submissions", { filters: { id: subId }, single: true });
+    if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/ig", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
 
-  if (req.params.action === "approve") {
-    const customRate = Number(req.body.reward);
-    const reward = Number.isFinite(customRate) && customRate > 0 ? customRate : Number(sub.reward || 25);
-    await db.update("ig_submissions", { id: subId }, { status: "approved", reward });
-    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
-    if (target) {
-      await db.update("users", { id: target.id }, {
-        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
-        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
-      });
-      await db.insert("work_logs", { user_id: target.id, work_type: "IG Farm", details: `IG (${sub.uid}) Approved`, reward, status: "completed" });
+    if (req.params.action === "approve") {
+      const customRate = Number(req.body.reward);
+      const reward = Number.isFinite(customRate) && customRate > 0 ? customRate : Number(sub.reward || 25);
+      await db.update("ig_submissions", { id: subId }, { status: "approved", reward });
+      const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
+      if (target) {
+        await db.update("users", { id: target.id }, {
+          balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+          total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+        });
+        await db.insert("work_logs", { user_id: target.id, work_type: "IG Farm", details: `IG (${sub.uid}) Approved`, reward, status: "completed" });
+      }
+      return redirectWithFlash(req, res, "/admin/ig", `IG অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
     }
-    return redirectWithFlash(req, res, "/admin/ig", `IG অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
-  }
 
-  await db.update("ig_submissions", { id: subId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/admin/ig", "IG অ্যাকাউন্ট রিজেক্ট করা হয়েছে।", "info");
+    await db.update("ig_submissions", { id: subId }, { status: "rejected" });
+    return redirectWithFlash(req, res, "/admin/ig", "IG অ্যাকাউন্ট রিজেক্ট করা হয়েছে।", "info");
+  });
 });
 
 // ---------------- ADMIN FB FARM (/admin/fb) ----------------
@@ -2899,26 +3165,28 @@ app.post("/admin/fb/:subId/:action", async (req: Request, res: Response) => {
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   const subId = Number(req.params.subId);
-  const sub = await db.select("fb_submissions", { filters: { id: subId }, single: true });
-  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/fb", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+  return withActionLock(`admin_fb_sub:${subId}`, async () => {
+    const sub = await db.select("fb_submissions", { filters: { id: subId }, single: true });
+    if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/fb", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
 
-  if (req.params.action === "approve") {
-    const customRate = Number(req.body.reward);
-    const reward = Number.isFinite(customRate) && customRate > 0 ? customRate : Number(sub.reward || 30);
-    await db.update("fb_submissions", { id: subId }, { status: "approved", reward });
-    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
-    if (target) {
-      await db.update("users", { id: target.id }, {
-        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
-        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
-      });
-      await db.insert("work_logs", { user_id: target.id, work_type: "FB Farm", details: `FB (${sub.uid}) Approved`, reward, status: "completed" });
+    if (req.params.action === "approve") {
+      const customRate = Number(req.body.reward);
+      const reward = Number.isFinite(customRate) && customRate > 0 ? customRate : Number(sub.reward || 30);
+      await db.update("fb_submissions", { id: subId }, { status: "approved", reward });
+      const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
+      if (target) {
+        await db.update("users", { id: target.id }, {
+          balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+          total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+        });
+        await db.insert("work_logs", { user_id: target.id, work_type: "FB Farm", details: `FB (${sub.uid}) Approved`, reward, status: "completed" });
+      }
+      return redirectWithFlash(req, res, "/admin/fb", `FB অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
     }
-    return redirectWithFlash(req, res, "/admin/fb", `FB অ্যাকাউন্ট অ্যাপ্রুভ হয়েছে ও ৳${reward} যোগ হয়েছে!`, "success");
-  }
 
-  await db.update("fb_submissions", { id: subId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/admin/fb", "FB অ্যাকাউন্ট রিজেক্ট করা হয়েছে।", "info");
+    await db.update("fb_submissions", { id: subId }, { status: "rejected" });
+    return redirectWithFlash(req, res, "/admin/fb", "FB অ্যাকাউন্ট রিজেক্ট করা হয়েছে।", "info");
+  });
 });
 
 // ---------------- ADMIN JOB POSTER (/admin/job) ----------------
@@ -3023,25 +3291,28 @@ app.post("/admin/job/submission/:subId/:action", async (req: Request, res: Respo
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const subId = Number(req.params.subId);
-  const sub = await db.select("job_submissions", { filters: { id: subId }, single: true });
-  if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/job", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
 
-  if (req.params.action === "approve") {
-    await db.update("job_submissions", { id: subId }, { status: "approved" });
-    const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
-    if (target) {
-      const reward = Number(sub.reward || 0);
-      await db.update("users", { id: target.id }, {
-        balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
-        total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
-      });
-      await db.insert("work_logs", { user_id: target.id, work_type: "Job Poster", details: `Job #${sub.job_id} Approved`, reward, status: "completed" });
+  return withActionLock(`admin_job_sub:${subId}`, async () => {
+    const sub = await db.select("job_submissions", { filters: { id: subId }, single: true });
+    if (!sub || sub.status !== "pending") return redirectWithFlash(req, res, "/admin/job", "সাবমিশনটি আগেই প্রসেস করা আছে।", "info");
+
+    if (req.params.action === "approve") {
+      await db.update("job_submissions", { id: subId }, { status: "approved" });
+      const target = await db.select("users", { filters: { id: sub.user_id }, single: true });
+      if (target) {
+        const reward = Number(sub.reward || 0);
+        await db.update("users", { id: target.id }, {
+          balance: Math.round((Number(target.balance || 0) + reward) * 100) / 100,
+          total_earned: Math.round((Number(target.total_earned || 0) + reward) * 100) / 100,
+        });
+        await db.insert("work_logs", { user_id: target.id, work_type: "Job Poster", details: `Job #${sub.job_id} Approved`, reward, status: "completed" });
+      }
+      return redirectWithFlash(req, res, "/admin/job", `Job Poster অ্যাপ্রুভ হয়েছে ও ৳${sub.reward} যোগ হয়েছে!`, "success");
     }
-    return redirectWithFlash(req, res, "/admin/job", `Job Poster অ্যাপ্রুভ হয়েছে ও ৳${sub.reward} যোগ হয়েছে!`, "success");
-  }
 
-  await db.update("job_submissions", { id: subId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/admin/job", "Job Poster সাবমিশন রিজেক্ট করা হয়েছে — ইউজার আবার জমা দিতে পারবে।", "info");
+    await db.update("job_submissions", { id: subId }, { status: "rejected" });
+    return redirectWithFlash(req, res, "/admin/job", "Job Poster সাবমিশন রিজেক্ট করা হয়েছে — ইউজার আবার জমা দিতে পারবে।", "info");
+  });
 });
 
 app.get("/admin/n", async (req: Request, res: Response) => {
@@ -3272,17 +3543,20 @@ app.post("/admin/pro/:orderId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
   const orderId = Number(req.params.orderId);
-  const order = await db.select("pro_orders", { filters: { id: orderId }, single: true });
-  if (!order || order.status !== "pending") return redirectWithFlash(req, res, "/admin/pro", "অর্ডারটি আগেই প্রসেস করা আছে।", "info");
 
-  if (req.params.action === "approve") {
-    await db.update("pro_orders", { id: orderId }, { status: "approved" });
-    const expDt = new Date(Date.now() + Number(order.duration_days || 7) * 86400_000);
-    await db.update("users", { id: order.user_id }, { pro_plan: order.package_key, pro_expires_at: expDt.toISOString() });
-    return redirectWithFlash(req, res, "/admin/pro", `${order.package_name} অ্যাপ্রুভ ও অ্যাক্টিভ হয়েছে!`, "success");
-  }
-  await db.update("pro_orders", { id: orderId }, { status: "rejected" });
-  return redirectWithFlash(req, res, "/admin/pro", "Pro অর্ডার রিজেক্ট করা হয়েছে।", "info");
+  return withActionLock(`admin_pro:${orderId}`, async () => {
+    const order = await db.select("pro_orders", { filters: { id: orderId }, single: true });
+    if (!order || order.status !== "pending") return redirectWithFlash(req, res, "/admin/pro", "অর্ডারটি আগেই প্রসেস করা আছে।", "info");
+
+    if (req.params.action === "approve") {
+      await db.update("pro_orders", { id: orderId }, { status: "approved" });
+      const expDt = new Date(Date.now() + Number(order.duration_days || 7) * 86400_000);
+      await db.update("users", { id: order.user_id }, { pro_plan: order.package_key, pro_expires_at: expDt.toISOString() });
+      return redirectWithFlash(req, res, "/admin/pro", `${order.package_name} অ্যাপ্রুভ ও অ্যাক্টিভ হয়েছে!`, "success");
+    }
+    await db.update("pro_orders", { id: orderId }, { status: "rejected" });
+    return redirectWithFlash(req, res, "/admin/pro", "Pro অর্ডার রিজেক্ট করা হয়েছে।", "info");
+  });
 });
 
 // ---------------- PWA ROUTES ----------------

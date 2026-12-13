@@ -47,9 +47,13 @@
         <h1 class="text-xl sm:text-3xl font-extrabold text-rose-950 leading-tight">নতুন অ্যাকাউন্ট তৈরি করুন</h1>
       </div>
 
-      <form id="signup-form" action="/signup" method="POST" class="space-y-3.5">
+      <form id="signup-form" data-ew-async-submit="1" action="/signup" method="POST" class="space-y-3.5">
         <input type="hidden" name="device_id" id="device_id_input" value="" />
         <input type="hidden" name="lock_token" id="lock_token_input" value="" />
+        <input type="hidden" name="form_token" value="<%= typeof form_token !== 'undefined' ? form_token : '' %>" />
+        <div class="hidden" aria-hidden="true">
+          <input type="text" name="website_url" tabindex="-1" autocomplete="off" value="" />
+        </div>
 
         <div>
           <label for="signup-name" class="text-xs font-bold text-rose-900 block mb-1">আপনার পুরো নাম</label>
@@ -70,15 +74,22 @@
         </div>
 
         <div>
-          <label for="signup-pw" class="text-xs font-bold text-rose-900 block mb-1">পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)</label>
+          <label for="signup-pw" class="text-xs font-bold text-rose-900 block mb-1">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
           <div class="relative">
             <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 text-xs"></i>
-            <input id="signup-pw" type="password" name="password" required minlength="4" autocomplete="new-password" placeholder="কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন"
+            <input id="signup-pw" type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"
+                   oninput="updatePwStrength(this.value)"
                    class="w-full min-h-[44px] pl-10 pr-12 py-2.5 rounded-xl border border-rose-200 bg-rose-50/35 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-base sm:text-sm" />
             <button type="button" onclick="toggleSignupPw()" aria-label="Show password"
                     class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-rose-600 hover:text-rose-900 rounded-lg">
               <i id="signup-pw-eye" class="fa-solid fa-eye text-sm"></i>
             </button>
+          </div>
+          <div id="signup-pw-meter" class="hidden mt-1.5 flex items-center gap-2">
+            <div class="flex-1 h-1.5 rounded-full bg-rose-100 overflow-hidden">
+              <div id="signup-pw-bar" class="h-full w-0 transition-all duration-200 rounded-full bg-rose-500"></div>
+            </div>
+            <span id="signup-pw-label" class="text-[11px] font-bold text-rose-700">দুর্বল</span>
           </div>
         </div>
 
@@ -107,6 +118,40 @@
 </div>
 
 <script>
+function updatePwStrength(val) {
+  const meter = document.getElementById("signup-pw-meter");
+  const bar = document.getElementById("signup-pw-bar");
+  const label = document.getElementById("signup-pw-label");
+  if (!meter || !bar || !label) return;
+  if (!val) {
+    meter.classList.add("hidden");
+    return;
+  }
+  meter.classList.remove("hidden");
+  let score = 0;
+  if (val.length >= 6) score += 1;
+  if (val.length >= 8) score += 1;
+  if (/[0-9]/.test(val) && /[a-zA-Z]/.test(val)) score += 1;
+  if (/[^a-zA-Z0-9]/.test(val)) score += 1;
+
+  if (score <= 1) {
+    bar.style.width = "33%";
+    bar.className = "h-full transition-all duration-200 rounded-full bg-rose-500";
+    label.innerText = val.length < 6 ? "কমপক্ষে ৬ অক্ষর" : "সহজ";
+    label.className = "text-[11px] font-bold text-rose-600";
+  } else if (score === 2) {
+    bar.style.width = "66%";
+    bar.className = "h-full transition-all duration-200 rounded-full bg-amber-500";
+    label.innerText = "মাঝারি";
+    label.className = "text-[11px] font-bold text-amber-600";
+  } else {
+    bar.style.width = "100%";
+    bar.className = "h-full transition-all duration-200 rounded-full bg-emerald-500";
+    label.innerText = "শক্তিশালী";
+    label.className = "text-[11px] font-bold text-emerald-600";
+  }
+}
+
 function toggleSignupPw() {
   const input = document.getElementById("signup-pw");
   const eye = document.getElementById("signup-pw-eye");

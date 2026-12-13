@@ -83,7 +83,7 @@
       </span>
     </div>
 
-    <form id="task-submit-form" action="/task/<%= task.id %>/submit" method="POST" enctype="multipart/form-data" class="space-y-4">
+    <form id="task-submit-form" data-ew-async-submit="1" action="/task/<%= task.id %>/submit" method="POST" enctype="multipart/form-data" class="space-y-4">
       <!-- Interactive Dropzone Upload Area -->
       <label id="dropzone-label" for="proof-image-input"
              class="block border-2 border-dashed border-rose-300 hover:border-rose-500 bg-rose-50/40 hover:bg-rose-50/70 rounded-3xl p-6 text-center cursor-pointer transition-colors">

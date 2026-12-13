@@ -154,7 +154,53 @@ function dismissFlashToast(el) {
 function initAntiDoubleClick() {
   const CLICKABLE_SEL = "button, a, [role='button'], input[type='submit'], input[type='button']";
 
-  // 1. Prevent accidental rapid double-clicks / double-taps on any button or link sitewide
+  const lockElementPermanently = (el) => {
+    if (!el || el.dataset.ewLocked === "1") return;
+    el.dataset.ewLocked = "1";
+    if (el.tagName === "BUTTON" || el.tagName === "INPUT") {
+      el.disabled = true;
+    }
+    el.setAttribute("aria-disabled", "true");
+    el.classList.add("opacity-70", "cursor-not-allowed", "pointer-events-none");
+  };
+
+  const isSubmitControl = (el) => {
+    if (!el) return false;
+    const tag = el.tagName;
+    if (tag === "INPUT") return (el.type || "").toLowerCase() === "submit";
+    if (tag === "BUTTON") {
+      const t = (el.getAttribute("type") || "").toLowerCase();
+      if (t === "submit") return true;
+      if (!t && el.closest("form")) return true;
+    }
+    return false;
+  };
+
+  const isSingleClickLink = (el) => {
+    if (!el || el.tagName !== "A") return false;
+    const href = (el.getAttribute("href") || "").trim();
+    if (
+      !href ||
+      href.startsWith("#") ||
+      href.startsWith("javascript:") ||
+      href.startsWith("mailto:") ||
+      href.startsWith("tel:") ||
+      el.hasAttribute("download") ||
+      (el.target && el.target !== "_self")
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  const isPermanentActionBtn = (el) => {
+    if (!el) return false;
+    if (el.dataset.singleClick === "true") return true;
+    if (el.id === "claim-run-btn" || el.id === "review-load-more-btn") return true;
+    return false;
+  };
+
+  // 1. Block all double-clicks / second clicks sitewide
   document.addEventListener(
     "click",
     (e) => {
@@ -162,13 +208,22 @@ function initAntiDoubleClick() {
       const target = e.target && e.target.closest ? e.target.closest(CLICKABLE_SEL) : null;
       if (!target) return;
 
-      // Only keep rapid multi-tap responsive for runner game controls
+      // Keep real-time runner controls & explicit rapid controls responsive
       if (
+        target.dataset.allowRapid === "true" ||
         target.id === "btn-jump" ||
         target.id === "btn-duck" ||
         target.id === "runner-canvas"
       ) {
         return;
+      }
+
+      // Already permanently locked after 1 click
+      if (target.dataset.ewLocked === "1") {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        return false;
       }
 
       const now = Date.now();
@@ -179,18 +234,42 @@ function initAntiDoubleClick() {
         e.stopImmediatePropagation();
         return false;
       }
-      target.dataset.ewBusyUntil = String(now + 700);
+
+      // Prevent rapid double-tap on any control
+      target.dataset.ewBusyUntil = String(now + 1500);
+
+      // Same-tab navigation links: 1 click only per page load
+      if (isSingleClickLink(target)) {
+        setTimeout(() => {
+          if (!e.defaultPrevented) lockElementPermanently(target);
+        }, 0);
+        return;
+      }
+
+      // Dedicated one-shot action buttons: 1 click only
+      if (isPermanentActionBtn(target)) {
+        setTimeout(() => {
+          if (!e.defaultPrevented) lockElementPermanently(target);
+        }, 0);
+      }
     },
     true
   );
 
-  // 2. Block native dblclick events on all buttons, links, and clickable controls
+  // 2. Block native dblclick events across all buttons, links, and clickable controls
   document.addEventListener(
     "dblclick",
     (e) => {
       const target = e.target && e.target.closest ? e.target.closest(CLICKABLE_SEL) : null;
       if (!target) return;
-      if (target.id === "btn-jump" || target.id === "btn-duck" || target.id === "runner-canvas") return;
+      if (
+        target.dataset.allowRapid === "true" ||
+        target.id === "btn-jump" ||
+        target.id === "btn-duck" ||
+        target.id === "runner-canvas"
+      ) {
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
@@ -198,7 +277,7 @@ function initAntiDoubleClick() {
     true
   );
 
-  // 3. Prevent duplicate form submissions across the entire site
+  // 3. Strictly allow only ONE form submission per page load (permanently lock submit controls)
   document.addEventListener(
     "submit",
     (e) => {
@@ -207,23 +286,37 @@ function initAntiDoubleClick() {
       if (form.dataset.ewSubmitting === "1") {
         e.preventDefault();
         e.stopImmediatePropagation();
+        return false;
+      }
+      if (typeof form.checkValidity === "function" && !form.checkValidity()) {
         return;
       }
+
       form.dataset.ewSubmitting = "1";
       const submitBtns = form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]');
-      submitBtns.forEach((btn) => {
-        btn.dataset.ewOrigDisabled = btn.disabled ? "1" : "0";
-        btn.disabled = true;
-        btn.classList.add("opacity-75", "cursor-wait", "pointer-events-none");
-      });
-      // Safety restore in case submission is a file download or cancelled navigation
+      const isAsyncPreSubmit = form.dataset.ewAsyncSubmit === "1";
+
       setTimeout(() => {
-        form.dataset.ewSubmitting = "0";
-        submitBtns.forEach((btn) => {
-          if (btn.dataset.ewOrigDisabled !== "1") btn.disabled = false;
-          btn.classList.remove("opacity-75", "cursor-wait", "pointer-events-none");
-        });
-      }, 6000);
+        if (e.defaultPrevented && !isAsyncPreSubmit) {
+          form.dataset.ewSubmitting = "0";
+          return;
+        }
+        submitBtns.forEach((btn) => lockElementPermanently(btn));
+      }, 0);
+    },
+    true
+  );
+
+  // Also prevent Enter-key double submits on locked forms
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key !== "Enter") return;
+      const form = e.target && e.target.closest ? e.target.closest("form") : null;
+      if (form && form.dataset.ewSubmitting === "1") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
     },
     true
   );
@@ -278,6 +371,16 @@ function initChromeTopLoader() {
     loader.done();
     if (event.persisted && document.body && document.body.dataset.userBalance !== "") {
       window.location.reload();
+      return;
+    }
+    if (event.persisted) {
+      document.querySelectorAll('[data-ew-locked="1"]').forEach((el) => {
+        if (el.tagName === "A") {
+          el.dataset.ewLocked = "0";
+          el.removeAttribute("aria-disabled");
+          el.classList.remove("opacity-70", "cursor-not-allowed", "pointer-events-none");
+        }
+      });
     }
   });
 
