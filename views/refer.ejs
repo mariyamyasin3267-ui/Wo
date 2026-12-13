@@ -1,200 +1,231 @@
 <%- include("partials/base_app_top", { pageTitle: "রেফার ও আয় - EverWork" }) %>
 
-<div class="max-w-5xl mx-auto space-y-6 w-full min-w-0">
-  <!-- 1. EDITORIAL SPLIT HERO & INVITE WORKSPACE -->
-  <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-    <!-- Left Column: Value Prop + Custom Vector Graphic + Tabular Stats -->
-    <div class="lg:col-span-7 bg-white border border-rose-200/80 rounded-3xl p-5 sm:p-7 flex flex-col justify-between gap-5 shadow-sm">
-      <div class="flex items-start justify-between gap-4">
-        <div class="space-y-2 min-w-0">
-          <div class="text-xs font-bold text-rose-600 flex flex-wrap items-center gap-1.5">
-            <span>ইনভাইট প্রোগ্রাম</span>
-            <span aria-hidden="true">·</span>
-            <span>বন্ধু পাবে ৳<%= Number((friend_bonus) || 20).toFixed(0) %></span>
-            <span aria-hidden="true">·</span>
-            <span>আপনি ৳<%= Number((owner_bonus) || 5).toFixed(0) %> + ১০%</span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-950 leading-tight" style="text-wrap: balance;">
-            বন্ধুদের আমন্ত্রণ জানিয়ে আজীবন আয় করুন
-          </h1>
-          <p class="text-xs sm:text-sm text-rose-800/80 leading-relaxed max-w-xl">
-            আপনার লিংকে বন্ধু জয়েন করলেই বন্ধু পাবে <b>৳<%= Number((friend_bonus) || 20).toFixed(0) %></b> ওয়েলকাম বোনাস, আর আপনি পাবেন তাৎক্ষণিক <b>৳<%= Number((owner_bonus) || 5).toFixed(0) %></b> এবং বন্ধুর প্রতিটি সফল উইথড্রর <b>১০% বোনাস</b>।
-          </p>
-        </div>
+<div class="max-w-5xl mx-auto space-y-5 w-full min-w-0">
+  <!-- 1. COMPACT TOP HEADER BAR -->
+  <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-0.5">
+    <div class="min-w-0">
+      <h1 class="text-xl sm:text-2xl font-extrabold text-rose-950 tracking-tight truncate">রেফার ও আজীবন আয়</h1>
+      <p class="text-xs text-rose-700/75 truncate">বন্ধুকে আমন্ত্রণ জানান — দুজনই বোনাস ও কমিশন পান</p>
+    </div>
 
-        <!-- Custom Referral Network SVG Illustration -->
-        <svg viewBox="0 0 112 112" class="hidden sm:block w-24 h-24 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="6" y="6" width="100" height="100" rx="26" fill="#fff1f2" />
-          <path d="M36 68 L56 36 L78 68" fill="none" stroke="#fda4af" stroke-width="2.5" stroke-dasharray="4 3" />
-          <path d="M36 68 H78" fill="none" stroke="#fda4af" stroke-width="2.5" />
-          <circle cx="56" cy="34" r="14" fill="#e11d48" />
-          <text x="56" y="39" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="sans-serif">৳5</text>
-          <circle cx="34" cy="72" r="13" fill="#ffffff" stroke="#fb7185" stroke-width="2.5" />
-          <text x="34" y="76" text-anchor="middle" fill="#9f1239" font-size="10.5" font-weight="800" font-family="sans-serif">৳20</text>
-          <circle cx="78" cy="72" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5" />
-          <text x="78" y="76" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="800" font-family="sans-serif">10%</text>
-        </svg>
-      </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" data-allow-rapid="true" onclick="toggleRulesModal(true)"
+              class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/85 text-rose-800 text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors whitespace-nowrap">
+        <i class="fa-solid fa-scale-balanced text-rose-600 text-[11px]"></i>
+        <span>নিয়মাবলি</span>
+      </button>
+      <a href="/withdraw"
+         class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors whitespace-nowrap">
+        <i class="fa-solid fa-wallet text-[11px]"></i>
+        <span>উইথড্র →</span>
+      </a>
+    </div>
+  </section>
 
-      <!-- Clean Hairline-Separated Stats Row (No Nested Cards) -->
-      <div class="pt-4 border-t border-rose-100 grid grid-cols-3 divide-x divide-rose-100 tabular-nums">
-        <div class="pr-3">
-          <div class="text-[11px] font-semibold text-rose-600/90">মোট রেফার</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-rose-950 mt-0.5"><%= referral_count %> জন</div>
+  <!-- 2. COMPACT RED-PINK REWARD SUMMARY BANNER (ZERO SVGs) -->
+  <section class="rounded-2xl bg-gradient-to-r from-rose-600 via-rose-600 to-pink-600 text-white p-4 sm:p-6 shadow-[0_14px_30px_-14px_rgba(225,29,72,0.5)] space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- 3 Clean Tabular Stat Readouts -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-6 flex-1 min-w-0 tabular-nums">
+        <div class="min-w-0">
+          <div class="text-[11px] font-medium text-rose-100/85 truncate">মোট রেফার</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 truncate"><%= referral_count %> জন</div>
         </div>
-        <div class="px-3">
-          <div class="text-[11px] font-semibold text-rose-600/90">মোট রেফার আয়</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-0.5">৳<%= Number((total_ref_earned) || 0).toFixed(2) %></div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-medium text-rose-100/85 truncate">মোট রেফার আয়</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 truncate">৳<%= Number((total_ref_earned) || 0).toFixed(2) %></div>
         </div>
-        <div class="pl-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-emerald-700 truncate">১০% উইথড্র বোনাস</div>
-            <div class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">৳<%= Number((typeof withdraw_bonus_earned !== 'undefined' ? withdraw_bonus_earned : 0) || 0).toFixed(2) %></div>
-          </div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-medium text-rose-100/85 truncate"><%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% উইথড্র বোনাস</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-amber-200 mt-0.5 truncate">৳<%= Number((typeof withdraw_bonus_earned !== 'undefined' ? withdraw_bonus_earned : 0) || 0).toFixed(2) %></div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <button type="button" onclick="toggleRulesModal(true)"
-                class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold text-xs transition-colors">
-          <i class="fa-solid fa-scale-balanced text-rose-600"></i>
-          <span>রেফারেল নিয়মাবলি দেখুন</span>
+      <!-- Quick Referral Code Copy Box -->
+      <div class="flex items-center justify-between sm:justify-end gap-2.5 bg-white/15 border border-white/20 rounded-xl px-3.5 py-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[10px] font-medium text-rose-100">রেফার কোড</div>
+          <div class="text-sm font-mono font-extrabold text-white tracking-wider"><%= user.referral_code %></div>
+        </div>
+        <button id="refer-code-copy" type="button" data-allow-rapid="true"
+                onclick="copyText('<%= user.referral_code %>', 'refer-code-copy')"
+                class="min-h-[34px] px-3 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-950 text-xs font-bold transition-colors whitespace-nowrap shrink-0">
+          কপি
         </button>
-        <a href="/withdraw" class="text-xs font-extrabold text-rose-700 hover:underline whitespace-nowrap py-2">
-          উইথড্র পেজে যান →
-        </a>
       </div>
     </div>
 
-    <!-- Right Column: Focused Link & Share Card -->
-    <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-950 text-white p-5 sm:p-7 flex flex-col justify-between gap-5 shadow-md">
-      <div class="space-y-4">
+    <div class="pt-3 border-t border-white/20 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-rose-50 font-medium">
+      <span>বন্ধু পাবে <strong class="text-amber-200">৳<%= Number((friend_bonus) || 20).toFixed(0) %></strong></span>
+      <span aria-hidden="true" class="text-rose-200/70">·</span>
+      <span>আপনি পাবেন <strong class="text-white">৳<%= Number((owner_bonus) || 5).toFixed(0) %></strong></span>
+      <span aria-hidden="true" class="text-rose-200/70">·</span>
+      <span>প্রতি সফল উইথড্রতে <strong class="text-amber-200"><%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% আজীবন কমিশন</strong></span>
+    </div>
+  </section>
+
+  <!-- 3. TWO-COLUMN INVITE TOOLKIT + REFERRAL MEMBERS DIRECTORY -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT COLUMN (lg:col-span-5): Share Link + 3-Step Timeline -->
+    <div class="lg:col-span-5 space-y-4 min-w-0">
+      <!-- Invite Link & Social Share Card -->
+      <section class="rounded-2xl bg-white border border-rose-200/75 p-4 sm:p-5 space-y-3.5 shadow-[0_2px_10px_-4px_rgba(190,18,60,0.08)]">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-extrabold text-base sm:text-lg text-white">আপনার ইনভাইট লিংক</h2>
-          <button id="refer-code-copy" type="button" onclick="copyText('<%= user.referral_code %>', 'refer-code-copy')"
-                  class="min-h-[36px] px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-mono font-bold text-yellow-300 transition-colors whitespace-nowrap">
-            কোড: <%= user.referral_code %> <i class="fa-solid fa-copy ml-1"></i>
-          </button>
+          <h2 class="text-sm font-bold text-rose-950">ইনভাইট লিংক শেয়ার করুন</h2>
+          <span class="text-[11px] font-semibold text-rose-600">ফ্রি জয়েনিং</span>
         </div>
 
         <div class="space-y-2">
-          <label for="ref-link-box" class="text-xs font-semibold text-rose-100 block">রেফারেল URL কপি করে শেয়ার করুন</label>
+          <label for="ref-link-box" class="text-[11px] font-medium text-rose-700/80 block">আপনার রেফারেল URL</label>
           <input id="ref-link-box" type="text" readonly value="<%= baseUrl %>signup?ref=<%= user.referral_code %>"
-                 class="w-full min-h-[44px] bg-white/10 border border-white/20 rounded-xl px-3.5 py-2.5 text-xs font-mono font-semibold text-white placeholder-rose-200 focus:outline-none focus:ring-2 focus:ring-yellow-300" />
+                 class="w-full min-h-[42px] bg-rose-50/55 border border-rose-200 rounded-xl px-3 py-2 text-xs font-mono font-semibold text-rose-950 focus:outline-none focus:border-rose-500 truncate" />
         </div>
 
-        <div class="grid grid-cols-5 gap-2">
-          <button id="refer-copy-btn" type="button" onclick="copyText(document.getElementById('ref-link-box').value, 'refer-copy-btn')"
-                  class="col-span-4 min-h-[46px] bg-white hover:bg-rose-50 text-rose-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors shadow-sm flex items-center justify-center gap-2">
-            <i class="fa-solid fa-copy text-rose-600"></i>
-            <span>সম্পূর্ণ লিংক কপি করুন</span>
+        <div class="flex gap-2">
+          <button id="refer-copy-btn" type="button" data-allow-rapid="true"
+                  onclick="copyText(document.getElementById('ref-link-box').value, 'refer-copy-btn')"
+                  class="flex-1 min-h-[44px] rounded-full bg-gradient-to-r from-rose-500 via-rose-600 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white px-4 py-2 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
+            <i class="fa-solid fa-copy"></i>
+            <span>লিংক কপি করুন</span>
           </button>
-          <button type="button" onclick="shareRefNative()" title="শেয়ার করুন" aria-label="শেয়ার করুন"
-                  class="col-span-1 min-h-[46px] bg-white/15 hover:bg-white/25 border border-white/20 text-white rounded-xl flex items-center justify-center transition-colors">
-            <i class="fa-solid fa-share-nodes"></i>
+          <button type="button" data-allow-rapid="true" onclick="shareRefNative()" title="শেয়ার করুন" aria-label="শেয়ার করুন"
+                  class="min-h-[44px] w-11 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center transition-colors shrink-0">
+            <i class="fa-solid fa-share-nodes text-sm"></i>
           </button>
         </div>
-      </div>
 
-      <div class="pt-4 border-t border-white/15 grid grid-cols-2 gap-2.5">
-        <a href="https://wa.me/?text=<%= encodeURIComponent('EverWork-এ জয়েন করে ফ্রি ২০৳ বোনাস নিন ও প্রতিদিন আয় করুন: ' + baseUrl + 'signup?ref=' + String(user.referral_code || '')) %>"
-           target="_blank" rel="noopener noreferrer"
-           class="min-h-[44px] bg-white/10 hover:bg-white/20 border border-white/15 text-white rounded-xl px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-2 transition-colors whitespace-nowrap">
-          <i class="fa-brands fa-whatsapp text-emerald-300 text-sm"></i> WhatsApp
-        </a>
-        <a href="https://t.me/share/url?url=<%= encodeURIComponent(baseUrl + 'signup?ref=' + String(user.referral_code || '')) %>&text=<%= encodeURIComponent('EverWork-এ জয়েন করে ফ্রি ২০৳ বোনাস নিন!') %>"
-           target="_blank" rel="noopener noreferrer"
-           class="min-h-[44px] bg-white/10 hover:bg-white/20 border border-white/15 text-white rounded-xl px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-2 transition-colors whitespace-nowrap">
-          <i class="fa-brands fa-telegram text-sky-300 text-sm"></i> Telegram
-        </a>
-      </div>
-    </div>
-  </section>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <a href="https://wa.me/?text=<%= encodeURIComponent('EverWork-এ জয়েন করে ফ্রি ২০৳ বোনাস নিন ও প্রতিদিন আয় করুন: ' + baseUrl + 'signup?ref=' + String(user.referral_code || '')) %>"
+             target="_blank" rel="noopener noreferrer"
+             class="min-h-[40px] rounded-xl bg-emerald-50/75 hover:bg-emerald-100/80 border border-emerald-200/80 text-emerald-900 px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap">
+            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+            <span>WhatsApp</span>
+          </a>
+          <a href="https://t.me/share/url?url=<%= encodeURIComponent(baseUrl + 'signup?ref=' + String(user.referral_code || '')) %>&text=<%= encodeURIComponent('EverWork-এ জয়েন করে ফ্রি ২০৳ বোনাস নিন!') %>"
+             target="_blank" rel="noopener noreferrer"
+             class="min-h-[40px] rounded-xl bg-sky-50/75 hover:bg-sky-100/80 border border-sky-200/80 text-sky-900 px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap">
+            <i class="fa-brands fa-telegram text-sky-600 text-sm"></i>
+            <span>Telegram</span>
+          </a>
+        </div>
+      </section>
 
-  <!-- 2. HOW REFERRAL REWARDS WORK (3-COLUMN EDITORIAL STRIP) -->
-  <section class="bg-white border border-rose-200/80 rounded-3xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-rose-100 shadow-sm">
-    <div class="p-5 flex items-start gap-3.5">
-      <span class="text-lg font-extrabold text-rose-300 tabular-nums shrink-0">01.</span>
-      <div class="space-y-1">
-        <h3 class="font-extrabold text-sm text-rose-950">বন্ধু পাবে ৳<%= Number((friend_bonus) || 20).toFixed(0) %></h3>
-        <p class="text-xs text-rose-800/80 leading-relaxed">আপনার লিংক বা কোডে নতুন অ্যাকাউন্ট খুললেই বন্ধু শুরুতেই ৳<%= Number((friend_bonus) || 20).toFixed(0) %> ওয়েলকাম বোনাস পাবে।</p>
-      </div>
-    </div>
+      <!-- Clean Vertical 3-Step Reward Breakdown -->
+      <section class="rounded-2xl bg-white border border-rose-200/75 p-4 sm:p-5 space-y-3 shadow-[0_2px_10px_-4px_rgba(190,18,60,0.08)]">
+        <h2 class="text-sm font-bold text-rose-950">বোনাস কীভাবে পাবেন</h2>
 
-    <div class="p-5 flex items-start gap-3.5">
-      <span class="text-lg font-extrabold text-rose-300 tabular-nums shrink-0">02.</span>
-      <div class="space-y-1">
-        <h3 class="font-extrabold text-sm text-rose-950">আপনি পাবেন ৳<%= Number((owner_bonus) || 5).toFixed(0) %></h3>
-        <p class="text-xs text-rose-800/80 leading-relaxed">সফলভাবে অ্যাকাউন্ট খোলা সম্পন্ন হলেই তাৎক্ষণিক ৳<%= Number((owner_bonus) || 5).toFixed(0) %> আপনার মেইন ব্যালেন্সে যোগ হবে।</p>
-      </div>
-    </div>
-
-    <div class="p-5 flex items-start gap-3.5">
-      <span class="text-lg font-extrabold text-emerald-400 tabular-nums shrink-0">03.</span>
-      <div class="space-y-1">
-        <h3 class="font-extrabold text-sm text-rose-950">আজীবন ১০% উইথড্র বোনাস</h3>
-        <p class="text-xs text-rose-800/80 leading-relaxed">রেফার করা বন্ধু যখনই উইথড্র পেমেন্ট পাবে, সেই টাকার ১০% কমিশন স্বয়ংক্রিয়ভাবে আপনি পাবেন।</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. REFERRAL LIST (CLEAN INTERACTIVE TAP-ROW LIST) -->
-  <section class="bg-white border border-rose-200/80 rounded-3xl overflow-hidden shadow-sm">
-    <div class="px-5 py-4 border-b border-rose-100 flex items-center justify-between gap-3">
-      <div>
-        <h2 class="font-extrabold text-sm sm:text-base text-rose-950">রেফার করা সদস্যদের তালিকা</h2>
-        <p class="text-[11px] text-rose-700/75">আপনার রেফারেল লিংকে জয়েন করা ব্যবহারকারীরা</p>
-      </div>
-      <span class="text-xs font-extrabold text-rose-700 tabular-nums"><%= referral_count %> জন</span>
-    </div>
-
-    <% if (referrals && referrals.length > 0) { %>
-    <div class="divide-y divide-rose-100">
-      <% for (const r of referrals) { %>
-      <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-rose-50/40 transition-colors">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center justify-center shrink-0">
-            <%= String(r.name || 'U')[0].toUpperCase() %>
+        <div class="space-y-3">
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">১</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-rose-950">বন্ধু পাবে ৳<%= Number((friend_bonus) || 20).toFixed(0) %> ওয়েলকাম বোনাস</div>
+              <p class="text-[11px] text-rose-700/80 leading-relaxed mt-0.5">আপনার লিংকে অ্যাকাউন্ট খুললেই বন্ধু শুরুতেই ৳<%= Number((friend_bonus) || 20).toFixed(0) %> বোনাস পাবে।</p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <div class="font-bold text-xs sm:text-sm text-rose-950 truncate"><%= r.name %></div>
-            <div class="text-[11px] text-rose-600/80 tabular-nums">যুক্ত হয়েছেন · <%= String(r.created_at || '').slice(0, 10) %></div>
+
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">২</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-rose-950">আপনি পাবেন ৳<%= Number((owner_bonus) || 5).toFixed(0) %> তাৎক্ষণিক</div>
+              <p class="text-[11px] text-rose-700/80 leading-relaxed mt-0.5">সফলভাবে রেজিস্ট্রেশন সম্পন্ন হলেই ৳<%= Number((owner_bonus) || 5).toFixed(0) %> আপনার ব্যালেন্সে যোগ হবে।</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">৩</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-rose-950">আজীবন <%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% উইথড্র কমিশন</div>
+              <p class="text-[11px] text-rose-700/80 leading-relaxed mt-0.5">বন্ধু যতবার উইথড্র পেমেন্ট পাবে, প্রতিবার <%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% বোনাস অটো যোগ হবে।</p>
+            </div>
           </div>
         </div>
-        <div class="text-right shrink-0 tabular-nums">
-          <div class="font-extrabold text-xs sm:text-sm text-emerald-700">+৳<%= Number((owner_bonus) || 5).toFixed(2) %></div>
-          <div class="text-[10px] font-semibold text-rose-600">+ ১০% উইথড্র</div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN (lg:col-span-7): Referral List with Live Search -->
+    <div class="lg:col-span-7 min-w-0">
+      <section class="rounded-2xl bg-white border border-rose-200/75 overflow-hidden shadow-[0_2px_10px_-4px_rgba(190,18,60,0.08)]">
+        <div class="px-4 py-3.5 border-b border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h2 class="font-bold text-sm text-rose-950">রেফার করা সদস্য (<span class="tabular-nums"><%= referral_count %></span> জন)</h2>
+            <p class="text-[11px] text-rose-700/75">আপনার আমন্ত্রণে জয়েন করা ব্যবহারকারীরা</p>
+          </div>
+
+          <% if (referrals && referrals.length > 0) { %>
+          <div class="relative w-full sm:w-48">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 text-[11px]"></i>
+            <input id="refer-search-input" type="search" oninput="filterReferrals(this.value)" placeholder="নাম খুঁজুন..."
+                   class="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-xl bg-rose-50/60 border border-rose-200/80 text-xs text-rose-950 placeholder-rose-400 focus:outline-none focus:border-rose-500" />
+          </div>
+          <% } %>
         </div>
-      </div>
-      <% } %>
+
+        <% if (referrals && referrals.length > 0) { %>
+        <div id="refer-list-rows" class="divide-y divide-rose-100/80">
+          <% for (const r of referrals) { %>
+          <div class="refer-member-row px-4 py-3 flex items-center justify-between gap-3 hover:bg-rose-50/40 transition-colors"
+               data-ref-name="<%= String(r.name || '').toLowerCase() %>">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0">
+                <%= String(r.name || 'U')[0].toUpperCase() %>
+              </div>
+              <div class="min-w-0">
+                <div class="font-semibold text-xs sm:text-sm text-rose-950 truncate"><%= r.name %></div>
+                <div class="text-[11px] text-rose-700/75 tabular-nums">যুক্ত হয়েছেন · <%= String(r.created_at || '').slice(0, 10) %></div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 tabular-nums">
+              <div class="font-bold text-xs sm:text-sm text-emerald-700">+৳<%= Number((owner_bonus) || 5).toFixed(2) %></div>
+              <div class="text-[10px] font-medium text-rose-600">+ <%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% উইথড্র</div>
+            </div>
+          </div>
+          <% } %>
+        </div>
+        <div id="refer-search-empty" class="hidden p-6 text-center text-xs text-rose-700 font-medium">
+          এই নামে কোনো রেফারেল সদস্য পাওয়া যায়নি।
+        </div>
+        <% } else { %>
+        <div class="p-8 sm:p-10 text-center space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center text-base">
+            <i class="fa-solid fa-user-group"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="font-bold text-sm text-rose-950">এখনো কেউ আপনার রেফারে যুক্ত হননি</div>
+            <p class="text-xs text-rose-700/80 max-w-xs mx-auto leading-relaxed">আপনার রেফারেল লিংক বন্ধুদের পাঠান এবং প্রতিটি সফল জয়েনিংয়ে বোনাস অর্জন করুন।</p>
+          </div>
+          <button id="empty-refer-copy-btn" type="button" data-allow-rapid="true"
+                  onclick="copyText(document.getElementById('ref-link-box').value, 'empty-refer-copy-btn')"
+                  class="min-h-[40px] px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-copy"></i>
+            <span>লিংক কপি করে শুরু করুন</span>
+          </button>
+        </div>
+        <% } %>
+      </section>
     </div>
-    <% } else { %>
-    <div class="p-8 sm:p-10 text-center space-y-2.5">
-      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 mx-auto flex items-center justify-center text-lg">
-        <i class="fa-solid fa-user-group"></i>
-      </div>
-      <div class="font-extrabold text-sm text-rose-950">এখনো কেউ আপনার রেফারে যুক্ত হননি</div>
-      <p class="text-xs text-rose-700/80 max-w-sm mx-auto">ওপরের কপি বাটনে ক্লিক করে আপনার লিংকটি বন্ধুদের মাঝে শেয়ার করুন এবং ৳৫ + ১০% উইথড্র বোনাস পান।</p>
-    </div>
-    <% } %>
-  </section>
+
+  </div>
 </div>
 
-<!-- Rules Modal -->
-<div id="refer-rules-modal" onclick="toggleRulesModal(false)" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 space-y-4">
+<!-- Rules Bottom-Sheet / Modal -->
+<div id="refer-rules-modal" onclick="toggleRulesModal(false)" class="hidden fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-rose-100 space-y-4">
+    <div class="w-10 h-1.5 bg-rose-200 rounded-full mx-auto sm:hidden"></div>
     <div class="flex items-center justify-between border-b border-rose-100 pb-3">
-      <h3 class="font-extrabold text-base text-rose-950">রেফার করার নিয়মাবলি</h3>
-      <button type="button" onclick="toggleRulesModal(false)" aria-label="Close" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 flex items-center justify-center font-bold">✕</button>
+      <h3 class="font-bold text-base text-rose-950">রেফার করার নিয়মাবলি</h3>
+      <button type="button" data-allow-rapid="true" onclick="toggleRulesModal(false)" aria-label="Close"
+              class="w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 flex items-center justify-center text-sm font-bold">✕</button>
     </div>
 
     <div class="space-y-3 text-xs text-rose-900 leading-relaxed">
       <p><b>১. জয়েনিং ও তাৎক্ষণিক বোনাস:</b> আপনার লিংকে নতুন বন্ধু জয়েন করলেই বন্ধু পাবে <b>৳<%= Number((friend_bonus) || 20).toFixed(0) %></b> এবং আপনি পাবেন তাৎক্ষণিক <b>৳<%= Number((owner_bonus) || 5).toFixed(0) %></b>।</p>
-      <p><b>২. আজীবন ১০% উইথড্র বোনাস:</b> আপনার রেফার করা বন্ধু যখনই টাকা উইথড্র করে পেমেন্ট পাবে, তার উত্তোলনকৃত টাকার <b>১০% বোনাস</b> স্বয়ংক্রিয়ভাবে আপনার ব্যালেন্সে যোগ হবে।</p>
-      <p><b>৩. এক ডিভাইসে একটি অ্যাকাউন্ট:</b> একই মোবাইল থেকে একাধিক অ্যাকাউন্ট খুলে সেলফ-রেফার করা নিষিদ্ধ।</p>
+      <p><b>২. আজীবন <%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% উইথড্র বোনাস:</b> আপনার রেফার করা বন্ধু যখনই টাকা উইথড্র করে পেমেন্ট পাবে, তার উত্তোলনকৃত টাকার <b><%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% বোনাস</b> স্বয়ংক্রিয়ভাবে আপনার ব্যালেন্সে যোগ হবে।</p>
+      <p><b>৩. এক ডিভাইসে সীমিত অ্যাকাউন্ট:</b> একই মোবাইল থেকে ভুয়া বা সেলফ-রেফার অ্যাকাউন্ট খোলা হলে বোনাস বাতিল হতে পারে।</p>
     </div>
 
-    <button type="button" onclick="toggleRulesModal(false)" class="w-full min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-bold text-xs transition-colors">বুঝেছি ✓</button>
+    <button type="button" data-allow-rapid="true" onclick="toggleRulesModal(false)"
+            class="w-full min-h-[44px] rounded-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white py-2.5 font-bold text-xs transition-colors">বুঝেছি ✓</button>
   </div>
 </div>
 
@@ -202,6 +233,20 @@
 function toggleRulesModal(show) {
   const modal = document.getElementById("refer-rules-modal");
   if (modal) modal.classList.toggle("hidden", !show);
+}
+
+function filterReferrals(query) {
+  const q = String(query || "").trim().toLowerCase();
+  const rows = document.querySelectorAll(".refer-member-row");
+  let visible = 0;
+  rows.forEach((row) => {
+    const name = (row.getAttribute("data-ref-name") || "").toLowerCase();
+    const match = !q || name.includes(q);
+    row.classList.toggle("hidden", !match);
+    if (match) visible++;
+  });
+  const empty = document.getElementById("refer-search-empty");
+  if (empty) empty.classList.toggle("hidden", visible > 0);
 }
 
 function shareRefNative() {
