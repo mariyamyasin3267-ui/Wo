@@ -241,72 +241,60 @@
     </div>
   </section>
 
-  <!-- OFFICIAL NOTICE CTA BUTTON LINKING TO /notice -->
-  <section class="w-full min-w-0">
-    <a href="/notice" class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-600 via-rose-700 to-rose-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:opacity-95 transition-opacity shadow-lg min-w-0 overflow-hidden">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/20 text-yellow-300 flex items-center justify-center text-sm sm:text-base shrink-0 shadow-inner">
+  <!-- OFFICIAL NOTICE STRIP & DISCOVERY ACTIONS -->
+  <section class="space-y-3 w-full min-w-0">
+    <!-- Sleek Notice Bar -->
+    <a href="/notice"
+       class="group rounded-2xl bg-white border border-rose-200/80 hover:border-rose-400 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_4px_16px_-10px_rgba(190,18,60,0.14)] transition-colors min-w-0">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">
           <i class="fa-solid fa-bullhorn"></i>
-        </div>
-        <div class="min-w-0 space-y-0.5">
-          <div class="text-[10px] font-extrabold text-yellow-300 uppercase tracking-wider">অফিশিয়াল আপডেট ও নোটিশ বোর্ড</div>
-          <div class="text-xs sm:text-sm font-extrabold truncate">গুরুত্বপূর্ণ আপডেট ও পেমেন্ট রুলস জানতে এখানে ক্লিক করুন</div>
+        </span>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-rose-950 truncate">অফিশিয়াল আপডেট ও পেমেন্ট নোটিশ</div>
+          <p class="text-[11px] text-rose-700/75 truncate">গুরুত্বপূর্ণ নিয়মাবলি ও নতুন ঘোষণা দেখুন</p>
         </div>
       </div>
-      <span class="self-start sm:self-auto bg-white text-rose-950 px-4 py-2 rounded-xl text-xs font-bold shrink-0 shadow-sm whitespace-nowrap">
-        নোটিশ দেখুন →
+      <span class="min-h-[34px] px-3 py-1.5 rounded-xl bg-rose-50 group-hover:bg-rose-600 text-rose-700 group-hover:text-white text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0">
+        <span>দেখুন</span>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
       </span>
     </a>
-  </section>
 
-  <!-- 3. EDITORIAL DISCOVERY CTA CARDS -->
-  <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full min-w-0">
-    <a href="/review" class="rounded-3xl bg-gradient-to-br from-white via-amber-50/45 to-rose-50/80 border border-rose-200/85 p-4 sm:p-6 flex items-center justify-between gap-3 sm:gap-4 shadow-[0_10px_28px_-16px_rgba(136,19,55,0.16)] min-w-0 overflow-hidden">
-      <div class="space-y-1.5 sm:space-y-2 min-w-0 flex-1">
-        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100/90 border border-amber-200 px-2 py-0.5 rounded-md">
-          সদস্যদের মতামত
-        </span>
-        <h3 class="font-extrabold text-sm sm:text-base text-rose-950 leading-snug">রিভিউ ও আসল পেমেন্ট প্রুফ</h3>
-        <p class="text-[11px] sm:text-xs text-rose-800/75 leading-relaxed">নিয়মিত উপার্জনকারী সদস্যদের বাস্তব অভিজ্ঞতা পড়ুন</p>
-        <div class="pt-1">
-          <span class="inline-flex items-center gap-1.5 bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
-            রিভিউ দেখুন <i class="fa-solid fa-arrow-right text-[10px]"></i>
+    <!-- Clean Dual Action Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full min-w-0">
+      <a href="/review"
+         class="group rounded-2xl bg-white border border-rose-200/80 hover:border-rose-400 p-4 flex items-center justify-between gap-3 shadow-[0_4px_16px_-10px_rgba(190,18,60,0.12)] transition-colors min-w-0">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-star"></i>
           </span>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-rose-950 truncate">রিভিউ ও পেমেন্ট প্রুফ</div>
+            <p class="text-[11px] text-rose-700/75 truncate mt-0.5">সদস্যদের আসল পেমেন্ট অভিজ্ঞতা</p>
+          </div>
         </div>
-      </div>
-
-      <!-- Custom Verified Trophy Card SVG -->
-      <svg viewBox="0 0 96 96" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0" xmlns="http://www.w3.org/2000/svg">
-        <rect x="8" y="8" width="80" height="80" rx="20" fill="#fef3c7" />
-        <path d="M34 28h28v16c0 9-6 16-14 18-8-2-14-9-14-18V28z" fill="#f59e0b" />
-        <path d="M26 32h8v10c-5 0-8-4-8-10zm44 0h-8v10c5 0 8-4 8-10z" fill="#fbbf24" />
-        <rect x="44" y="60" width="8" height="10" fill="#d97706" />
-        <rect x="34" y="70" width="28" height="6" rx="3" fill="#b45309" />
-      </svg>
-    </a>
-
-    <a href="/about" class="rounded-3xl p-4 sm:p-6 flex items-center justify-between gap-3 sm:gap-4 bg-gradient-to-br from-rose-700 via-rose-800 to-rose-950 text-white border border-rose-500/30 shadow-[0_12px_28px_-16px_rgba(136,19,55,0.4)] min-w-0 overflow-hidden">
-      <div class="space-y-1.5 sm:space-y-2 min-w-0 flex-1">
-        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-rose-100 bg-white/15 border border-white/20 px-2 py-0.5 rounded-md">
-          স্বচ্ছ আয়ের মডেল
+        <span class="w-8 h-8 rounded-full bg-rose-50 group-hover:bg-rose-600 text-rose-600 group-hover:text-white flex items-center justify-center text-xs shrink-0 transition-colors">
+          <i class="fa-solid fa-arrow-right"></i>
         </span>
-        <h3 class="font-extrabold text-sm sm:text-base leading-snug">আমরা কীভাবে ফ্রি পেমেন্ট করি?</h3>
-        <p class="text-[11px] sm:text-xs text-rose-100/85 leading-relaxed">বৈদেশিক কাজ ও নির্ভরযোগ্য পেমেন্ট সিস্টেম জানুন</p>
-        <div class="pt-1">
-          <span class="inline-flex items-center gap-1.5 bg-white text-rose-950 text-xs font-extrabold px-3 py-1.5 rounded-xl">
-            বিস্তারিত পড়ুন <i class="fa-solid fa-arrow-right text-[10px] text-rose-600"></i>
-          </span>
-        </div>
-      </div>
+      </a>
 
-      <!-- Custom Safe Shield & Taka SVG -->
-      <svg viewBox="0 0 96 96" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0" xmlns="http://www.w3.org/2000/svg">
-        <rect x="8" y="8" width="80" height="80" rx="20" fill="rgba(255,255,255,0.14)" />
-        <path d="M48 20l24 9v17c0 15-10 26-24 31-14-5-24-16-24-31V29l24-9z" fill="#ffffff" />
-        <circle cx="48" cy="48" r="13" fill="#fbbf24" />
-        <text x="48" y="53" text-anchor="middle" fill="#881337" font-size="14" font-weight="800" font-family="sans-serif">৳</text>
-      </svg>
-    </a>
+      <a href="/about"
+         class="group rounded-2xl bg-gradient-to-r from-rose-600 via-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white p-4 flex items-center justify-between gap-3 shadow-[0_10px_24px_-12px_rgba(225,29,72,0.5)] transition-all min-w-0">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <span class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 text-white flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-shield-halved"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">আমরা কীভাবে ফ্রি পেমেন্ট করি?</div>
+            <p class="text-[11px] text-rose-100/90 truncate mt-0.5">স্বচ্ছ আয়ের মডেল ও নিয়ম জানুন</p>
+          </div>
+        </div>
+        <span class="w-8 h-8 rounded-full bg-white text-rose-600 flex items-center justify-center text-xs shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-arrow-right"></i>
+        </span>
+      </a>
+    </div>
   </section>
 </div>
 
