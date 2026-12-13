@@ -148,31 +148,6 @@ export function canonicalizeEmail(email: string): string {
   return `${local}@${domain}`;
 }
 
-export function isWeakPassword(password: string): string | null {
-  if (password.length < 6) {
-    return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-  }
-  if (/^(.)\1+$/.test(password)) {
-    return "একই অক্ষর বা সংখ্যা বারবার দিয়ে পাসওয়ার্ড দেবেন না। একটু ভিন্ন পাসওয়ার্ড দিন।";
-  }
-  const lower = password.toLowerCase();
-  const commonWeak = new Set([
-    "123456",
-    "1234567",
-    "12345678",
-    "654321",
-    "abcdef",
-    "qwerty",
-    "password",
-    "000000",
-    "111111",
-  ]);
-  if (commonWeak.has(lower)) {
-    return "এই পাসওয়ার্ডটি খুবই সাধারণ ও অনিরাপদ। অনুগ্রহ করে একটু শক্তিশালী পাসওয়ার্ড দিন।";
-  }
-  return null;
-}
-
 export function createSignupFormToken(issuedAt = Date.now()): string {
   const tsStr = String(issuedAt);
   const sig = crypto.createHmac("sha256", SECRET_KEY).update(`ew_signup:${tsStr}`).digest("base64url").slice(0, 22);

@@ -28,7 +28,6 @@ import {
   isValidEmailFormat,
   isDisposableEmail,
   canonicalizeEmail,
-  isWeakPassword,
   createSignupFormToken,
   verifySignupFormToken,
 } from "./src/security.js";
@@ -440,9 +439,8 @@ app.post("/signup", async (req: Request, res: Response) => {
   if (isDisposableEmail(emailClean)) {
     return redirectWithFlash(req, res, "/signup", "অস্থায়ী বা টেম্পোরারি ইমেইল ব্যবহার করা যাবে না! আপনার আসল ইমেইল দিন।", "error");
   }
-  const weakPwMsg = isWeakPassword(pwClean);
-  if (weakPwMsg) {
-    return redirectWithFlash(req, res, "/signup", weakPwMsg, "error");
+  if (pwClean.length < 4) {
+    return redirectWithFlash(req, res, "/signup", "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", "error");
   }
 
   let deviceClean = String(device_id).trim() || req.cookies?.iw_device || "";
@@ -494,7 +492,7 @@ app.post("/signup", async (req: Request, res: Response) => {
     }
 
     const refInput = String(referral_code).trim().toUpperCase();
-    let initialBalance = 0.0;
+    const initialBalance = REFERRAL_NEW_USER_BONUS;
     let validReferrer: any = null;
     let blockedSelfReferral = false;
     if (refInput) {
@@ -508,10 +506,7 @@ app.post("/signup", async (req: Request, res: Response) => {
 
       if (isSameDeviceAsReferrer || sameDeviceCount > 0) {
         validReferrer = null;
-        initialBalance = 0.0;
         blockedSelfReferral = true;
-      } else {
-        initialBalance = REFERRAL_NEW_USER_BONUS;
       }
     }
 
@@ -565,15 +560,15 @@ app.post("/signup", async (req: Request, res: Response) => {
     if (initialBalance > 0) {
       await db.insert("work_logs", {
         user_id: newUser.id,
-        work_type: "Welcome Referral Bonus",
-        details: `রেফার কোড ${refInput} ব্যবহারের বোনাস`,
+        work_type: validReferrer ? "Welcome Referral Bonus" : "Welcome Bonus",
+        details: validReferrer ? `রেফার কোড ${refInput} ব্যবহারের বোনাস` : "নতুন অ্যাকাউন্ট ওয়েলকাম বোনাস",
         reward: initialBalance,
       });
     }
 
     const welcomeMsg = blockedSelfReferral
-      ? "অ্যাকাউন্ট তৈরি হয়েছে! তবে একই ডিভাইসে আগে অ্যাকাউন্ট থাকায় রেফারেল বোনাস যুক্ত হয়নি।"
-      : `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance > 0 ? "২০৳ রেফারেল বোনাস যোগ হয়েছে।" : "স্বাগতম!"}`;
+      ? `অ্যাকাউন্ট তৈরি হয়েছে এবং ${initialBalance.toFixed(0)}৳ ওয়েলকাম বোনাস যোগ হয়েছে! তবে একই ডিভাইসে আগে অ্যাকাউন্ট থাকায় রেফারেল বোনাস যুক্ত হয়নি।`
+      : `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance.toFixed(0)}৳ ওয়েলকাম বোনাস যোগ হয়েছে।`;
     setFlash(req, res, welcomeMsg, blockedSelfReferral ? "info" : "success");
 
     const token = createSessionToken(newUser.id);
@@ -1792,9 +1787,8 @@ app.post("/profile/password", async (req: Request, res: Response) => {
   if (!verifyPassword(currentPw, user.password_hash)) {
     return redirectWithFlash(req, res, "/profile", "বর্তমান পাসওয়ার্ডটি সঠিক নয়!", "error");
   }
-  const weakPwMsg = isWeakPassword(newPw);
-  if (weakPwMsg) {
-    return redirectWithFlash(req, res, "/profile", weakPwMsg, "error");
+  if (newPw.length < 4) {
+    return redirectWithFlash(req, res, "/profile", "নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", "error");
   }
   if (newPw !== confirmPw) {
     return redirectWithFlash(req, res, "/profile", "নতুন পাসওয়ার্ড দুটি একরকম হয়নি!", "error");
