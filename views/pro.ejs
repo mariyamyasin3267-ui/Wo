@@ -299,34 +299,40 @@ const PRO_TIERS = [
   <% } %>
 </div>
 
-<!-- DYNAMIC PAYMENT GATEWAY CHECKOUT MODAL -->
-<div id="pro-checkout-modal" onclick="closeProCheckout()" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-rose-100 my-auto">
-    <!-- Dynamic Gateway Header -->
-    <div id="chk-modal-header" class="bg-gradient-to-r from-rose-600 to-rose-800 text-white p-5 flex items-center justify-between transition-colors">
+<!-- DYNAMIC PAYMENT GATEWAY CHECKOUT MODAL (SLATE & EMERALD FINTECH THEME) -->
+<div id="pro-checkout-modal" onclick="closeProCheckout()" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+    <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mt-3 sm:hidden"></div>
+    <!-- Sleek Fintech Slate Header (Not bKash Pink) -->
+    <div id="chk-modal-header" class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-5 flex items-center justify-between border-b border-slate-700/60">
       <div class="flex items-center gap-3 min-w-0">
-        <div id="chk-gw-icon-wrap" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden p-1">
-          <i class="fa-solid fa-wallet text-rose-600 text-lg"></i>
+        <div id="chk-gw-icon-wrap" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden p-1 shadow-xs">
+          <i class="fa-solid fa-shield-halved text-emerald-600 text-lg"></i>
         </div>
         <div class="min-w-0">
-          <div id="chk-gw-subtitle" class="text-[11px] font-bold opacity-90">পেমেন্ট গেটওয়ে নির্বাচন করুন</div>
-          <h3 id="chk-pkg-title" class="text-base sm:text-lg font-extrabold truncate tabular-nums">Silver Pass — ৳100</h3>
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+            <i class="fa-solid fa-lock text-[10px]"></i>
+            <span id="chk-gw-subtitle" class="truncate">নিরাপদ পেমেন্ট গেটওয়ে</span>
+          </div>
+          <h3 id="chk-pkg-title" class="text-base sm:text-lg font-extrabold text-white truncate tabular-nums">Silver Pass — ৳100</h3>
         </div>
       </div>
-      <button type="button" onclick="closeProCheckout()" aria-label="Close" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold flex items-center justify-center shrink-0">✕</button>
+      <button type="button" data-allow-rapid="true" onclick="closeProCheckout()" aria-label="Close"
+              class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-bold flex items-center justify-center shrink-0 transition-colors">✕</button>
     </div>
 
     <div class="p-5 sm:p-6 space-y-4 text-xs tabular-nums">
       <% if (payment_gateways && payment_gateways.length > 0) { %>
       <!-- Step 1: Select Admin-Enabled Payment Gateway -->
       <div class="space-y-2">
-        <label class="font-extrabold text-rose-950 block">1. পেমেন্ট মাধ্যম বেছে নিন</label>
+        <label class="font-bold text-slate-800 block">1. পেমেন্ট মাধ্যম বেছে নিন</label>
         <div id="chk-gw-tabs" class="grid grid-cols-2 sm:grid-cols-<%= Math.min(4, payment_gateways.length) %> gap-2">
           <% for (const gw of payment_gateways) { %>
           <button type="button"
                   data-gw="<%= gw.key %>"
+                  data-allow-rapid="true"
                   onclick="selectProGateway('<%= gw.key %>')"
-                  class="pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border border-rose-200 bg-white hover:bg-rose-50/60 flex items-center justify-center gap-2 font-extrabold text-rose-950 transition-all">
+                  class="pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center gap-2 font-bold text-slate-800 transition-all">
             <% if (gw.key === 'bkash') { %>
             <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-5 h-5 object-contain shrink-0" />
             <% } else if (gw.key === 'nagad') { %>
@@ -334,8 +340,8 @@ const PRO_TIERS = [
             <% } else if (gw.key === 'rocket') { %>
             <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-5 h-5 object-contain shrink-0" />
             <% } else { %>
-            <span class="w-5 h-5 rounded-md bg-amber-400 text-slate-950 flex items-center justify-center shrink-0">
-              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M12 2 6.5 7.5l2 2L12 6l3.5 3.5 2-2L12 2Zm-7.5 7.5L2.5 12l2 2 2-2-2-2.5Zm15 0-2 2.5 2 2 2-2-2-2.5ZM12 9.5 9.5 12 12 14.5 14.5 12 12 9.5Zm0 8.5-3.5-3.5-2 2L12 22l5.5-5.5-2-2L12 18Z"/></svg>
+            <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-wallet text-[11px]"></i>
             </span>
             <% } %>
             <span class="truncate"><%= gw.label %></span>
@@ -345,18 +351,18 @@ const PRO_TIERS = [
       </div>
 
       <!-- Step 2: Admin Account Box -->
-      <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2">
-        <div class="font-extrabold text-rose-950">
-          2. নিচের <span id="chk-gw-name-inline">অ্যাকাউন্টে</span> <span id="chk-amt-text" class="text-rose-700">৳100</span> পাঠান:
+      <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-2.5">
+        <div class="font-bold text-slate-800">
+          2. নিচের <span id="chk-gw-name-inline">অ্যাকাউন্টে</span> <span id="chk-amt-text" class="text-emerald-700 font-extrabold">৳100</span> পাঠান:
         </div>
-        <div class="flex items-center justify-between gap-2 bg-white border border-rose-200 rounded-xl px-3.5 py-2.5">
-          <span id="chk-gw-account" class="font-mono text-sm sm:text-base font-extrabold text-rose-950 break-all select-all">-</span>
-          <button id="copy-pg-account-btn" type="button" onclick="copyGatewayAccount()"
-                  class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 whitespace-nowrap transition-colors">
+        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-xs">
+          <span id="chk-gw-account" class="font-mono text-sm sm:text-base font-extrabold text-slate-900 break-all select-all">-</span>
+          <button id="copy-pg-account-btn" type="button" data-allow-rapid="true" onclick="copyGatewayAccount()"
+                  class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 whitespace-nowrap transition-colors">
             কপি করুন
           </button>
         </div>
-        <p id="chk-gw-instruction" class="text-[11px] text-rose-800 font-medium leading-relaxed"></p>
+        <p id="chk-gw-instruction" class="text-[11px] text-slate-600 font-medium leading-relaxed"></p>
       </div>
 
       <!-- Step 3: Submit Payment Form -->
@@ -365,33 +371,33 @@ const PRO_TIERS = [
         <input type="hidden" name="payment_method" id="chk-gw-input" value="<%= payment_gateways[0].key %>" />
 
         <div>
-          <label id="chk-sender-label" class="font-extrabold text-rose-950 block mb-1">3. আপনার প্রেরক নম্বর / ID *</label>
+          <label id="chk-sender-label" class="font-bold text-slate-800 block mb-1">3. আপনার প্রেরক নম্বর / ID *</label>
           <input id="chk-sender-input" type="text" name="sender_number" required minlength="4" autocomplete="off"
                  placeholder="01XXXXXXXXX"
-                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm font-mono font-bold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition-colors" />
         </div>
 
         <div>
-          <label id="chk-trx-label" class="font-extrabold text-rose-950 block mb-1">4. Transaction ID (TrxID) *</label>
+          <label id="chk-trx-label" class="font-bold text-slate-800 block mb-1">4. Transaction ID (TrxID) *</label>
           <input id="chk-trx-input" type="text" name="trx_id" required minlength="4" autocomplete="off"
                  placeholder="যেমন: BKA8F3X92M"
-                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm font-mono font-bold uppercase text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <span class="text-[10px] text-rose-700 font-bold mt-1 block">সতর্কতা: একই TrxID 2 বার ব্যবহার করা যাবে না।</span>
+                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm font-mono font-semibold uppercase text-slate-900 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition-colors" />
+          <span class="text-[10px] text-slate-500 font-semibold mt-1 block">সতর্কতা: একই TrxID 2 বার ব্যবহার করা যাবে না।</span>
         </div>
 
         <button type="submit" id="chk-submit-btn"
-                class="w-full min-h-[46px] bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-extrabold text-sm shadow-md transition-colors">
-          <i class="fa-solid fa-circle-check mr-1"></i> পেমেন্ট সাবমিট করুন
+                class="w-full min-h-[46px] bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm shadow-sm transition-colors">
+          <i class="fa-solid fa-circle-check mr-1.5"></i> পেমেন্ট সাবমিট করুন
         </button>
       </form>
       <% } else { %>
-      <div class="p-6 text-center space-y-3 bg-amber-50 border border-amber-200 rounded-2xl">
+      <div class="p-6 text-center space-y-3 bg-slate-50 border border-slate-200 rounded-2xl">
         <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center text-lg">
           <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
-        <div class="font-extrabold text-sm text-rose-950">বর্তমানে কোনো পেমেন্ট গেটওয়ে চালু নেই</div>
-        <p class="text-xs text-rose-800 leading-relaxed">অ্যাডমিন প্যানেল থেকে bKash, Nagad অথবা Rocket গেটওয়ে সক্রিয় করা হলে এখান থেকে পেমেন্ট করতে পারবেন।</p>
-        <a href="<%= support_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-rose-600 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">
+        <div class="font-bold text-sm text-slate-900">বর্তমানে কোনো পেমেন্ট গেটওয়ে চালু নেই</div>
+        <p class="text-xs text-slate-600 leading-relaxed">অ্যাডমিন প্যানেল থেকে পেমেন্ট গেটওয়ে সক্রিয় করা হলে এখান থেকে পেমেন্ট করতে পারবেন।</p>
+        <a href="<%= support_url %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
           সাপোর্টে যোগাযোগ করুন
         </a>
       </div>
@@ -416,8 +422,8 @@ function selectProGateway(key) {
 
   currentGatewayAccount = gw.account;
   document.getElementById("chk-gw-input").value = gw.key;
-  document.getElementById("chk-gw-subtitle").textContent = `${gw.label} পেমেন্ট গেটওয়ে`;
-  document.getElementById("chk-gw-icon-wrap").innerHTML = GW_LOGOS[gw.key] || `<i class="fa-solid fa-wallet text-rose-600"></i>`;
+  document.getElementById("chk-gw-subtitle").textContent = `${gw.label} নিরাপদ চেকআউট`;
+  document.getElementById("chk-gw-icon-wrap").innerHTML = GW_LOGOS[gw.key] || `<i class="fa-solid fa-shield-halved text-emerald-600"></i>`;
   document.getElementById("chk-gw-name-inline").textContent = gw.bnLabel;
   document.getElementById("chk-gw-account").textContent = gw.account;
   document.getElementById("chk-gw-instruction").textContent = gw.instruction;
@@ -426,14 +432,11 @@ function selectProGateway(key) {
   document.getElementById("chk-trx-label").textContent = `4. ${gw.trxLabel} *`;
   document.getElementById("chk-trx-input").placeholder = gw.trxPlaceholder;
 
-  const header = document.getElementById("chk-modal-header");
-  header.style.background = gw.accentHex;
-
   document.querySelectorAll(".pro-gw-btn").forEach((btn) => {
     const active = btn.dataset.gw === gw.key;
     btn.className = active
-      ? "pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border-2 border-rose-600 bg-rose-50 flex items-center justify-center gap-2 font-extrabold text-rose-950 transition-all shadow-sm"
-      : "pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border border-rose-200 bg-white hover:bg-rose-50/60 flex items-center justify-center gap-2 font-bold text-rose-900 transition-all";
+      ? "pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 flex items-center justify-center gap-2 font-extrabold text-slate-950 transition-all shadow-xs"
+      : "pro-gw-btn min-h-[46px] px-2.5 py-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center gap-2 font-semibold text-slate-700 transition-all";
   });
 }
 

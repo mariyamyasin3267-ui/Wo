@@ -7,6 +7,7 @@ export interface SelectOptions {
   filters?: Record<string, any>;
   order?: string;
   limit?: number;
+  offset?: number;
   single?: boolean;
 }
 
@@ -631,7 +632,8 @@ class InMemoryDB {
     if (opts.single) {
       return ordered.length > 0 ? { ...ordered[0] } : null;
     }
-    const sliced = opts.limit != null ? ordered.slice(0, opts.limit) : ordered;
+    const start = Math.max(0, Number(opts.offset || 0));
+    const sliced = opts.limit != null ? ordered.slice(start, start + opts.limit) : ordered.slice(start);
     return sliced.map((r) => ({ ...r }));
   }
 
@@ -734,8 +736,9 @@ class SupabaseRestDB {
     params.set("select", "*");
     if (opts.order) params.set("order", opts.order);
 
-    if (opts.single || opts.limit != null) {
-      params.set("limit", opts.single ? "1" : String(opts.limit));
+    if (opts.single) {
+      params.set("limit", "1");
+      if (opts.offset) params.set("offset", String(opts.offset));
       const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
         method: "GET",
         headers: this.headers(),
@@ -743,26 +746,45 @@ class SupabaseRestDB {
       });
       if (!res.ok) await this.throwRestError("select", table, res);
       const data = (await res.json()) as Row[];
-      if (opts.single) return data.length > 0 ? data[0] : null;
-      return data;
+      return data.length > 0 ? data[0] : null;
     }
 
-    const pageSize = 1000;
+    const startOffset = Math.max(0, Number(opts.offset || 0));
+    const targetLimit = opts.limit != null ? Math.max(0, Number(opts.limit)) : null;
+    if (targetLimit === 0) return [];
+
+    const maxPageSize = 1000;
     const allRows: Row[] = [];
-    for (let page = 0; page < 50; page++) {
-      const from = page * pageSize;
-      const to = from + pageSize - 1;
+    for (let page = 0; page < 200; page++) {
+      const remaining = targetLimit != null ? targetLimit - allRows.length : maxPageSize;
+      if (remaining <= 0) break;
+      const chunkSize = Math.min(maxPageSize, remaining);
+      const from = startOffset + allRows.length;
+      const to = from + chunkSize - 1;
       const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
         method: "GET",
-        headers: this.headers({ Range: `${from}-${to}` }),
+        headers: this.headers({
+          Range: `${from}-${to}`,
+          Prefer: "count=exact",
+        }),
         cache: "no-store",
       });
       if (!res.ok) await this.throwRestError("select", table, res);
       const batch = (await res.json()) as Row[];
       allRows.push(...batch);
-      if (batch.length < pageSize) break;
+      if (batch.length === 0) break;
+      if (targetLimit != null && allRows.length >= targetLimit) break;
+
+      const contentRange = res.headers.get("content-range") || "";
+      const totalStr = contentRange.split("/")[1];
+      const total = totalStr && totalStr !== "*" ? Number(totalStr) : NaN;
+      if (Number.isFinite(total)) {
+        if (startOffset + allRows.length >= total) break;
+      } else if (batch.length < chunkSize) {
+        break;
+      }
     }
-    return allRows;
+    return targetLimit != null ? allRows.slice(0, targetLimit) : allRows;
   }
 
   async insert(table: string, payload: Row): Promise<Row> {

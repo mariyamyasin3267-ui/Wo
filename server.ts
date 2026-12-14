@@ -189,8 +189,8 @@ const PAYMENT_GATEWAY_DEFS: Omit<PaymentGatewayConfig, "enabled" | "account">[] 
     senderPlaceholder: "01XXXXXXXXX",
     trxLabel: "bKash Transaction ID (TrxID)",
     trxPlaceholder: "যেমন: BKA8F3X92M",
-    accentHex: "#e2136e",
-    badgeBg: "bg-pink-50 text-pink-700 border-pink-200",
+    accentHex: "#0f172a",
+    badgeBg: "bg-slate-100 text-slate-800 border-slate-200",
   },
   {
     key: "nagad",
@@ -422,22 +422,27 @@ app.post("/signup", async (req: Request, res: Response) => {
   const nameClean = String(name).trim();
   const emailClean = String(email).trim().toLowerCase();
   const pwClean = String(password);
+  const refInput = String(referral_code || "").trim().toUpperCase();
+  const hasReferralCode = refInput.length > 0;
   const clientIp = getClientIp(req);
 
-  if (String(website_url || "").trim() !== "") {
-    return redirectWithFlash(req, res, "/signup", "অবৈধ অনুরোধ পাওয়া গেছে। আবার চেষ্টা করুন।", "error");
+  if (hasReferralCode) {
+    if (String(website_url || "").trim() !== "") {
+      return redirectWithFlash(req, res, "/signup", "অবৈধ অনুরোধ পাওয়া গেছে। আবার চেষ্টা করুন।", "error");
+    }
+    if (!verifySignupFormToken(String(form_token || ""), 0)) {
+      return redirectWithFlash(req, res, "/signup", "সিকিউরিটি যাচাই ব্যর্থ হয়েছে। অনুগ্রহ করে পেজটি রিলোড করে আবার চেষ্টা করুন।", "error");
+    }
+    if (isDisposableEmail(emailClean)) {
+      return redirectWithFlash(req, res, "/signup", "অস্থায়ী বা টেম্পোরারি ইমেইল ব্যবহার করা যাবে না! আপনার আসল ইমেইল দিন।", "error");
+    }
   }
-  if (!verifySignupFormToken(String(form_token || ""))) {
-    return redirectWithFlash(req, res, "/signup", "সিকিউরিটি যাচাই ব্যর্থ হয়েছে। অনুগ্রহ করে পেজটি রিলোড করে আবার চেষ্টা করুন।", "error");
-  }
+
   if (nameClean.length < 2) {
     return redirectWithFlash(req, res, "/signup", "অনুগ্রহ করে আপনার সঠিক নাম লিখুন।", "error");
   }
   if (!isValidEmailFormat(emailClean)) {
     return redirectWithFlash(req, res, "/signup", "সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।", "error");
-  }
-  if (isDisposableEmail(emailClean)) {
-    return redirectWithFlash(req, res, "/signup", "অস্থায়ী বা টেম্পোরারি ইমেইল ব্যবহার করা যাবে না! আপনার আসল ইমেইল দিন।", "error");
   }
   if (pwClean.length < 4) {
     return redirectWithFlash(req, res, "/signup", "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", "error");
@@ -451,12 +456,12 @@ app.post("/signup", async (req: Request, res: Response) => {
   }
   const lockTokenClean = String(lock_token || req.cookies?.iw_lock_token || "").trim();
 
-  if (clientIp) {
+  if (hasReferralCode && clientIp) {
     const nowMs = Date.now();
     const recentSignups = (signupIpHistory.get(clientIp) || []).filter((t) => nowMs - t < 15 * 60_000);
-    if (recentSignups.length >= 4) {
+    if (recentSignups.length >= 10) {
       signupIpHistory.set(clientIp, recentSignups);
-      return redirectWithFlash(req, res, "/signup", "অল্প সময়ের মধ্যে অনেকগুলো অ্যাকাউন্ট তৈরি করা হয়েছে। অনুগ্রহ করে ১৫ মিনিট পর চেষ্টা করুন।", "error");
+      return redirectWithFlash(req, res, "/signup", "অল্প সময়ের মধ্যে অনেকগুলো অ্যাকাউন্ট তৈরি করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।", "error");
     }
   }
 
@@ -466,36 +471,37 @@ app.post("/signup", async (req: Request, res: Response) => {
     if (existingEmail) {
       return redirectWithFlash(req, res, "/signup", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট তৈরি করা হয়েছে।", "error");
     }
-    const allUsers = await db.select("users");
-    const hasCanonicalDup = allUsers.some((u: any) => canonicalizeEmail(String(u.email || "")) === canonicalNew);
-    if (hasCanonicalDup) {
-      return redirectWithFlash(req, res, "/signup", "এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা আছে।", "error");
-    }
 
-    const sameDeviceMap = new Map<number, any>();
-    for (const u of allUsers) {
-      const matchDev = deviceClean && u.device_id && String(u.device_id) === deviceClean;
-      const matchLock = lockTokenClean && u.lock_token && String(u.lock_token) === lockTokenClean;
-      if (matchDev || matchLock) {
-        sameDeviceMap.set(Number(u.id), u);
-      }
-    }
-    const sameDeviceCount = sameDeviceMap.size;
-    if (sameDeviceCount >= 2) {
-      return redirectWithFlash(
-        req,
-        res,
-        "/signup",
-        "নিরাপত্তার স্বার্থে একটি ডিভাইস থেকে সর্বোচ্চ ২টি অ্যাকাউন্ট খোলা যায়। অনুগ্রহ করে আগের অ্যাকাউন্টে লগইন করুন।",
-        "error"
-      );
-    }
-
-    const refInput = String(referral_code).trim().toUpperCase();
     const initialBalance = REFERRAL_NEW_USER_BONUS;
     let validReferrer: any = null;
     let blockedSelfReferral = false;
-    if (refInput) {
+
+    if (hasReferralCode) {
+      const allUsers = await db.select("users");
+      const hasCanonicalDup = allUsers.some((u: any) => canonicalizeEmail(String(u.email || "")) === canonicalNew);
+      if (hasCanonicalDup) {
+        return redirectWithFlash(req, res, "/signup", "এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা আছে।", "error");
+      }
+
+      const sameDeviceMap = new Map<number, any>();
+      for (const u of allUsers) {
+        const matchDev = deviceClean && u.device_id && String(u.device_id) === deviceClean;
+        const matchLock = lockTokenClean && u.lock_token && String(u.lock_token) === lockTokenClean;
+        if (matchDev || matchLock) {
+          sameDeviceMap.set(Number(u.id), u);
+        }
+      }
+      const sameDeviceCount = sameDeviceMap.size;
+      if (sameDeviceCount >= 5) {
+        return redirectWithFlash(
+          req,
+          res,
+          "/signup",
+          "নিরাপত্তার স্বার্থে একটি ডিভাইস থেকে রেফার কোডসহ সর্বোচ্চ ৫টি অ্যাকাউন্ট খোলা যায়।",
+          "error"
+        );
+      }
+
       validReferrer = await db.select("users", { filters: { referral_code: refInput }, single: true });
       if (!validReferrer) {
         return redirectWithFlash(req, res, "/signup", "ভুল রেফারেল কোড দেওয়া হয়েছে!", "error");
@@ -504,7 +510,7 @@ app.post("/signup", async (req: Request, res: Response) => {
         (validReferrer.device_id && validReferrer.device_id === deviceClean) ||
         (lockTokenClean && validReferrer.lock_token && validReferrer.lock_token === lockTokenClean);
 
-      if (isSameDeviceAsReferrer || sameDeviceCount > 0) {
+      if (isSameDeviceAsReferrer) {
         validReferrer = null;
         blockedSelfReferral = true;
       }
@@ -532,7 +538,7 @@ app.post("/signup", async (req: Request, res: Response) => {
       avatar_url: null,
     });
 
-    if (clientIp) {
+    if (hasReferralCode && clientIp) {
       const nowMs = Date.now();
       const recent = (signupIpHistory.get(clientIp) || []).filter((t) => nowMs - t < 15 * 60_000);
       recent.push(nowMs);
@@ -567,7 +573,7 @@ app.post("/signup", async (req: Request, res: Response) => {
     }
 
     const welcomeMsg = blockedSelfReferral
-      ? `অ্যাকাউন্ট তৈরি হয়েছে এবং ${initialBalance.toFixed(0)}৳ ওয়েলকাম বোনাস যোগ হয়েছে! তবে একই ডিভাইসে আগে অ্যাকাউন্ট থাকায় রেফারেল বোনাস যুক্ত হয়নি।`
+      ? `অ্যাকাউন্ট তৈরি হয়েছে এবং ${initialBalance.toFixed(0)}৳ ওয়েলকাম বোনাস যোগ হয়েছে! তবে একই ডিভাইসে রেফারার অ্যাকাউন্ট থাকায় রেফারেল বোনাস যুক্ত হয়নি।`
       : `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance.toFixed(0)}৳ ওয়েলকাম বোনাস যোগ হয়েছে।`;
     setFlash(req, res, welcomeMsg, blockedSelfReferral ? "info" : "success");
 
@@ -604,7 +610,7 @@ app.post("/login", async (req: Request, res: Response) => {
     loginFailureMap.set(failKey, {
       count: nextCount,
       firstAt: prev.firstAt,
-      lockedUntil: nextCount >= 5 ? nowMs + 5 * 60_000 : 0,
+      lockedUntil: nextCount >= 8 ? nowMs + 3 * 60_000 : 0,
     });
     return redirectWithFlash(req, res, "/login", "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়!", "error");
   }
@@ -1133,12 +1139,20 @@ app.get("/work/typing", async (req: Request, res: Response) => {
     db.select("typing_tasks", { filters: { is_active: "true" }, order: "id.desc" }),
     db.select("typing_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
   ]);
-  const blocked = new Set(userSubs.filter((s: any) => ["pending", "approved"].includes(s.status)).map((s: any) => s.typing_task_id));
-  const rejected = new Set(userSubs.filter((s: any) => s.status === "rejected").map((s: any) => s.typing_task_id));
+  const blocked = new Set(
+    userSubs
+      .filter((s: any) => ["pending", "approved"].includes(String(s.status || "").toLowerCase()))
+      .map((s: any) => Number(s.typing_task_id))
+  );
+  const rejected = new Set(
+    userSubs
+      .filter((s: any) => String(s.status || "").toLowerCase() === "rejected")
+      .map((s: any) => Number(s.typing_task_id))
+  );
 
   const tasks = allTasks
-    .filter((t: any) => !blocked.has(t.id))
-    .map((t: any) => ({ ...t, was_rejected: rejected.has(t.id) }));
+    .filter((t: any) => !blocked.has(Number(t.id)))
+    .map((t: any) => ({ ...t, was_rejected: rejected.has(Number(t.id)) }));
 
   res.render("work_typing", { ...baseCtx(req, res, user, "work"), tasks });
 });
@@ -1151,7 +1165,7 @@ app.get("/work/typing/:taskId", async (req: Request, res: Response) => {
   if (!task || !task.is_active) return redirectWithFlash(req, res, "/work/typing", "টাইপিং টাস্কটি পাওয়া যায়নি!", "error");
 
   const userSubs = await db.select("typing_submissions", { filters: { user_id: user.id } });
-  if (userSubs.some((s: any) => s.typing_task_id === taskId && ["pending", "approved"].includes(s.status))) {
+  if (userSubs.some((s: any) => Number(s.typing_task_id) === taskId && ["pending", "approved"].includes(String(s.status || "").toLowerCase()))) {
     return redirectWithFlash(req, res, "/work/typing", "এই টাইপিং কাজটি ইতিমধ্যেই জমা দেওয়া হয়েছে!", "info");
   }
   res.render("work_typing_detail", { ...baseCtx(req, res, user, "work"), task });
@@ -2938,17 +2952,40 @@ app.get("/admin/t", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [tasks, allSubs, allUsers] = await Promise.all([
+  const statusReq = String(req.query.status || "pending");
+  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
+  const perPage = 500;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+
+  const [tasks, pendingCount, approvedCount, rejectedCount, allUsers] = await Promise.all([
     db.select("typing_tasks", { order: "id.desc" }),
-    db.select("typing_submissions", { order: "created_at.asc,id.asc", limit: 200 }),
+    safeCount("typing_submissions", { status: "pending" }),
+    safeCount("typing_submissions", { status: "approved" }),
+    safeCount("typing_submissions", { status: "rejected" }),
     safeSelect("users"),
   ]);
+
+  const counts = {
+    pending: pendingCount,
+    approved: approvedCount,
+    rejected: rejectedCount,
+    all: pendingCount + approvedCount + rejectedCount,
+  };
+  const totalFiltered = counts[statusFilter as keyof typeof counts] || 0;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const subsPage = await db.select("typing_submissions", {
+    ...(statusFilter !== "all" ? { filters: { status: statusFilter } } : {}),
+    order: statusFilter === "pending" ? "created_at.asc,id.asc" : "created_at.desc,id.desc",
+    limit: perPage,
+    offset: (currentPage - 1) * perPage,
+  });
+
   const taskMap = Object.fromEntries(tasks.map((t: any) => [t.id, t]));
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
 
-  const statusReq = String(req.query.status || "pending");
-  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
-  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+  const filtered = subsPage.map((s: any) => ({
     ...s,
     task_title: taskMap[s.typing_task_id]?.title || `Typing #${s.typing_task_id}`,
     task_image: taskMap[s.typing_task_id]?.image_url,
@@ -2960,14 +2997,15 @@ app.get("/admin/t", async (req: Request, res: Response) => {
     ...baseCtx(req, res, user, "admin"),
     tasks,
     submissions: filtered,
-    pending_count: allSubs.filter((s: any) => s.status === "pending").length,
-    counts: {
-      pending: allSubs.filter((s: any) => s.status === "pending").length,
-      approved: allSubs.filter((s: any) => s.status === "approved").length,
-      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
-      all: allSubs.length,
-    },
+    pending_count: pendingCount,
+    counts,
     status_filter: statusFilter,
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: totalFiltered,
+      total_pages: totalPages,
+    },
     next_auto_title: `Typing #${nextNum}`,
   });
 });
@@ -3003,6 +3041,27 @@ app.post("/admin/t/task/add", upload.single("typing_image"), async (req: Request
   }
   await db.insert("typing_tasks", { title: finalTitle, image_url: imgUrl, reward: Number(req.body.reward || 10), is_active: true });
   return redirectWithFlash(req, res, "/admin/t", `'${finalTitle}' সফলভাবে পাবলিশ হয়েছে!`, "success");
+});
+
+app.post("/admin/t/task/:taskId/edit", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
+  const taskId = Number(req.params.taskId);
+  const title = String(req.body.title || "").trim();
+  const reward = Number(req.body.reward || 10);
+  const imageUrl = String(req.body.image_url || "").trim();
+  if (!title || !imageUrl) return redirectWithFlash(req, res, "/admin/t", "সব তথ্য সঠিকভাবে দিন!", "error");
+  await db.update("typing_tasks", { id: taskId }, { title, reward, image_url: imageUrl });
+  return redirectWithFlash(req, res, "/admin/t", `'${title}' আপডেট হয়েছে!`, "success");
+});
+
+app.post("/admin/t/task/:taskId/toggle", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
+  const taskId = Number(req.params.taskId);
+  const row = await db.select("typing_tasks", { filters: { id: taskId }, single: true });
+  if (row) await db.update("typing_tasks", { id: taskId }, { is_active: !Boolean(row.is_active) });
+  return redirectWithFlash(req, res, "/admin/t", "টাইপিং টাস্ক স্ট্যাটাস পরিবর্তন হয়েছে।", "info");
 });
 
 app.post("/admin/t/task/:taskId/delete", async (req: Request, res: Response) => {
