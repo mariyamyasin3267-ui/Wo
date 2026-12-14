@@ -2153,15 +2153,16 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   const todayStr = bdNow.toISOString().slice(0, 10);
   const yesterdayStr = new Date(bdNow.getTime() - 86400_000).toISOString().slice(0, 10);
 
-  const [allUsers, microSubs, igSubs, fbSubs, jobSubs, typingSubs, payouts, imgbbKeys, microTasks, notices, reviews, contacts] =
+  const [allUsers, microSubs, igSubs, fbSubs, jobSubs, typingSubs, workLogs, payouts, imgbbKeys, microTasks, notices, reviews, contacts] =
     await Promise.all([
       safeSelect("users"),
-      db.select("task_submissions", { filters: { status: "pending" } }).catch(() => []),
-      db.select("ig_submissions", { filters: { status: "pending" } }).catch(() => []),
-      db.select("fb_submissions", { filters: { status: "pending" } }).catch(() => []),
-      db.select("job_submissions", { filters: { status: "pending" } }).catch(() => []),
-      db.select("typing_submissions", { filters: { status: "pending" } }).catch(() => []),
-      db.select("payouts", { filters: { status: "pending" } }).catch(() => []),
+      safeSelect("task_submissions"),
+      safeSelect("ig_submissions"),
+      safeSelect("fb_submissions"),
+      safeSelect("job_submissions"),
+      safeSelect("typing_submissions"),
+      safeSelect("work_logs"),
+      safeSelect("payouts"),
       safeSelect("imgbb_keys"),
       safeSelect("tasks"),
       safeSelect("notices"),
@@ -2172,15 +2173,14 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   const calcStats = (rows: any[]) => {
     let tCnt = 0, tAmt = 0, yCnt = 0, yAmt = 0, pendCnt = 0, totAmt = 0;
     for (const r of rows) {
-      if (String(r.status || "").toLowerCase() !== "pending") continue;
       const d = isoToBdDate(r.created_at);
       const amt = Number(r.reward || 0);
       totAmt += amt;
-      pendCnt++;
+      if (r.status === "pending") pendCnt++;
       if (d === todayStr) { tCnt++; tAmt += amt; }
       else if (d === yesterdayStr) { yCnt++; yAmt += amt; }
     }
-    return { total: pendCnt, total_amt: totAmt, today_cnt: tCnt, today_amt: tAmt, yest_cnt: yCnt, yest_amt: yAmt, pending: pendCnt };
+    return { total: rows.length, total_amt: totAmt, today_cnt: tCnt, today_amt: tAmt, yest_cnt: yCnt, yest_amt: yAmt, pending: pendCnt };
   };
 
   const stMicro = calcStats(microSubs);
@@ -2188,7 +2188,7 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   const stFb = calcStats(fbSubs);
   const stJob = calcStats(jobSubs);
   const stTyping = calcStats(typingSubs);
-  const pendingPayoutRows = payouts.filter((p: any) => String(p.status || "").toLowerCase() === "pending");
+  const stLogs = calcStats(workLogs);
 
   res.render("admin_status", {
     ...baseCtx(req, res, user, "admin"),
@@ -2203,12 +2203,12 @@ app.get("/admin/status", async (req: Request, res: Response) => {
       total_earned: allUsers.reduce((s: number, u: any) => s + Number(u.total_earned || 0), 0),
     },
     tasks_summary: {
-      today_cnt: stMicro.today_cnt + stIg.today_cnt + stFb.today_cnt + stJob.today_cnt + stTyping.today_cnt,
-      today_amt: stMicro.today_amt + stIg.today_amt + stFb.today_amt + stJob.today_amt + stTyping.today_amt,
-      yest_cnt: stMicro.yest_cnt + stIg.yest_cnt + stFb.yest_cnt + stJob.yest_cnt + stTyping.yest_cnt,
-      yest_amt: stMicro.yest_amt + stIg.yest_amt + stFb.yest_amt + stJob.yest_amt + stTyping.yest_amt,
-      total_cnt: stMicro.total + stIg.total + stFb.total + stJob.total + stTyping.total,
-      total_amt: stMicro.total_amt + stIg.total_amt + stFb.total_amt + stJob.total_amt + stTyping.total_amt,
+      today_cnt: stMicro.today_cnt + stIg.today_cnt + stFb.today_cnt + stJob.today_cnt + stTyping.today_cnt + stLogs.today_cnt,
+      today_amt: stMicro.today_amt + stIg.today_amt + stFb.today_amt + stJob.today_amt + stTyping.today_amt + stLogs.today_amt,
+      yest_cnt: stMicro.yest_cnt + stIg.yest_cnt + stFb.yest_cnt + stJob.yest_cnt + stTyping.yest_cnt + stLogs.yest_cnt,
+      yest_amt: stMicro.yest_amt + stIg.yest_amt + stFb.yest_amt + stJob.yest_amt + stTyping.yest_amt + stLogs.yest_amt,
+      total_cnt: stMicro.total + stIg.total + stFb.total + stJob.total + stTyping.total + stLogs.total,
+      total_amt: stMicro.total_amt + stIg.total_amt + stFb.total_amt + stJob.total_amt + stTyping.total_amt + stLogs.total_amt,
     },
     breakdown: [
       { name: "Micro Tasks", icon: "fa-list-check", data: stMicro },
@@ -2216,11 +2216,14 @@ app.get("/admin/status", async (req: Request, res: Response) => {
       { name: "FB Farm", icon: "fa-facebook", data: stFb },
       { name: "IG Farm", icon: "fa-instagram", data: stIg },
       { name: "Typing Tasks", icon: "fa-keyboard", data: stTyping },
+      { name: "Coin Sprint & Logs", icon: "fa-person-running", data: stLogs },
     ],
     payout_stats: {
-      today_amt: pendingPayoutRows.filter((p: any) => isoToBdDate(p.created_at) === todayStr).reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
-      pending_amt: pendingPayoutRows.reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
-      pending_cnt: pendingPayoutRows.length,
+      today_amt: payouts.filter((p: any) => isoToBdDate(p.created_at) === todayStr).reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+      paid_amt: payouts.filter((p: any) => p.status === "paid").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+      pending_amt: payouts.filter((p: any) => p.status === "pending").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+      pending_cnt: payouts.filter((p: any) => p.status === "pending").length,
+      total_cnt: payouts.length,
     },
     system_stats: {
       active_micro_tasks: microTasks.filter((t: any) => t.is_active).length,
