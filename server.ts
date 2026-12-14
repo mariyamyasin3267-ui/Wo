@@ -14,6 +14,9 @@ import {
   REFERRAL_WITHDRAW_BONUS_RATE,
   OFFICIAL_CHANNEL_URL,
   SUPPORT_URL,
+  SECRET_KEY,
+  SUPABASE_URL,
+  SUPABASE_SERVICE_KEY,
 } from "./src/config.js";
 import { db } from "./src/db.js";
 import { uploadWithLoadBalancer } from "./src/imgbb.js";
@@ -22,7 +25,8 @@ import {
   verifyPassword,
   generateReferralCode,
   createSessionToken,
-  decodeSessionToken,
+  decodeSessionTokenDetails,
+  SESSION_DURATION_MS,
   setFlash,
   popFlashes,
   isValidEmailFormat,
@@ -244,13 +248,101 @@ async function getPaymentGateways(): Promise<PaymentGatewayConfig[]> {
 
 // ---------------- HELPERS ----------------
 
-async function getCurrentUser(req: Request): Promise<Record<string, any> | null> {
+const SESSION_RENEW_THRESHOLD_MS = 15 * 24 * 60 * 60 * 1000;
+let cachedSharedSessionSecret: { value: string; fetchedAt: number } | null = null;
+let sharedSessionSecretPromise: Promise<string | null> | null = null;
+
+function getStaticFallbackSecrets(): string[] {
+  const rawPrev = String(process.env.PREVIOUS_SECRET_KEYS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return Array.from(new Set([SECRET_KEY, ...rawPrev].map((s) => String(s || "").trim()).filter(Boolean)));
+}
+
+async function getSharedSessionSecret(): Promise<string | null> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return null;
+  const now = Date.now();
+  if (cachedSharedSessionSecret && now - cachedSharedSessionSecret.fetchedAt < 5 * 60_000) {
+    return cachedSharedSessionSecret.value;
+  }
+  if (sharedSessionSecretPromise) return sharedSessionSecretPromise;
+
+  sharedSessionSecretPromise = (async () => {
+    try {
+      const existing = await db.select("site_settings", {
+        filters: { key: "session_signing_secret" },
+        single: true,
+      });
+      const existingVal = String(existing?.value || "").trim();
+      if (existingVal.length >= 16) {
+        cachedSharedSessionSecret = { value: existingVal, fetchedAt: Date.now() };
+        return existingVal;
+      }
+
+      const generated = crypto.randomBytes(32).toString("hex");
+      try {
+        await db.insert("site_settings", { key: "session_signing_secret", value: generated });
+        cachedSharedSessionSecret = { value: generated, fetchedAt: Date.now() };
+        return generated;
+      } catch {
+        const raced = await db.select("site_settings", {
+          filters: { key: "session_signing_secret" },
+          single: true,
+        });
+        const racedVal = String(raced?.value || "").trim();
+        if (racedVal.length >= 16) {
+          cachedSharedSessionSecret = { value: racedVal, fetchedAt: Date.now() };
+          return racedVal;
+        }
+      }
+    } catch {}
+    return null;
+  })().finally(() => {
+    sharedSessionSecretPromise = null;
+  });
+
+  return sharedSessionSecretPromise;
+}
+
+async function getSessionSecrets(): Promise<{ primary: string; all: string[] }> {
+  const shared = await getSharedSessionSecret();
+  const fallbacks = getStaticFallbackSecrets();
+  const primary = shared || fallbacks[0] || SECRET_KEY;
+  const all = Array.from(new Set([primary, ...fallbacks]));
+  return { primary, all };
+}
+
+function isRequestHttps(req: Request): boolean {
+  const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  return req.secure || proto === "https";
+}
+
+function setAuthCookie(req: Request, res: Response, token: string): void {
+  res.cookie("iw_auth", token, {
+    httpOnly: true,
+    secure: isRequestHttps(req),
+    maxAge: SESSION_DURATION_MS,
+    sameSite: "lax",
+    path: "/",
+  });
+}
+
+async function getCurrentUser(req: Request, res?: Response): Promise<Record<string, any> | null> {
   const token = req.cookies?.iw_auth;
   if (!token) return null;
-  const uid = decodeSessionToken(token);
-  if (!uid) return null;
+  const { primary, all } = await getSessionSecrets();
+  const decoded = decodeSessionTokenDetails(token, all);
+  if (!decoded) return null;
   try {
-    return await db.select("users", { filters: { id: uid }, single: true });
+    const user = await db.select("users", { filters: { id: decoded.uid }, single: true });
+    if (!user) return null;
+    const targetRes = res || req.res;
+    const needsRefresh = !decoded.matchedPrimary || decoded.exp - Date.now() < SESSION_RENEW_THRESHOLD_MS;
+    if (targetRes && !targetRes.headersSent && needsRefresh) {
+      setAuthCookie(req, targetRes, createSessionToken(Number(user.id), primary));
+    }
+    return user;
   } catch {
     return null;
   }
@@ -405,7 +497,8 @@ app.get("/signup", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (user) return res.redirect(303, "/home");
   const ref = String(req.query.ref || "");
-  res.render("signup", { ...baseCtx(req, res, null, "signup"), ref_code: ref, form_token: createSignupFormToken() });
+  const { primary } = await getSessionSecrets();
+  res.render("signup", { ...baseCtx(req, res, null, "signup"), ref_code: ref, form_token: createSignupFormToken(Date.now(), primary) });
 });
 
 app.post("/signup", async (req: Request, res: Response) => {
@@ -430,7 +523,8 @@ app.post("/signup", async (req: Request, res: Response) => {
     if (String(website_url || "").trim() !== "") {
       return redirectWithFlash(req, res, "/signup", "অবৈধ অনুরোধ পাওয়া গেছে। আবার চেষ্টা করুন।", "error");
     }
-    if (!verifySignupFormToken(String(form_token || ""), 0)) {
+    const { all } = await getSessionSecrets();
+    if (!verifySignupFormToken(String(form_token || ""), 0, 24 * 60 * 60 * 1000, all)) {
       return redirectWithFlash(req, res, "/signup", "সিকিউরিটি যাচাই ব্যর্থ হয়েছে। অনুগ্রহ করে পেজটি রিলোড করে আবার চেষ্টা করুন।", "error");
     }
     if (isDisposableEmail(emailClean)) {
@@ -577,10 +671,11 @@ app.post("/signup", async (req: Request, res: Response) => {
       : `অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! ${initialBalance.toFixed(0)}৳ ওয়েলকাম বোনাস যোগ হয়েছে।`;
     setFlash(req, res, welcomeMsg, blockedSelfReferral ? "info" : "success");
 
-    const token = createSessionToken(newUser.id);
-    res.cookie("iw_auth", token, { httpOnly: true, maxAge: 14 * 86400_000, sameSite: "lax" });
-    res.cookie("iw_device", deviceClean, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-    res.cookie("iw_lock_token", newLockToken, { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
+    const { primary } = await getSessionSecrets();
+    const token = createSessionToken(Number(newUser.id), primary);
+    setAuthCookie(req, res, token);
+    res.cookie("iw_device", deviceClean, { maxAge: 5 * 365 * 86400_000, sameSite: "lax", path: "/" });
+    res.cookie("iw_lock_token", newLockToken, { maxAge: 5 * 365 * 86400_000, sameSite: "lax", path: "/" });
     return res.redirect(303, "/home");
   });
 });
@@ -617,15 +712,16 @@ app.post("/login", async (req: Request, res: Response) => {
 
   loginFailureMap.delete(failKey);
   setFlash(req, res, `স্বাগতম, ${user.name}!`, "success");
-  res.cookie("iw_auth", createSessionToken(user.id), { httpOnly: true, maxAge: 14 * 86400_000, sameSite: "lax" });
-  if (user.device_id) res.cookie("iw_device", String(user.device_id), { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
-  if (user.lock_token) res.cookie("iw_lock_token", String(user.lock_token), { maxAge: 5 * 365 * 86400_000, sameSite: "lax" });
+  const { primary } = await getSessionSecrets();
+  setAuthCookie(req, res, createSessionToken(Number(user.id), primary));
+  if (user.device_id) res.cookie("iw_device", String(user.device_id), { maxAge: 5 * 365 * 86400_000, sameSite: "lax", path: "/" });
+  if (user.lock_token) res.cookie("iw_lock_token", String(user.lock_token), { maxAge: 5 * 365 * 86400_000, sameSite: "lax", path: "/" });
   return res.redirect(303, "/home");
 });
 
 app.get("/logout", (req: Request, res: Response) => {
   setFlash(req, res, "সফলভাবে লগআউট সম্পন্ন হয়েছে।", "info");
-  res.clearCookie("iw_auth");
+  res.clearCookie("iw_auth", { path: "/", httpOnly: true, sameSite: "lax", secure: isRequestHttps(req) });
   return res.redirect(303, "/login");
 });
 
