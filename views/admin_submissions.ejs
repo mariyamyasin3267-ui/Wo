@@ -11,20 +11,11 @@
     <a href="/admin" class="bg-white border border-rose-200 px-4 py-2 rounded-full text-xs font-bold text-rose-900">← মেইন অ্যাডমিন</a>
   </div>
 
-  <!-- Filter Tabs -->
-  <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold">
-    <a href="/admin/submiton?status=pending" class="px-4 py-2 rounded-full shrink-0 <% if (status_filter == 'pending') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
+  <!-- Pending Badge -->
+  <div class="flex items-center gap-2 text-xs font-bold">
+    <span class="px-4 py-2 rounded-full bg-rose-600 text-white shadow">
       Pending (<%= counts.pending %>)
-    </a>
-    <a href="/admin/submiton?status=approved" class="px-4 py-2 rounded-full shrink-0 <% if (status_filter == 'approved') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
-      Approved (<%= counts.approved %>)
-    </a>
-    <a href="/admin/submiton?status=rejected" class="px-4 py-2 rounded-full shrink-0 <% if (status_filter == 'rejected') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
-      Rejected (<%= counts.rejected %>)
-    </a>
-    <a href="/admin/submiton?status=all" class="px-4 py-2 rounded-full shrink-0 <% if (status_filter == 'all') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
-      All (<%= counts.all %>)
-    </a>
+    </span>
   </div>
 
   <!-- Smart Bulk Action Bar (Shown on Pending / All) -->
@@ -91,11 +82,8 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="font-extrabold text-sm text-rose-950"><%= s.task_title %></span>
             <span class="bg-rose-100 text-rose-900 px-2 py-0.5 rounded-full text-[10px] font-bold">৳<%= Number((s.reward) || 0).toFixed(2) %></span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold
-              <% if (s.status == 'approved') { %>bg-green-100 text-green-800
-              <% } else if (s.status == 'rejected') { %>bg-red-100 text-red-700
-              <% } else { %>bg-amber-100 text-amber-800<% } %>">
-              <%= s.status.toUpperCase() %>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+              PENDING
             </span>
           </div>
 
@@ -134,7 +122,7 @@
     </div>
     <% } } else { %>
     <div class="soft-card rounded-3xl p-8 text-center text-sm font-bold text-rose-600">
-      এই ফিল্টারে কোনো সাবমিশন নেই।
+      কোনো Pending সাবমিশন নেই।
     </div>
     <% } %>
   </div>

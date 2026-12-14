@@ -2153,16 +2153,15 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   const todayStr = bdNow.toISOString().slice(0, 10);
   const yesterdayStr = new Date(bdNow.getTime() - 86400_000).toISOString().slice(0, 10);
 
-  const [allUsers, microSubs, igSubs, fbSubs, jobSubs, typingSubs, workLogs, payouts, imgbbKeys, microTasks, notices, reviews, contacts] =
+  const [allUsers, microSubs, igSubs, fbSubs, jobSubs, typingSubs, payouts, imgbbKeys, microTasks, notices, reviews, contacts] =
     await Promise.all([
       safeSelect("users"),
-      safeSelect("task_submissions"),
-      safeSelect("ig_submissions"),
-      safeSelect("fb_submissions"),
-      safeSelect("job_submissions"),
-      safeSelect("typing_submissions"),
-      safeSelect("work_logs"),
-      safeSelect("payouts"),
+      db.select("task_submissions", { filters: { status: "pending" } }).catch(() => []),
+      db.select("ig_submissions", { filters: { status: "pending" } }).catch(() => []),
+      db.select("fb_submissions", { filters: { status: "pending" } }).catch(() => []),
+      db.select("job_submissions", { filters: { status: "pending" } }).catch(() => []),
+      db.select("typing_submissions", { filters: { status: "pending" } }).catch(() => []),
+      db.select("payouts", { filters: { status: "pending" } }).catch(() => []),
       safeSelect("imgbb_keys"),
       safeSelect("tasks"),
       safeSelect("notices"),
@@ -2173,14 +2172,15 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   const calcStats = (rows: any[]) => {
     let tCnt = 0, tAmt = 0, yCnt = 0, yAmt = 0, pendCnt = 0, totAmt = 0;
     for (const r of rows) {
+      if (String(r.status || "").toLowerCase() !== "pending") continue;
       const d = isoToBdDate(r.created_at);
       const amt = Number(r.reward || 0);
       totAmt += amt;
-      if (r.status === "pending") pendCnt++;
+      pendCnt++;
       if (d === todayStr) { tCnt++; tAmt += amt; }
       else if (d === yesterdayStr) { yCnt++; yAmt += amt; }
     }
-    return { total: rows.length, total_amt: totAmt, today_cnt: tCnt, today_amt: tAmt, yest_cnt: yCnt, yest_amt: yAmt, pending: pendCnt };
+    return { total: pendCnt, total_amt: totAmt, today_cnt: tCnt, today_amt: tAmt, yest_cnt: yCnt, yest_amt: yAmt, pending: pendCnt };
   };
 
   const stMicro = calcStats(microSubs);
@@ -2188,7 +2188,7 @@ app.get("/admin/status", async (req: Request, res: Response) => {
   const stFb = calcStats(fbSubs);
   const stJob = calcStats(jobSubs);
   const stTyping = calcStats(typingSubs);
-  const stLogs = calcStats(workLogs);
+  const pendingPayoutRows = payouts.filter((p: any) => String(p.status || "").toLowerCase() === "pending");
 
   res.render("admin_status", {
     ...baseCtx(req, res, user, "admin"),
@@ -2203,12 +2203,12 @@ app.get("/admin/status", async (req: Request, res: Response) => {
       total_earned: allUsers.reduce((s: number, u: any) => s + Number(u.total_earned || 0), 0),
     },
     tasks_summary: {
-      today_cnt: stMicro.today_cnt + stIg.today_cnt + stFb.today_cnt + stJob.today_cnt + stTyping.today_cnt + stLogs.today_cnt,
-      today_amt: stMicro.today_amt + stIg.today_amt + stFb.today_amt + stJob.today_amt + stTyping.today_amt + stLogs.today_amt,
-      yest_cnt: stMicro.yest_cnt + stIg.yest_cnt + stFb.yest_cnt + stJob.yest_cnt + stTyping.yest_cnt + stLogs.yest_cnt,
-      yest_amt: stMicro.yest_amt + stIg.yest_amt + stFb.yest_amt + stJob.yest_amt + stTyping.yest_amt + stLogs.yest_amt,
-      total_cnt: stMicro.total + stIg.total + stFb.total + stJob.total + stTyping.total + stLogs.total,
-      total_amt: stMicro.total_amt + stIg.total_amt + stFb.total_amt + stJob.total_amt + stTyping.total_amt + stLogs.total_amt,
+      today_cnt: stMicro.today_cnt + stIg.today_cnt + stFb.today_cnt + stJob.today_cnt + stTyping.today_cnt,
+      today_amt: stMicro.today_amt + stIg.today_amt + stFb.today_amt + stJob.today_amt + stTyping.today_amt,
+      yest_cnt: stMicro.yest_cnt + stIg.yest_cnt + stFb.yest_cnt + stJob.yest_cnt + stTyping.yest_cnt,
+      yest_amt: stMicro.yest_amt + stIg.yest_amt + stFb.yest_amt + stJob.yest_amt + stTyping.yest_amt,
+      total_cnt: stMicro.total + stIg.total + stFb.total + stJob.total + stTyping.total,
+      total_amt: stMicro.total_amt + stIg.total_amt + stFb.total_amt + stJob.total_amt + stTyping.total_amt,
     },
     breakdown: [
       { name: "Micro Tasks", icon: "fa-list-check", data: stMicro },
@@ -2216,14 +2216,11 @@ app.get("/admin/status", async (req: Request, res: Response) => {
       { name: "FB Farm", icon: "fa-facebook", data: stFb },
       { name: "IG Farm", icon: "fa-instagram", data: stIg },
       { name: "Typing Tasks", icon: "fa-keyboard", data: stTyping },
-      { name: "Coin Sprint & Logs", icon: "fa-person-running", data: stLogs },
     ],
     payout_stats: {
-      today_amt: payouts.filter((p: any) => isoToBdDate(p.created_at) === todayStr).reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
-      paid_amt: payouts.filter((p: any) => p.status === "paid").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
-      pending_amt: payouts.filter((p: any) => p.status === "pending").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
-      pending_cnt: payouts.filter((p: any) => p.status === "pending").length,
-      total_cnt: payouts.length,
+      today_amt: pendingPayoutRows.filter((p: any) => isoToBdDate(p.created_at) === todayStr).reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+      pending_amt: pendingPayoutRows.reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+      pending_cnt: pendingPayoutRows.length,
     },
     system_stats: {
       active_micro_tasks: microTasks.filter((t: any) => t.is_active).length,
@@ -2240,33 +2237,31 @@ app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Respon
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [allPayouts, allUsers] = await Promise.all([db.select("payouts", { order: "created_at.desc" }), safeSelect("users")]);
+  const [pendingPayoutsRaw, allUsers] = await Promise.all([
+    db.select("payouts", { filters: { status: "pending" }, order: "created_at.desc" }),
+    safeSelect("users"),
+  ]);
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
-  const activePayouts = allPayouts.filter((p: any) => String(p.status || "").toLowerCase() !== "rejected");
-  const statusReq = String(req.query.status || "pending").toLowerCase();
-  const statusFilter = ["pending", "paid", "all"].includes(statusReq) ? statusReq : "pending";
-  const filtered = (statusFilter === "all" ? activePayouts : activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === statusFilter)).map((p: any) => {
-    const u = userMap[p.user_id] || {};
-    return {
-      ...p,
-      status: String(p.status || "pending").toLowerCase(),
-      user_name: u.name || `User #${p.user_id}`,
-      user_email: u.email || "",
-      formatted_date: String(p.created_at || "").slice(0, 16).replace("T", " "),
-    };
-  });
+  const pendingPayouts = pendingPayoutsRaw
+    .filter((p: any) => String(p.status || "").toLowerCase() === "pending")
+    .map((p: any) => {
+      const u = userMap[p.user_id] || {};
+      return {
+        ...p,
+        status: "pending",
+        user_name: u.name || `User #${p.user_id}`,
+        user_email: u.email || "",
+        formatted_date: String(p.created_at || "").slice(0, 16).replace("T", " "),
+      };
+    });
 
   res.render("admin_withdraw", {
     ...baseCtx(req, res, user, "admin"),
-    payouts: filtered,
+    payouts: pendingPayouts,
     counts: {
-      all: activePayouts.length,
-      pending: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "pending").length,
-      paid: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "paid").length,
+      pending: pendingPayouts.length,
     },
-    status_filter: statusFilter,
-    pending_total_amt: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "pending").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
-    paid_total_amt: activePayouts.filter((p: any) => String(p.status || "pending").toLowerCase() === "paid").reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+    pending_total_amt: pendingPayouts.reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
   });
 });
 
@@ -2329,17 +2324,17 @@ app.post("/admin/withdrew/:payoutId/proof", upload.single("proof_image"), async 
 
   const { url, apiError } = await extractWithdrawProofUrl(req);
   if (apiError) {
-    return redirectWithFlash(req, res, "/admin/withdrew?status=paid", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে আবার চেষ্টা করুন।", "error");
+    return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ আপলোড করা যায়নি (Error 304)। অনুগ্রহ করে আবার চেষ্টা করুন।", "error");
   }
   if (!url) {
-    return redirectWithFlash(req, res, "/admin/withdrew?status=paid", "অনুগ্রহ করে প্রুফ ছবি অথবা ইমেজ লিংক দিন!", "error");
+    return redirectWithFlash(req, res, "/admin/withdrew", "অনুগ্রহ করে প্রুফ ছবি অথবা ইমেজ লিংক দিন!", "error");
   }
   try {
     await db.update("payouts", { id: payoutId }, { proof_image_url: url });
   } catch {
-    return redirectWithFlash(req, res, "/admin/withdrew?status=paid", "পেমেন্ট প্রুফ সংরক্ষণ করা যায়নি।", "error");
+    return redirectWithFlash(req, res, "/admin/withdrew", "পেমেন্ট প্রুফ সংরক্ষণ করা যায়নি।", "error");
   }
-  return redirectWithFlash(req, res, "/admin/withdrew?status=paid", `#EW-PAY-${payoutId} এর পেমেন্ট প্রুফ যুক্ত হয়েছে!`, "success");
+  return redirectWithFlash(req, res, "/admin/withdrew", `#EW-PAY-${payoutId} এর পেমেন্ট প্রুফ যুক্ত হয়েছে!`, "success");
 });
 
 app.post("/admin/withdrew/:payoutId/:action", upload.single("proof_image"), async (req: Request, res: Response) => {
@@ -2886,17 +2881,16 @@ app.get(["/admin/submiton", "/admin/submissions"], async (req: Request, res: Res
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [allSubs, allTasks, allUsers] = await Promise.all([
-    db.select("task_submissions", { order: "created_at.desc", limit: 300 }),
+  const [pendingSubs, pendingCount, allTasks, allUsers] = await Promise.all([
+    db.select("task_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
+    safeCount("task_submissions", { status: "pending" }),
     safeSelect("tasks"),
     safeSelect("users"),
   ]);
   const taskMap = Object.fromEntries(allTasks.map((t: any) => [t.id, t]));
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
 
-  const statusReq = String(req.query.status || "pending");
-  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
-  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+  const filtered = pendingSubs.map((s: any) => ({
     ...s,
     task_title: taskMap[s.task_id]?.title || `Task #${s.task_id}`,
     task_category: taskMap[s.task_id]?.category || "Micro Task",
@@ -2907,12 +2901,8 @@ app.get(["/admin/submiton", "/admin/submissions"], async (req: Request, res: Res
     ...baseCtx(req, res, user, "admin"),
     submissions: filtered,
     counts: {
-      all: allSubs.length,
-      pending: allSubs.filter((s: any) => s.status === "pending").length,
-      approved: allSubs.filter((s: any) => s.status === "approved").length,
-      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
+      pending: pendingCount,
     },
-    status_filter: statusFilter,
   });
 });
 
@@ -3048,32 +3038,24 @@ app.get("/admin/t", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const statusReq = String(req.query.status || "pending");
-  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
   const perPage = 500;
   const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
 
-  const [tasks, pendingCount, approvedCount, rejectedCount, allUsers] = await Promise.all([
+  const [tasks, pendingCount, allUsers] = await Promise.all([
     db.select("typing_tasks", { order: "id.desc" }),
     safeCount("typing_submissions", { status: "pending" }),
-    safeCount("typing_submissions", { status: "approved" }),
-    safeCount("typing_submissions", { status: "rejected" }),
     safeSelect("users"),
   ]);
 
   const counts = {
     pending: pendingCount,
-    approved: approvedCount,
-    rejected: rejectedCount,
-    all: pendingCount + approvedCount + rejectedCount,
   };
-  const totalFiltered = counts[statusFilter as keyof typeof counts] || 0;
-  const totalPages = Math.max(1, Math.ceil(totalFiltered / perPage));
+  const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
   const currentPage = Math.min(requestedPage, totalPages);
 
   const subsPage = await db.select("typing_submissions", {
-    ...(statusFilter !== "all" ? { filters: { status: statusFilter } } : {}),
-    order: statusFilter === "pending" ? "created_at.asc,id.asc" : "created_at.desc,id.desc",
+    filters: { status: "pending" },
+    order: "created_at.asc,id.asc",
     limit: perPage,
     offset: (currentPage - 1) * perPage,
   });
@@ -3095,11 +3077,10 @@ app.get("/admin/t", async (req: Request, res: Response) => {
     submissions: filtered,
     pending_count: pendingCount,
     counts,
-    status_filter: statusFilter,
     pagination: {
       page: currentPage,
       per_page: perPage,
-      total: totalFiltered,
+      total: pendingCount,
       total_pages: totalPages,
     },
     next_auto_title: `Typing #${nextNum}`,
@@ -3203,17 +3184,16 @@ app.get("/admin/ig", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [igRateRaw, allSubs, allUsers] = await Promise.all([
+  const [igRateRaw, pendingSubs, pendingCount, allUsers] = await Promise.all([
     getSettingValue("ig_rate", "25"),
-    db.select("ig_submissions", { order: "created_at.desc", limit: 300 }),
+    db.select("ig_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
+    safeCount("ig_submissions", { status: "pending" }),
     safeSelect("users"),
   ]);
   const igRate = Math.max(1, Number(igRateRaw) || 25);
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
 
-  const statusReq = String(req.query.status || "pending");
-  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
-  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+  const filtered = pendingSubs.map((s: any) => ({
     ...s,
     user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
     user_email: userMap[s.user_id]?.email || "",
@@ -3224,12 +3204,8 @@ app.get("/admin/ig", async (req: Request, res: Response) => {
     ig_rate: igRate,
     submissions: filtered,
     counts: {
-      pending: allSubs.filter((s: any) => s.status === "pending").length,
-      approved: allSubs.filter((s: any) => s.status === "approved").length,
-      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
-      all: allSubs.length,
+      pending: pendingCount,
     },
-    status_filter: statusFilter,
   });
 });
 
@@ -3280,17 +3256,16 @@ app.get("/admin/fb", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [fbRateRaw, allSubs, allUsers] = await Promise.all([
+  const [fbRateRaw, pendingSubs, pendingCount, allUsers] = await Promise.all([
     getSettingValue("fb_rate", "30"),
-    db.select("fb_submissions", { order: "created_at.desc", limit: 300 }),
+    db.select("fb_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
+    safeCount("fb_submissions", { status: "pending" }),
     safeSelect("users"),
   ]);
   const fbRate = Math.max(1, Number(fbRateRaw) || 30);
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
 
-  const statusReq = String(req.query.status || "pending");
-  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
-  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+  const filtered = pendingSubs.map((s: any) => ({
     ...s,
     user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
     user_email: userMap[s.user_id]?.email || "",
@@ -3301,12 +3276,8 @@ app.get("/admin/fb", async (req: Request, res: Response) => {
     fb_rate: fbRate,
     submissions: filtered,
     counts: {
-      pending: allSubs.filter((s: any) => s.status === "pending").length,
-      approved: allSubs.filter((s: any) => s.status === "approved").length,
-      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
-      all: allSubs.length,
+      pending: pendingCount,
     },
-    status_filter: statusFilter,
   });
 });
 
@@ -3357,17 +3328,16 @@ app.get("/admin/job", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [jobs, allSubs, allUsers] = await Promise.all([
+  const [jobs, pendingSubs, pendingCount, allUsers] = await Promise.all([
     db.select("job_posts", { order: "id.desc" }),
-    db.select("job_submissions", { order: "created_at.desc", limit: 300 }),
+    db.select("job_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
+    safeCount("job_submissions", { status: "pending" }),
     safeSelect("users"),
   ]);
   const jobMap = Object.fromEntries(jobs.map((j: any) => [j.id, j]));
   const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
 
-  const statusReq = String(req.query.status || "pending");
-  const statusFilter = ["pending", "approved", "rejected", "all"].includes(statusReq) ? statusReq : "pending";
-  const filtered = (statusFilter === "all" ? allSubs : allSubs.filter((s: any) => s.status === statusFilter)).map((s: any) => ({
+  const filtered = pendingSubs.map((s: any) => ({
     ...s,
     job_title: jobMap[s.job_id]?.title || `Job #${s.job_id}`,
     user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
@@ -3379,12 +3349,8 @@ app.get("/admin/job", async (req: Request, res: Response) => {
     jobs,
     submissions: filtered,
     counts: {
-      pending: allSubs.filter((s: any) => s.status === "pending").length,
-      approved: allSubs.filter((s: any) => s.status === "approved").length,
-      rejected: allSubs.filter((s: any) => s.status === "rejected").length,
-      all: allSubs.length,
+      pending: pendingCount,
     },
-    status_filter: statusFilter,
   });
 });
 
@@ -3681,7 +3647,7 @@ app.get("/admin/pro", async (req: Request, res: Response) => {
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
   const [orders, users, paymentGateways] = await Promise.all([
-    db.select("pro_orders", { order: "id.desc" }),
+    db.select("pro_orders", { filters: { status: "pending" }, order: "id.desc" }),
     db.select("users"),
     getPaymentGateways(),
   ]);

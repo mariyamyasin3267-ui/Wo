@@ -63,13 +63,8 @@
   <!-- Submissions Review Queue -->
   <section class="soft-card rounded-3xl p-5 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="font-extrabold text-sm text-rose-950">স্ক্রিনশট সাবমিশন রিভিউ (<%= (submissions || []).length %>)</h2>
-      <div class="flex flex-wrap gap-1.5 text-xs font-bold">
-        <a href="/admin/job?status=pending" class="px-3 py-1.5 rounded-lg <%= status_filter === 'pending' ? 'bg-rose-600 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">Pending (<%= counts.pending %>)</a>
-        <a href="/admin/job?status=approved" class="px-3 py-1.5 rounded-lg <%= status_filter === 'approved' ? 'bg-emerald-600 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">Approved (<%= counts.approved %>)</a>
-        <a href="/admin/job?status=rejected" class="px-3 py-1.5 rounded-lg <%= status_filter === 'rejected' ? 'bg-red-600 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">Rejected (<%= counts.rejected %>)</a>
-        <a href="/admin/job?status=all" class="px-3 py-1.5 rounded-lg <%= status_filter === 'all' ? 'bg-rose-950 text-white' : 'bg-white border border-rose-200 text-rose-900' %>">All (<%= counts.all %>)</a>
-      </div>
+      <h2 class="font-extrabold text-sm text-rose-950">Pending স্ক্রিনশট সাবমিশন রিভিউ</h2>
+      <span class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">Pending (<%= counts.pending %>)</span>
     </div>
 
     <% if (submissions && submissions.length > 0) { %>
@@ -84,7 +79,7 @@
           </div>
           <div class="text-right shrink-0 tabular-nums">
             <div class="font-extrabold text-sm text-rose-600">৳<%= Number(s.reward || 0).toFixed(2) %></div>
-            <div class="text-[11px] font-bold uppercase <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-600' %>"><%= s.status %></div>
+            <div class="text-[11px] font-bold uppercase text-amber-600">PENDING</div>
           </div>
         </div>
 
@@ -112,7 +107,7 @@
       <% } %>
     </div>
     <% } else { %>
-    <p class="text-xs text-rose-600 text-center py-4">এই ফিল্টারে কোনো Job Poster সাবমিশন নেই।</p>
+    <p class="text-xs text-rose-600 text-center py-4">কোনো Pending Job Poster সাবমিশন নেই।</p>
     <% } %>
   </section>
 

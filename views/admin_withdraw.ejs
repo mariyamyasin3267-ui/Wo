@@ -15,35 +15,16 @@
       </div>
       <div>
         <h1 class="text-xl font-extrabold text-rose-950">Withdraw Management</h1>
-        <p class="text-xs text-rose-600">Pending ও Paid উইথড্র ম্যানেজ করুন এবং পেমেন্ট প্রুফ আপলোড করুন</p>
+        <p class="text-xs text-rose-600">Pending উইথড্র রিকুয়েস্টগুলো ম্যানেজ করুন ও পেমেন্ট প্রুফ আপলোড করুন</p>
       </div>
     </div>
     <a href="/admin" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition-colors whitespace-nowrap">← অ্যাডমিন</a>
   </div>
 
-  <!-- Summary Strip -->
-  <div class="grid grid-cols-2 gap-3 text-center text-xs tabular-nums">
-    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 shadow-sm">
-      <div class="text-amber-800 font-bold">Pending (<%= counts.pending %> টি)</div>
-      <div class="text-xl font-extrabold text-amber-700 mt-0.5">৳<%= Number((pending_total_amt) || 0).toFixed(2) %></div>
-    </div>
-    <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4 shadow-sm">
-      <div class="text-rose-800 font-bold">Paid (<%= counts.paid %> টি)</div>
-      <div class="text-xl font-extrabold text-rose-600 mt-0.5">৳<%= Number((paid_total_amt) || 0).toFixed(2) %></div>
-    </div>
-  </div>
-
-  <!-- Filter Tabs -->
-  <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-extrabold">
-    <a href="/admin/withdrew?status=pending" class="px-4 py-2 rounded-xl shrink-0 whitespace-nowrap <% if (status_filter == 'pending') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
-      Pending (<%= counts.pending %>)
-    </a>
-    <a href="/admin/withdrew?status=paid" class="px-4 py-2 rounded-xl shrink-0 whitespace-nowrap <% if (status_filter == 'paid') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
-      Paid (<%= counts.paid %>)
-    </a>
-    <a href="/admin/withdrew?status=all" class="px-4 py-2 rounded-xl shrink-0 whitespace-nowrap <% if (status_filter == 'all') { %>bg-rose-600 text-white shadow<% } else { %>bg-white border border-rose-200 text-rose-900<% } %>">
-      All Active (<%= counts.all %>)
-    </a>
+  <!-- Pending Summary Strip -->
+  <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 shadow-sm flex items-center justify-between text-xs tabular-nums">
+    <div class="text-amber-900 font-extrabold">Pending উইথড্র (<%= counts.pending %> টি)</div>
+    <div class="text-xl font-extrabold text-amber-700">৳<%= Number((pending_total_amt) || 0).toFixed(2) %></div>
   </div>
 
   <!-- Withdraw Requests List -->
@@ -70,8 +51,8 @@
               <span aria-hidden="true" class="text-rose-300">·</span>
               <span class="font-mono text-[11px] font-bold text-rose-900">#EW-PAY-<%= p.id %></span>
               <span aria-hidden="true" class="text-rose-300">·</span>
-              <span class="text-[11px] font-extrabold uppercase <%= stLower == 'paid' ? 'text-emerald-700' : 'text-amber-700' %>">
-                <%= stLower.toUpperCase() %>
+              <span class="text-[11px] font-extrabold uppercase text-amber-700">
+                PENDING
               </span>
             </div>
             <div class="font-bold text-rose-900 truncate"><%= p.user_name %> (#<%= p.user_id %>) · <span class="text-rose-600"><%= p.user_email %></span></div>
@@ -94,7 +75,6 @@
           </button>
         </div>
 
-        <% if (stLower == 'pending') { %>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button"
                   data-id="<%= p.id %>"
@@ -113,32 +93,11 @@
             </button>
           </form>
         </div>
-        <% } else if (stLower == 'paid') { %>
-        <div class="flex flex-wrap items-center gap-2">
-          <% if (p.proof_image_url) { %>
-          <button type="button" data-proof="<%= p.proof_image_url %>" onclick="openAdminProofLightbox(this)"
-                  class="min-h-[38px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-xl font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap">
-            <i class="fa-solid fa-image"></i> প্রুফ দেখুন
-          </button>
-          <% } %>
-          <button type="button"
-                  data-id="<%= p.id %>"
-                  data-mode="proof"
-                  data-name="<%= p.user_name %>"
-                  data-method="<%= p.method %>"
-                  data-account="<%= p.account_number %>"
-                  data-amount="<%= Number((p.amount) || 0).toFixed(2) %>"
-                  onclick="openApprovePayoutModal(this)"
-                  class="min-h-[38px] bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 px-3.5 py-1.5 rounded-xl font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap">
-            <i class="fa-solid fa-upload"></i> <%= p.proof_image_url ? 'প্রুফ পরিবর্তন' : 'প্রুফ আপলোড' %>
-          </button>
-        </div>
-        <% } %>
       </div>
     </div>
     <% } } else { %>
     <div class="bg-white border border-rose-200/80 rounded-2xl p-8 text-center text-sm font-bold text-rose-600 shadow-sm">
-      এই ফিল্টারে কোনো উইথড্র রিকুয়েস্ট নেই।
+      কোনো Pending উইথড্র রিকুয়েস্ট নেই।
     </div>
     <% } %>
   </div>

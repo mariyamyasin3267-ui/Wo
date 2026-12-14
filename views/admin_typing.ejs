@@ -20,23 +20,15 @@
   </div>
 
   <!-- Quick Summary Strip -->
-  <% const cnt = (typeof counts !== 'undefined' && counts) ? counts : ({'all':0,'pending':0,'approved':0,'rejected':0}); %>
-  <div class="grid grid-cols-4 gap-2 text-center text-xs">
+  <% const cnt = (typeof counts !== 'undefined' && counts) ? counts : ({'pending':0}); %>
+  <div class="grid grid-cols-2 gap-3 text-center text-xs">
     <div class="soft-card rounded-2xl p-3">
       <div class="text-lg font-extrabold text-rose-950"><%= tasks.length %></div>
       <div class="text-[10px] font-bold text-rose-600">মোট টাস্ক</div>
     </div>
     <div class="soft-card rounded-2xl p-3 bg-amber-50/70 border-amber-200">
       <div class="text-lg font-extrabold text-amber-700"><%= cnt.pending %></div>
-      <div class="text-[10px] font-bold text-amber-800">Pending</div>
-    </div>
-    <div class="soft-card rounded-2xl p-3 bg-rose-50/70 border-rose-200">
-      <div class="text-lg font-extrabold text-rose-600"><%= cnt.approved %></div>
-      <div class="text-[10px] font-bold text-rose-800">Approved</div>
-    </div>
-    <div class="soft-card rounded-2xl p-3 bg-red-50/60 border-red-200">
-      <div class="text-lg font-extrabold text-red-600"><%= cnt.rejected %></div>
-      <div class="text-[10px] font-bold text-red-700">Rejected</div>
+      <div class="text-[10px] font-bold text-amber-800">Pending সাবমিশন</div>
     </div>
   </div>
 
@@ -87,24 +79,13 @@
 
   <!-- Typing Submissions Review Section -->
   <div class="soft-card rounded-3xl p-5 space-y-4">
-    <h2 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
-      <i class="fa-solid fa-list-check text-rose-600"></i> টাইপিং সাবমিশন লিস্ট
-    </h2>
-
-    <!-- Filter Tabs -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold">
-      <a href="/admin/t?status=pending" class="px-3.5 py-1.5 rounded-full shrink-0 <% if (status_filter == 'pending') { %>bg-rose-600 text-white<% } else { %>bg-rose-50 text-rose-900<% } %>">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-extrabold text-sm text-rose-950 flex items-center gap-2">
+        <i class="fa-solid fa-list-check text-rose-600"></i> Pending টাইপিং সাবমিশন
+      </h2>
+      <span class="px-3.5 py-1.5 rounded-full bg-rose-600 text-white text-xs font-bold tabular-nums">
         Pending (<%= cnt.pending %>)
-      </a>
-      <a href="/admin/t?status=approved" class="px-3.5 py-1.5 rounded-full shrink-0 <% if (status_filter == 'approved') { %>bg-rose-600 text-white<% } else { %>bg-rose-50 text-rose-900<% } %>">
-        Approved (<%= cnt.approved %>)
-      </a>
-      <a href="/admin/t?status=rejected" class="px-3.5 py-1.5 rounded-full shrink-0 <% if (status_filter == 'rejected') { %>bg-rose-600 text-white<% } else { %>bg-rose-50 text-rose-900<% } %>">
-        Rejected (<%= cnt.rejected %>)
-      </a>
-      <a href="/admin/t?status=all" class="px-3.5 py-1.5 rounded-full shrink-0 <% if (status_filter == 'all') { %>bg-rose-600 text-white<% } else { %>bg-rose-50 text-rose-900<% } %>">
-        All (<%= cnt.all %>)
-      </a>
+      </span>
     </div>
 
     <div class="space-y-3 text-xs">
@@ -118,11 +99,8 @@
             </div>
           </div>
 
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold
-            <% if (s.status == 'approved') { %>bg-green-100 text-green-800
-            <% } else if (s.status == 'rejected') { %>bg-red-100 text-red-700
-            <% } else { %>bg-amber-100 text-amber-800<% } %>">
-            <%= s.status.toUpperCase() %>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+            PENDING
           </span>
         </div>
 
@@ -152,7 +130,7 @@
         </div>
       </div>
       <% } } else { %>
-      <p class="text-rose-600 text-center py-6 font-bold">এই ফিল্টারে কোনো টাইপিং সাবমিশন নেই।</p>
+      <p class="text-rose-600 text-center py-6 font-bold">কোনো Pending টাইপিং সাবমিশন নেই।</p>
       <% } %>
     </div>
 
@@ -162,10 +140,10 @@
       <span class="text-rose-700">পৃষ্ঠা <%= pg.page %> / <%= pg.total_pages %> (মোট <%= pg.total %> টি)</span>
       <div class="flex items-center gap-2">
         <% if (pg.page > 1) { %>
-        <a href="/admin/t?status=<%= status_filter %>&page=<%= pg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
+        <a href="/admin/t?page=<%= pg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
         <% } %>
         <% if (pg.page < pg.total_pages) { %>
-        <a href="/admin/t?status=<%= status_filter %>&page=<%= pg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
+        <a href="/admin/t?page=<%= pg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
         <% } %>
       </div>
     </div>

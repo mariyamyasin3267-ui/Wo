@@ -35,25 +35,12 @@
     </form>
   </section>
 
-  <!-- Filter Tabs -->
-  <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-    <a href="/admin/ig?status=pending" class="px-4 py-2 rounded-xl <%= status_filter === 'pending' ? 'bg-rose-600 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
-      Pending (<%= counts.pending %>)
-    </a>
-    <a href="/admin/ig?status=approved" class="px-4 py-2 rounded-xl <%= status_filter === 'approved' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
-      Approved (<%= counts.approved %>)
-    </a>
-    <a href="/admin/ig?status=rejected" class="px-4 py-2 rounded-xl <%= status_filter === 'rejected' ? 'bg-red-600 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
-      Rejected (<%= counts.rejected %>)
-    </a>
-    <a href="/admin/ig?status=all" class="px-4 py-2 rounded-xl <%= status_filter === 'all' ? 'bg-rose-950 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900' %>">
-      All (<%= counts.all %>)
-    </a>
-  </div>
-
   <!-- Submissions List -->
   <section class="soft-card rounded-3xl p-5 space-y-3">
-    <h2 class="font-extrabold text-sm text-rose-950">IG সাবমিশন তালিকা (<%= (submissions || []).length %>)</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-extrabold text-sm text-rose-950">Pending IG সাবমিশন তালিকা</h2>
+      <span class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold tabular-nums">Pending (<%= counts.pending %>)</span>
+    </div>
 
     <% if (submissions && submissions.length > 0) { %>
     <div class="space-y-3 text-xs">
@@ -66,7 +53,7 @@
           </div>
           <div class="text-right tabular-nums">
             <div class="font-extrabold text-base text-rose-600">৳<%= Number(s.reward || 0).toFixed(2) %></div>
-            <div class="text-[11px] font-bold uppercase <%= s.status === 'approved' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-600' : 'text-amber-600' %>"><%= s.status %></div>
+            <div class="text-[11px] font-bold uppercase text-amber-600">PENDING</div>
           </div>
         </div>
 
@@ -110,7 +97,7 @@
       <% } %>
     </div>
     <% } else { %>
-    <p class="text-xs text-rose-600 text-center py-6">এই ফিল্টারে কোনো IG সাবমিশন পাওয়া যায়নি।</p>
+    <p class="text-xs text-rose-600 text-center py-6">কোনো Pending IG সাবমিশন পাওয়া যায়নি।</p>
     <% } %>
   </section>
 </div>

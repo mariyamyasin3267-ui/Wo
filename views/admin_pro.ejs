@@ -47,8 +47,8 @@
   <!-- Pro Orders Table / Cards -->
   <section class="bg-white rounded-3xl border border-rose-200/80 overflow-hidden shadow-sm">
     <div class="px-5 py-4 border-b border-rose-100 flex items-center justify-between">
-      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">Pro প্যাকেজ পেমেন্ট রিকুয়েস্টসমূহ</h2>
-      <span class="text-xs font-bold text-rose-600 tabular-nums">মোট <%= (orders || []).length %>টি</span>
+      <h2 class="font-extrabold text-sm sm:text-base text-rose-950">Pending Pro প্যাকেজ পেমেন্ট রিকুয়েস্টসমূহ</h2>
+      <span class="text-xs font-bold text-rose-600 tabular-nums">Pending <%= (orders || []).length %>টি</span>
     </div>
 
     <% if (orders && orders.length > 0) { %>
@@ -59,9 +59,8 @@
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="font-extrabold text-sm text-rose-950"><%= o.package_name %> (৳<%= Number(o.amount || 0).toFixed(0) %>)</span>
             <span class="font-bold text-rose-700">· <%= o.payment_method || 'bKash' %></span>
-            <span class="font-extrabold px-2 py-0.5 rounded-md text-[10px] uppercase
-              <% if (o.status === 'approved') { %>bg-emerald-100 text-emerald-800<% } else if (o.status === 'rejected') { %>bg-red-100 text-red-700<% } else { %>bg-amber-100 text-amber-800<% } %>">
-              <%= o.status %>
+            <span class="font-extrabold px-2 py-0.5 rounded-md text-[10px] uppercase bg-amber-100 text-amber-800">
+              PENDING
             </span>
           </div>
           <div class="text-xs text-rose-800 font-semibold">
@@ -93,7 +92,7 @@
     </div>
     <% } else { %>
     <div class="p-8 text-center text-xs text-rose-600 font-semibold">
-      এখনো কোনো Pro প্যাকেজ পেমেন্ট রিকুয়েস্ট আসেনি।
+      কোনো Pending Pro প্যাকেজ পেমেন্ট রিকুয়েস্ট নেই।
     </div>
     <% } %>
   </section>
