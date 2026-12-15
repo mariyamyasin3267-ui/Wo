@@ -2261,7 +2261,21 @@ app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Respon
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const pendingPayoutsRaw = await db.select("payouts", { filters: { status: "pending" }, order: "created_at.desc" });
+  const perPage = 50;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const [pendingCount, pendingAmountRows] = await Promise.all([
+    safeCount("payouts", { status: "pending" }),
+    db.select("payouts", { filters: { status: "pending" }, columns: "amount" }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const pendingPayoutsRaw = await db.select("payouts", {
+    filters: { status: "pending" },
+    order: "created_at.desc,id.desc",
+    limit: perPage,
+    offset: (currentPage - 1) * perPage,
+  });
   const pendingOnly = pendingPayoutsRaw.filter((p: any) => String(p.status || "").toLowerCase() === "pending");
   const userMap = await fetchLookupMapByIds("users", pendingOnly.map((p: any) => p.user_id), "id,name,email");
   const pendingPayouts = pendingOnly.map((p: any) => {
@@ -2275,13 +2289,21 @@ app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Respon
     };
   });
 
+  const pendingTotalAmt = pendingAmountRows.reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+
   res.render("admin_withdraw", {
     ...baseCtx(req, res, user, "admin"),
     payouts: pendingPayouts,
     counts: {
-      pending: pendingPayouts.length,
+      pending: pendingCount,
     },
-    pending_total_amt: pendingPayouts.reduce((s: number, p: any) => s + Number(p.amount || 0), 0),
+    pending_total_amt: pendingTotalAmt,
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: pendingCount,
+      total_pages: totalPages,
+    },
   });
 });
 
@@ -2901,7 +2923,7 @@ app.get(["/admin/submiton", "/admin/submissions"], async (req: Request, res: Res
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const perPage = 60;
+  const perPage = 50;
   const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
   const pendingCount = await safeCount("task_submissions", { status: "pending" });
   const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
@@ -2952,7 +2974,7 @@ app.post("/admin/submiton/bulk", async (req: Request, res: Response) => {
       : rawSelected
       ? [Number(rawSelected)].filter((n) => Number.isFinite(n) && n > 0)
       : [];
-    const batchLimit = Math.max(1, Math.min(Number(req.body.batch_limit || 60), 500));
+    const batchLimit = Math.max(1, Math.min(Number(req.body.batch_limit || 50), 500));
     const randomReject = Math.max(0, Number(req.body.random_reject ?? 5));
     const mode = String(req.body.mode || "smart_bulk");
 
@@ -3093,8 +3115,8 @@ app.get("/admin/t", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const perPage = 40;
-  const taskPerPage = 24;
+  const perPage = 50;
+  const taskPerPage = 50;
   const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
   const requestedTaskPage = Math.max(1, Math.floor(Number(req.query.task_page || 1)) || 1);
 
@@ -3263,11 +3285,21 @@ app.get("/admin/ig", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [igRateRaw, pendingSubs, pendingCount] = await Promise.all([
+  const perPage = 50;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const [igRateRaw, pendingCount] = await Promise.all([
     getSettingValue("ig_rate", "25"),
-    db.select("ig_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 100 }),
     safeCount("ig_submissions", { status: "pending" }),
   ]);
+  const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const pendingSubs = await db.select("ig_submissions", {
+    filters: { status: "pending" },
+    order: "created_at.desc,id.desc",
+    limit: perPage,
+    offset: (currentPage - 1) * perPage,
+  });
   const igRate = Math.max(1, Number(igRateRaw) || 25);
   const userMap = await fetchLookupMapByIds("users", pendingSubs.map((s: any) => s.user_id), "id,name,email");
 
@@ -3283,6 +3315,12 @@ app.get("/admin/ig", async (req: Request, res: Response) => {
     submissions: filtered,
     counts: {
       pending: pendingCount,
+    },
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: pendingCount,
+      total_pages: totalPages,
     },
   });
 });
@@ -3334,11 +3372,21 @@ app.get("/admin/fb", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [fbRateRaw, pendingSubs, pendingCount] = await Promise.all([
+  const perPage = 50;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const [fbRateRaw, pendingCount] = await Promise.all([
     getSettingValue("fb_rate", "30"),
-    db.select("fb_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 100 }),
     safeCount("fb_submissions", { status: "pending" }),
   ]);
+  const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const pendingSubs = await db.select("fb_submissions", {
+    filters: { status: "pending" },
+    order: "created_at.desc,id.desc",
+    limit: perPage,
+    offset: (currentPage - 1) * perPage,
+  });
   const fbRate = Math.max(1, Number(fbRateRaw) || 30);
   const userMap = await fetchLookupMapByIds("users", pendingSubs.map((s: any) => s.user_id), "id,name,email");
 
@@ -3354,6 +3402,12 @@ app.get("/admin/fb", async (req: Request, res: Response) => {
     submissions: filtered,
     counts: {
       pending: pendingCount,
+    },
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: pendingCount,
+      total_pages: totalPages,
     },
   });
 });
@@ -3405,8 +3459,8 @@ app.get("/admin/job", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const perPage = 24;
-  const jobPerPage = 20;
+  const perPage = 50;
+  const jobPerPage = 50;
   const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
   const requestedJobPage = Math.max(1, Math.floor(Number(req.query.job_page || 1)) || 1);
 
@@ -3767,10 +3821,21 @@ app.get("/admin/pro", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [orders, paymentGateways] = await Promise.all([
-    db.select("pro_orders", { filters: { status: "pending" }, order: "id.desc", limit: 100 }),
+  const perPage = 50;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const [pendingCount, paymentGateways] = await Promise.all([
+    safeCount("pro_orders", { status: "pending" }),
     getPaymentGateways(),
   ]);
+  const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const orders = await db.select("pro_orders", {
+    filters: { status: "pending" },
+    order: "id.desc",
+    limit: perPage,
+    offset: (currentPage - 1) * perPage,
+  });
   const userMap = await fetchLookupMapByIds("users", orders.map((o: any) => o.user_id), "id,name,email");
 
   const enrichedOrders = orders.map((o: any) => ({
@@ -3782,6 +3847,15 @@ app.get("/admin/pro", async (req: Request, res: Response) => {
   res.render("admin_pro", {
     ...baseCtx(req, res, user, "admin"),
     orders: enrichedOrders,
+    counts: {
+      pending: pendingCount,
+    },
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: pendingCount,
+      total_pages: totalPages,
+    },
     payment_gateways: paymentGateways,
   });
 });

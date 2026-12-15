@@ -48,7 +48,7 @@
   <section class="bg-white rounded-3xl border border-rose-200/80 overflow-hidden shadow-sm">
     <div class="px-5 py-4 border-b border-rose-100 flex items-center justify-between">
       <h2 class="font-extrabold text-sm sm:text-base text-rose-950">Pending Pro প্যাকেজ পেমেন্ট রিকুয়েস্টসমূহ</h2>
-      <span class="text-xs font-bold text-rose-600 tabular-nums">Pending <%= (orders || []).length %>টি</span>
+      <span class="text-xs font-bold text-rose-600 tabular-nums">Pending <%= (typeof counts !== 'undefined' && counts) ? counts.pending : (orders || []).length %>টি</span>
     </div>
 
     <% if (orders && orders.length > 0) { %>
@@ -93,6 +93,21 @@
     <% } else { %>
     <div class="p-8 text-center text-xs text-rose-600 font-semibold">
       কোনো Pending Pro প্যাকেজ পেমেন্ট রিকুয়েস্ট নেই।
+    </div>
+    <% } %>
+
+    <% const pg = (typeof pagination !== 'undefined' && pagination) ? pagination : null; %>
+    <% if (pg && pg.total_pages > 1) { %>
+    <div class="px-5 py-4 border-t border-rose-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+      <span class="text-rose-700">পৃষ্ঠা <%= pg.page %> / <%= pg.total_pages %> (মোট <%= pg.total %> টি)</span>
+      <div class="flex items-center gap-2">
+        <% if (pg.page > 1) { %>
+        <a href="/admin/pro?page=<%= pg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
+        <% } %>
+        <% if (pg.page < pg.total_pages) { %>
+        <a href="/admin/pro?page=<%= pg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
+        <% } %>
+      </div>
     </div>
     <% } %>
   </section>
