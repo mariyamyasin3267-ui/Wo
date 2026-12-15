@@ -993,12 +993,22 @@ app.get("/task", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user) return redirectWithFlash(req, res, "/login", "অনুগ্রহ করে প্রথমে লগইন করুন।", "error");
 
-  const [tasks, submissions] = await Promise.all([
+  const [allTasks, submissions] = await Promise.all([
     db.select("tasks", { filters: { is_active: "true" }, order: "created_at.desc" }),
     db.select("task_submissions", { filters: { user_id: user.id }, order: "created_at.desc" }),
   ]);
+  const blocked = new Set<number>();
   const submittedIds: Record<number, string> = {};
-  for (const s of submissions) submittedIds[s.task_id] = s.status;
+  for (const s of submissions) {
+    const tid = Number(s.task_id);
+    const st = String(s.status || "").toLowerCase();
+    if (!submittedIds[tid]) submittedIds[tid] = st;
+    if (["pending", "approved", "completed"].includes(st)) {
+      blocked.add(tid);
+      submittedIds[tid] = st;
+    }
+  }
+  const tasks = allTasks.filter((t: any) => !blocked.has(Number(t.id)));
 
   res.render("tasks", { ...baseCtx(req, res, user, "work"), tasks, submitted_ids: submittedIds });
 });
