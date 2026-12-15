@@ -3471,6 +3471,19 @@ app.post("/admin/fb/rate", async (req: Request, res: Response) => {
   return redirectWithFlash(req, res, "/admin/fb", `FB Farm রেট সফলভাবে ৳${rate} সেট করা হয়েছে!`, "success");
 });
 
+app.post("/admin/fb/reject-all", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
+
+  return withActionLock("admin_fb_reject_all", async () => {
+    const updated = await db.update("fb_submissions", { status: "pending" }, { status: "rejected" });
+    if (!updated.length) {
+      return redirectWithFlash(req, res, "/admin/fb", "রিজেক্ট করার মতো কোনো Pending FB সাবমিশন নেই।", "info");
+    }
+    return redirectWithFlash(req, res, "/admin/fb", `সব (${updated.length}টি) Pending FB সাবমিশন একসাথে Reject করা হয়েছে!`, "success");
+  });
+});
+
 app.post("/admin/fb/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
