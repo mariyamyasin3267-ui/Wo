@@ -20,10 +20,15 @@
   </div>
 
   <!-- Quick Summary Strip -->
-  <% const cnt = (typeof counts !== 'undefined' && counts) ? counts : ({'pending':0}); %>
+  <%
+    const cnt = (typeof counts !== 'undefined' && counts) ? counts : ({'pending':0});
+    const totalTasksNum = (typeof total_tasks_count !== 'undefined') ? total_tasks_count : tasks.length;
+    const pg = (typeof pagination !== 'undefined' && pagination) ? pagination : null;
+    const tpg = (typeof task_pagination !== 'undefined' && task_pagination) ? task_pagination : null;
+  %>
   <div class="grid grid-cols-2 gap-3 text-center text-xs">
     <div class="soft-card rounded-2xl p-3">
-      <div class="text-lg font-extrabold text-rose-950"><%= tasks.length %></div>
+      <div class="text-lg font-extrabold text-rose-950"><%= totalTasksNum %></div>
       <div class="text-[10px] font-bold text-rose-600">মোট টাস্ক</div>
     </div>
     <div class="soft-card rounded-2xl p-3 bg-amber-50/70 border-amber-200">
@@ -134,16 +139,15 @@
       <% } %>
     </div>
 
-    <% const pg = (typeof pagination !== 'undefined' && pagination) ? pagination : null; %>
     <% if (pg && pg.total_pages > 1) { %>
     <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-rose-100 text-xs font-bold">
       <span class="text-rose-700">পৃষ্ঠা <%= pg.page %> / <%= pg.total_pages %> (মোট <%= pg.total %> টি)</span>
       <div class="flex items-center gap-2">
         <% if (pg.page > 1) { %>
-        <a href="/admin/t?page=<%= pg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
+        <a href="/admin/t?page=<%= pg.page - 1 %>&task_page=<%= tpg ? tpg.page : 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
         <% } %>
         <% if (pg.page < pg.total_pages) { %>
-        <a href="/admin/t?page=<%= pg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
+        <a href="/admin/t?page=<%= pg.page + 1 %>&task_page=<%= tpg ? tpg.page : 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
         <% } %>
       </div>
     </div>
@@ -152,13 +156,13 @@
 
   <!-- Published Typing Tasks List -->
   <div class="soft-card rounded-3xl p-5 space-y-3">
-    <h2 class="font-extrabold text-sm text-rose-950">প্রকাশিত টাইপিং টাস্ক সমূহ (<%= tasks.length %>)</h2>
+    <h2 class="font-extrabold text-sm text-rose-950">প্রকাশিত টাইপিং টাস্ক সমূহ (<%= totalTasksNum %>)</h2>
 
     <div class="space-y-2.5 text-xs">
       <% const __list_2 = (tasks) || []; if (__list_2.length > 0) { let __loopIdx_2 = 0; for (const t of __list_2) { __loopIdx_2++; %>
       <div class="bg-white border border-rose-100 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <img src="<%= t.image_url %>" onclick="openTypingLightbox('<%= t.image_url %>')"
+          <img src="<%= t.image_url %>" loading="lazy" decoding="async" onclick="openTypingLightbox('<%= t.image_url %>')"
                class="w-14 h-14 rounded-xl object-cover border border-rose-200 cursor-pointer shrink-0" />
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -199,6 +203,20 @@
       <p class="text-rose-600 text-center py-4">কোনো টাইপিং টাস্ক নেই।</p>
       <% } %>
     </div>
+
+    <% if (tpg && tpg.total_pages > 1) { %>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-rose-100 text-xs font-bold">
+      <span class="text-rose-700">টাস্ক পৃষ্ঠা <%= tpg.page %> / <%= tpg.total_pages %> (মোট <%= tpg.total %> টি)</span>
+      <div class="flex items-center gap-2">
+        <% if (tpg.page > 1) { %>
+        <a href="/admin/t?page=<%= pg ? pg.page : 1 %>&task_page=<%= tpg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের টাস্ক</a>
+        <% } %>
+        <% if (tpg.page < tpg.total_pages) { %>
+        <a href="/admin/t?page=<%= pg ? pg.page : 1 %>&task_page=<%= tpg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের টাস্ক →</a>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
   </div>
 </div>
 

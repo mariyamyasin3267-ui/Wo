@@ -462,6 +462,27 @@ async function safeCount(table: string, filters?: Record<string, any>) {
   }
 }
 
+async function fetchLookupMapByIds(
+  table: string,
+  ids: Array<number | string | null | undefined>,
+  columns = "*"
+): Promise<Record<string, any>> {
+  const uniqueIds = Array.from(
+    new Set(
+      ids
+        .map((id) => (typeof id === "number" ? id : Number(id)))
+        .filter((id) => Number.isFinite(id) && id > 0)
+    )
+  );
+  if (!uniqueIds.length) return {};
+  try {
+    const rows = await db.select(table, { inFilters: { id: uniqueIds }, columns });
+    return Object.fromEntries((rows || []).map((r: any) => [r.id, r]));
+  } catch {
+    return {};
+  }
+}
+
 const actionLockQueues = new Map<string, Promise<void>>();
 async function withActionLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
   const prev = actionLockQueues.get(key) || Promise.resolve();
@@ -2240,23 +2261,19 @@ app.get(["/admin/withdrew", "/admin/withdraw"], async (req: Request, res: Respon
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [pendingPayoutsRaw, allUsers] = await Promise.all([
-    db.select("payouts", { filters: { status: "pending" }, order: "created_at.desc" }),
-    safeSelect("users"),
-  ]);
-  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
-  const pendingPayouts = pendingPayoutsRaw
-    .filter((p: any) => String(p.status || "").toLowerCase() === "pending")
-    .map((p: any) => {
-      const u = userMap[p.user_id] || {};
-      return {
-        ...p,
-        status: "pending",
-        user_name: u.name || `User #${p.user_id}`,
-        user_email: u.email || "",
-        formatted_date: String(p.created_at || "").slice(0, 16).replace("T", " "),
-      };
-    });
+  const pendingPayoutsRaw = await db.select("payouts", { filters: { status: "pending" }, order: "created_at.desc" });
+  const pendingOnly = pendingPayoutsRaw.filter((p: any) => String(p.status || "").toLowerCase() === "pending");
+  const userMap = await fetchLookupMapByIds("users", pendingOnly.map((p: any) => p.user_id), "id,name,email");
+  const pendingPayouts = pendingOnly.map((p: any) => {
+    const u = userMap[p.user_id] || {};
+    return {
+      ...p,
+      status: "pending",
+      user_name: u.name || `User #${p.user_id}`,
+      user_email: u.email || "",
+      formatted_date: String(p.created_at || "").slice(0, 16).replace("T", " "),
+    };
+  });
 
   res.render("admin_withdraw", {
     ...baseCtx(req, res, user, "admin"),
@@ -2884,14 +2901,23 @@ app.get(["/admin/submiton", "/admin/submissions"], async (req: Request, res: Res
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [pendingSubs, pendingCount, allTasks, allUsers] = await Promise.all([
-    db.select("task_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
-    safeCount("task_submissions", { status: "pending" }),
-    safeSelect("tasks"),
-    safeSelect("users"),
+  const perPage = 60;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const pendingCount = await safeCount("task_submissions", { status: "pending" });
+  const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const pendingSubs = await db.select("task_submissions", {
+    filters: { status: "pending" },
+    order: "created_at.desc,id.desc",
+    limit: perPage,
+    offset: (currentPage - 1) * perPage,
+  });
+
+  const [taskMap, userMap] = await Promise.all([
+    fetchLookupMapByIds("tasks", pendingSubs.map((s: any) => s.task_id), "id,title,category"),
+    fetchLookupMapByIds("users", pendingSubs.map((s: any) => s.user_id), "id,name"),
   ]);
-  const taskMap = Object.fromEntries(allTasks.map((t: any) => [t.id, t]));
-  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
 
   const filtered = pendingSubs.map((s: any) => ({
     ...s,
@@ -2906,6 +2932,12 @@ app.get(["/admin/submiton", "/admin/submissions"], async (req: Request, res: Res
     counts: {
       pending: pendingCount,
     },
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: pendingCount,
+      total_pages: totalPages,
+    },
   });
 });
 
@@ -2914,18 +2946,32 @@ app.post("/admin/submiton/bulk", async (req: Request, res: Response) => {
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
 
   return withActionLock("admin_submiton_bulk", async () => {
-    const pendingSubs = await db.select("task_submissions", { filters: { status: "pending" }, order: "created_at.asc", limit: 500 });
-    if (!pendingSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "প্রসেস করার মতো কোনো Pending সাবমিশন নেই।", "info");
-
     const rawSelected = req.body.selected_ids;
-    const selectedIds = Array.isArray(rawSelected) ? rawSelected.map(Number) : rawSelected ? [Number(rawSelected)] : [];
+    const selectedIds = Array.isArray(rawSelected)
+      ? rawSelected.map(Number).filter((n) => Number.isFinite(n) && n > 0)
+      : rawSelected
+      ? [Number(rawSelected)].filter((n) => Number.isFinite(n) && n > 0)
+      : [];
     const batchLimit = Math.max(1, Math.min(Number(req.body.batch_limit || 60), 500));
     const randomReject = Math.max(0, Number(req.body.random_reject ?? 5));
     const mode = String(req.body.mode || "smart_bulk");
 
-    const pendingMap = Object.fromEntries(pendingSubs.map((s: any) => [s.id, s]));
-    const targetSubs = selectedIds.length ? selectedIds.map((id) => pendingMap[id]).filter(Boolean) : pendingSubs.slice(0, batchLimit);
-    if (!targetSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "কোনো বৈধ Pending সাবমিশন সিলেক্ট করা হয়নি।", "error");
+    const pendingSubs = selectedIds.length
+      ? await db.select("task_submissions", {
+          filters: { status: "pending" },
+          inFilters: { id: selectedIds },
+          columns: "id,user_id,reward,status",
+        })
+      : await db.select("task_submissions", {
+          filters: { status: "pending" },
+          columns: "id,user_id,reward,status",
+          order: "created_at.asc,id.asc",
+          limit: batchLimit,
+        });
+
+    if (!pendingSubs.length) return redirectWithFlash(req, res, "/admin/submiton", "প্রসেস করার মতো কোনো Pending সাবমিশন নেই।", "info");
+
+    const targetSubs = selectedIds.length ? pendingSubs : pendingSubs.slice(0, batchLimit);
 
     let approveSubs: any[] = [];
     let rejectSubs: any[] = [];
@@ -2954,16 +3000,22 @@ app.post("/admin/submiton/bulk", async (req: Request, res: Response) => {
         userRewardTotals.set(uid, Math.round(((userRewardTotals.get(uid) || 0) + rew) * 100) / 100);
       }
     }
-    await Promise.all(
-      Array.from(userRewardTotals.entries()).map(async ([uid, addReward]) => {
-        const u = await db.select("users", { filters: { id: uid }, single: true });
-        if (u) {
-          const nextBalance = Math.round((Number(u.balance || 0) + addReward) * 100) / 100;
-          const nextTotalEarned = Math.round((Number(u.total_earned || 0) + addReward) * 100) / 100;
-          await db.update("users", { id: uid }, { balance: nextBalance, total_earned: nextTotalEarned });
-        }
-      })
-    );
+
+    const targetUids = Array.from(userRewardTotals.keys());
+    const userMap = await fetchLookupMapByIds("users", targetUids, "id,balance,total_earned");
+    const entries = Array.from(userRewardTotals.entries());
+    for (let i = 0; i < entries.length; i += 15) {
+      await Promise.all(
+        entries.slice(i, i + 15).map(async ([uid, addReward]) => {
+          const u = userMap[uid];
+          if (u) {
+            const nextBalance = Math.round((Number(u.balance || 0) + addReward) * 100) / 100;
+            const nextTotalEarned = Math.round((Number(u.total_earned || 0) + addReward) * 100) / 100;
+            await db.update("users", { id: uid }, { balance: nextBalance, total_earned: nextTotalEarned });
+          }
+        })
+      );
+    }
 
     return redirectWithFlash(
       req,
@@ -3041,30 +3093,47 @@ app.get("/admin/t", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const perPage = 500;
+  const perPage = 40;
+  const taskPerPage = 24;
   const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const requestedTaskPage = Math.max(1, Math.floor(Number(req.query.task_page || 1)) || 1);
 
-  const [tasks, pendingCount, allUsers] = await Promise.all([
-    db.select("typing_tasks", { order: "id.desc" }),
+  const [pendingCount, totalTasksCount, latestTaskRows] = await Promise.all([
     safeCount("typing_submissions", { status: "pending" }),
-    safeSelect("users"),
+    safeCount("typing_tasks"),
+    db.select("typing_tasks", { columns: "id", order: "id.desc", limit: 1 }).catch(() => []),
   ]);
 
-  const counts = {
-    pending: pendingCount,
-  };
+  const counts = { pending: pendingCount };
   const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
   const currentPage = Math.min(requestedPage, totalPages);
+  const totalTaskPages = Math.max(1, Math.ceil(totalTasksCount / taskPerPage));
+  const currentTaskPage = Math.min(requestedTaskPage, totalTaskPages);
 
-  const subsPage = await db.select("typing_submissions", {
-    filters: { status: "pending" },
-    order: "created_at.asc,id.asc",
-    limit: perPage,
-    offset: (currentPage - 1) * perPage,
-  });
+  const [subsPage, tasksPage] = await Promise.all([
+    db.select("typing_submissions", {
+      filters: { status: "pending" },
+      order: "created_at.asc,id.asc",
+      limit: perPage,
+      offset: (currentPage - 1) * perPage,
+    }),
+    db.select("typing_tasks", {
+      order: "id.desc",
+      limit: taskPerPage,
+      offset: (currentTaskPage - 1) * taskPerPage,
+    }),
+  ]);
 
-  const taskMap = Object.fromEntries(tasks.map((t: any) => [t.id, t]));
-  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
+  const taskMap: Record<string, any> = Object.fromEntries(tasksPage.map((t: any) => [t.id, t]));
+  const missingTaskIds = subsPage
+    .map((s: any) => s.typing_task_id)
+    .filter((tid: any) => tid && !taskMap[tid]);
+
+  const [extraTaskMap, userMap] = await Promise.all([
+    fetchLookupMapByIds("typing_tasks", missingTaskIds, "id,title,image_url"),
+    fetchLookupMapByIds("users", subsPage.map((s: any) => s.user_id), "id,name"),
+  ]);
+  Object.assign(taskMap, extraTaskMap);
 
   const filtered = subsPage.map((s: any) => ({
     ...s,
@@ -3073,10 +3142,11 @@ app.get("/admin/t", async (req: Request, res: Response) => {
     user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
   }));
 
-  const nextNum = tasks.reduce((m: number, t: any) => Math.max(m, t.id), 0) + 1;
+  const latestId = latestTaskRows.length ? Number(latestTaskRows[0].id || 0) : 0;
   res.render("admin_typing", {
     ...baseCtx(req, res, user, "admin"),
-    tasks,
+    tasks: tasksPage,
+    total_tasks_count: totalTasksCount,
     submissions: filtered,
     pending_count: pendingCount,
     counts,
@@ -3086,7 +3156,13 @@ app.get("/admin/t", async (req: Request, res: Response) => {
       total: pendingCount,
       total_pages: totalPages,
     },
-    next_auto_title: `Typing #${nextNum}`,
+    task_pagination: {
+      page: currentTaskPage,
+      per_page: taskPerPage,
+      total: totalTasksCount,
+      total_pages: totalTaskPages,
+    },
+    next_auto_title: `Typing #${latestId + 1}`,
   });
 });
 
@@ -3187,14 +3263,13 @@ app.get("/admin/ig", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [igRateRaw, pendingSubs, pendingCount, allUsers] = await Promise.all([
+  const [igRateRaw, pendingSubs, pendingCount] = await Promise.all([
     getSettingValue("ig_rate", "25"),
-    db.select("ig_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
+    db.select("ig_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 100 }),
     safeCount("ig_submissions", { status: "pending" }),
-    safeSelect("users"),
   ]);
   const igRate = Math.max(1, Number(igRateRaw) || 25);
-  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
+  const userMap = await fetchLookupMapByIds("users", pendingSubs.map((s: any) => s.user_id), "id,name,email");
 
   const filtered = pendingSubs.map((s: any) => ({
     ...s,
@@ -3259,14 +3334,13 @@ app.get("/admin/fb", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [fbRateRaw, pendingSubs, pendingCount, allUsers] = await Promise.all([
+  const [fbRateRaw, pendingSubs, pendingCount] = await Promise.all([
     getSettingValue("fb_rate", "30"),
-    db.select("fb_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
+    db.select("fb_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 100 }),
     safeCount("fb_submissions", { status: "pending" }),
-    safeSelect("users"),
   ]);
   const fbRate = Math.max(1, Number(fbRateRaw) || 30);
-  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
+  const userMap = await fetchLookupMapByIds("users", pendingSubs.map((s: any) => s.user_id), "id,name,email");
 
   const filtered = pendingSubs.map((s: any) => ({
     ...s,
@@ -3331,16 +3405,47 @@ app.get("/admin/job", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [jobs, pendingSubs, pendingCount, allUsers] = await Promise.all([
-    db.select("job_posts", { order: "id.desc" }),
-    db.select("job_submissions", { filters: { status: "pending" }, order: "created_at.desc", limit: 500 }),
-    safeCount("job_submissions", { status: "pending" }),
-    safeSelect("users"),
-  ]);
-  const jobMap = Object.fromEntries(jobs.map((j: any) => [j.id, j]));
-  const userMap = Object.fromEntries(allUsers.map((u: any) => [u.id, u]));
+  const perPage = 24;
+  const jobPerPage = 20;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const requestedJobPage = Math.max(1, Math.floor(Number(req.query.job_page || 1)) || 1);
 
-  const filtered = pendingSubs.map((s: any) => ({
+  const [pendingCount, totalJobsCount] = await Promise.all([
+    safeCount("job_submissions", { status: "pending" }),
+    safeCount("job_posts"),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(pendingCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+  const totalJobPages = Math.max(1, Math.ceil(totalJobsCount / jobPerPage));
+  const currentJobPage = Math.min(requestedJobPage, totalJobPages);
+
+  const [subsPage, jobsPage] = await Promise.all([
+    db.select("job_submissions", {
+      filters: { status: "pending" },
+      order: "created_at.desc,id.desc",
+      limit: perPage,
+      offset: (currentPage - 1) * perPage,
+    }),
+    db.select("job_posts", {
+      order: "id.desc",
+      limit: jobPerPage,
+      offset: (currentJobPage - 1) * jobPerPage,
+    }),
+  ]);
+
+  const jobMap: Record<string, any> = Object.fromEntries(jobsPage.map((j: any) => [j.id, j]));
+  const missingJobIds = subsPage
+    .map((s: any) => s.job_id)
+    .filter((jid: any) => jid && !jobMap[jid]);
+
+  const [extraJobMap, userMap] = await Promise.all([
+    fetchLookupMapByIds("job_posts", missingJobIds, "id,title"),
+    fetchLookupMapByIds("users", subsPage.map((s: any) => s.user_id), "id,name,email"),
+  ]);
+  Object.assign(jobMap, extraJobMap);
+
+  const filtered = subsPage.map((s: any) => ({
     ...s,
     job_title: jobMap[s.job_id]?.title || `Job #${s.job_id}`,
     user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
@@ -3349,10 +3454,23 @@ app.get("/admin/job", async (req: Request, res: Response) => {
 
   res.render("admin_job", {
     ...baseCtx(req, res, user, "admin"),
-    jobs,
+    jobs: jobsPage,
+    total_jobs_count: totalJobsCount,
     submissions: filtered,
     counts: {
       pending: pendingCount,
+    },
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: pendingCount,
+      total_pages: totalPages,
+    },
+    job_pagination: {
+      page: currentJobPage,
+      per_page: jobPerPage,
+      total: totalJobsCount,
+      total_pages: totalJobPages,
     },
   });
 });
@@ -3649,13 +3767,11 @@ app.get("/admin/pro", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
 
-  const [orders, users, paymentGateways] = await Promise.all([
-    db.select("pro_orders", { filters: { status: "pending" }, order: "id.desc" }),
-    db.select("users"),
+  const [orders, paymentGateways] = await Promise.all([
+    db.select("pro_orders", { filters: { status: "pending" }, order: "id.desc", limit: 100 }),
     getPaymentGateways(),
   ]);
-  const userMap: Record<number, any> = {};
-  for (const u of users) userMap[u.id] = u;
+  const userMap = await fetchLookupMapByIds("users", orders.map((o: any) => o.user_id), "id,name,email");
 
   const enrichedOrders = orders.map((o: any) => ({
     ...o,

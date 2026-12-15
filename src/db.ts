@@ -5,6 +5,8 @@ export type Row = Record<string, any>;
 
 export interface SelectOptions {
   filters?: Record<string, any>;
+  inFilters?: Record<string, any[]>;
+  columns?: string;
   order?: string;
   limit?: number;
   offset?: number;
@@ -626,8 +628,20 @@ class InMemoryDB {
     return rows.filter((r) => this.matchesFilters(r, filters)).length;
   }
 
+  private matchesInFilters(row: Row, inFilters?: Record<string, any[]>): boolean {
+    if (!inFilters) return true;
+    for (const [k, vals] of Object.entries(inFilters)) {
+      if (!Array.isArray(vals) || vals.length === 0) return false;
+      const rv = row[k];
+      if (!vals.some((v) => v === rv || String(v) === String(rv))) return false;
+    }
+    return true;
+  }
+
   async select(table: string, opts: SelectOptions = {}): Promise<any> {
-    const rows = this.getTable(table).filter((r) => this.matchesFilters(r, opts.filters));
+    const rows = this.getTable(table).filter(
+      (r) => this.matchesFilters(r, opts.filters) && this.matchesInFilters(r, opts.inFilters)
+    );
     const ordered = this.applyOrder(rows, opts.order);
     if (opts.single) {
       return ordered.length > 0 ? { ...ordered[0] } : null;
@@ -705,12 +719,21 @@ class SupabaseRestDB {
     throw new Error(`Supabase ${op} failed (${table}): ${res.status}${body ? ` - ${body}` : ""}`);
   }
 
-  private buildFilterParams(filters?: Record<string, any>): URLSearchParams {
+  private buildFilterParams(filters?: Record<string, any>, inFilters?: Record<string, any[]>): URLSearchParams {
     const params = new URLSearchParams();
     if (filters) {
       for (const [k, v] of Object.entries(filters)) {
         if (v === null) params.append(k, "is.null");
         else params.append(k, `eq.${String(v)}`);
+      }
+    }
+    if (inFilters) {
+      for (const [k, vals] of Object.entries(inFilters)) {
+        const formatted = (vals || []).map((v) => {
+          const s = String(v);
+          return /^[a-zA-Z0-9_-]+$/.test(s) ? s : `"${s.replace(/"/g, '\\"')}"`;
+        });
+        params.append(k, `in.(${formatted.join(",")})`);
       }
     }
     return params;
@@ -732,8 +755,33 @@ class SupabaseRestDB {
   }
 
   async select(table: string, opts: SelectOptions = {}): Promise<any> {
-    const params = this.buildFilterParams(opts.filters);
-    params.set("select", "*");
+    if (opts.inFilters) {
+      const entries = Object.entries(opts.inFilters);
+      for (const [, vals] of entries) {
+        if (!Array.isArray(vals) || vals.length === 0) {
+          return opts.single ? null : [];
+        }
+      }
+      if (entries.length === 1 && entries[0][1].length > 120 && !opts.single && opts.limit == null && !opts.offset) {
+        const [col, vals] = entries[0];
+        const chunks: any[][] = [];
+        for (let i = 0; i < vals.length; i += 120) {
+          chunks.push(vals.slice(i, i + 120));
+        }
+        const results = await Promise.all(
+          chunks.map((chunk) =>
+            this.select(table, {
+              ...opts,
+              inFilters: { [col]: chunk },
+            })
+          )
+        );
+        return results.flat();
+      }
+    }
+
+    const params = this.buildFilterParams(opts.filters, opts.inFilters);
+    params.set("select", opts.columns || "*");
     if (opts.order) params.set("order", opts.order);
 
     if (opts.single) {
@@ -813,16 +861,22 @@ class SupabaseRestDB {
 
   async updateWhereIn(table: string, col: string, ids: any[], payload: Row): Promise<Row[]> {
     if (!ids.length) return [];
-    const params = new URLSearchParams();
-    params.set(col, `in.(${ids.join(",")})`);
-    const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
-      method: "PATCH",
-      headers: this.headers({ Prefer: "return=representation" }),
-      body: JSON.stringify(payload),
-      cache: "no-store",
-    });
-    if (!res.ok) await this.throwRestError("updateWhereIn", table, res);
-    return (await res.json()) as Row[];
+    const updated: Row[] = [];
+    for (let i = 0; i < ids.length; i += 120) {
+      const chunk = ids.slice(i, i + 120);
+      const params = new URLSearchParams();
+      params.set(col, `in.(${chunk.join(",")})`);
+      const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
+        method: "PATCH",
+        headers: this.headers({ Prefer: "return=representation" }),
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      });
+      if (!res.ok) await this.throwRestError("updateWhereIn", table, res);
+      const rows = (await res.json()) as Row[];
+      updated.push(...rows);
+    }
+    return updated;
   }
 
   async delete(table: string, filters: Record<string, any>): Promise<void> {

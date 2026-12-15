@@ -85,7 +85,7 @@
 
         <% if (s.screenshot_url) { %>
         <a href="<%= s.screenshot_url %>" target="_blank" class="block rounded-xl overflow-hidden border border-rose-100 bg-rose-50">
-          <img src="<%= s.screenshot_url %>" alt="Screenshot" referrerPolicy="no-referrer" class="w-full h-40 object-contain" />
+          <img src="<%= s.screenshot_url %>" alt="Screenshot" loading="lazy" decoding="async" referrerPolicy="no-referrer" class="w-full h-40 object-contain" />
         </a>
         <% } else if (s.is_dummy) { %>
         <div class="inline-flex items-center gap-1.5 text-amber-700 font-bold bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg text-[11px]">
@@ -109,11 +109,30 @@
     <% } else { %>
     <p class="text-xs text-rose-600 text-center py-4">কোনো Pending Job Poster সাবমিশন নেই।</p>
     <% } %>
+
+    <%
+      const pg = (typeof pagination !== 'undefined' && pagination) ? pagination : null;
+      const jpg = (typeof job_pagination !== 'undefined' && job_pagination) ? job_pagination : null;
+      const totalJobsNum = (typeof total_jobs_count !== 'undefined') ? total_jobs_count : (jobs || []).length;
+    %>
+    <% if (pg && pg.total_pages > 1) { %>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-rose-100 text-xs font-bold">
+      <span class="text-rose-700">পৃষ্ঠা <%= pg.page %> / <%= pg.total_pages %> (মোট <%= pg.total %> টি)</span>
+      <div class="flex items-center gap-2">
+        <% if (pg.page > 1) { %>
+        <a href="/admin/job?page=<%= pg.page - 1 %>&job_page=<%= jpg ? jpg.page : 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
+        <% } %>
+        <% if (pg.page < pg.total_pages) { %>
+        <a href="/admin/job?page=<%= pg.page + 1 %>&job_page=<%= jpg ? jpg.page : 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
   </section>
 
   <!-- Published Job Posts List -->
   <section class="soft-card rounded-3xl p-5 space-y-3">
-    <h2 class="font-extrabold text-sm text-rose-950">পাবলিশকৃত Job Posts (<%= (jobs || []).length %>)</h2>
+    <h2 class="font-extrabold text-sm text-rose-950">পাবলিশকৃত Job Posts (<%= totalJobsNum %>)</h2>
 
     <% if (jobs && jobs.length > 0) { %>
     <div class="space-y-3 text-xs">
@@ -121,7 +140,7 @@
       <div class="bg-white border border-rose-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-start gap-3 min-w-0">
           <% if (j.image_url) { %>
-          <img src="<%= j.image_url %>" alt="<%= j.title %>" referrerPolicy="no-referrer" class="w-16 h-16 rounded-xl object-cover border border-rose-100 shrink-0" />
+          <img src="<%= j.image_url %>" alt="<%= j.title %>" loading="lazy" decoding="async" referrerPolicy="no-referrer" class="w-16 h-16 rounded-xl object-cover border border-rose-100 shrink-0" />
           <% } %>
           <div class="min-w-0 space-y-1">
             <div class="font-extrabold text-sm text-rose-950 flex items-center gap-2 flex-wrap">
@@ -148,6 +167,20 @@
     </div>
     <% } else { %>
     <p class="text-xs text-rose-600 text-center py-4">কোনো Job Post নেই। ওপরের ফর্ম থেকে নতুন জব পোস্ট তৈরি করুন।</p>
+    <% } %>
+
+    <% if (jpg && jpg.total_pages > 1) { %>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-rose-100 text-xs font-bold">
+      <span class="text-rose-700">জব পৃষ্ঠা <%= jpg.page %> / <%= jpg.total_pages %> (মোট <%= jpg.total %> টি)</span>
+      <div class="flex items-center gap-2">
+        <% if (jpg.page > 1) { %>
+        <a href="/admin/job?page=<%= pg ? pg.page : 1 %>&job_page=<%= jpg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের জব</a>
+        <% } %>
+        <% if (jpg.page < jpg.total_pages) { %>
+        <a href="/admin/job?page=<%= pg ? pg.page : 1 %>&job_page=<%= jpg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের জব →</a>
+        <% } %>
+      </div>
+    </div>
     <% } %>
   </section>
 </div>
