@@ -31,15 +31,7 @@
      const remainingCount = list.filter((t) => !['pending', 'approved'].includes(submitted_ids[t.id])).length;
   %>
   <% if (list.length > 0 && remainingCount === 0) { %>
-  <div class="soft-card rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-rose-50 via-white to-amber-50/70 border border-rose-200/90 flex items-center gap-3.5">
-    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-      <i class="fa-solid fa-hourglass-half"></i>
-    </div>
-    <div class="min-w-0">
-      <div class="font-extrabold text-xs sm:text-sm text-rose-950">সব কাজ শেষ হয়েছে!</div>
-      <p class="text-xs text-rose-700 font-semibold mt-0.5">কিছুক্ষণের ভিতর নতুন কাজ দেওয়া হচ্ছে।</p>
-    </div>
-  </div>
+  <%- include("partials/tasks_done_notice") %>
   <% } %>
   <div id="micro-tasks-container" class="space-y-3 w-full min-w-0">
     <% if (list.length > 0) { for (const t of list) { 
@@ -118,18 +110,7 @@
       </div>
     </div>
     <% } } else { %>
-    <div class="soft-card rounded-3xl p-8 sm:p-12 text-center space-y-3 bg-white border border-rose-200/80">
-      <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center text-2xl">
-        <i class="fa-solid fa-list-check"></i>
-      </div>
-      <h3 class="font-extrabold text-base text-rose-950">এই মুহূর্তে সব কাজ শেষ হয়েছে!</h3>
-      <p class="text-xs text-rose-600 max-w-sm mx-auto font-medium">
-        কিছুক্ষণের ভিতর নতুন কাজ দেওয়া হচ্ছে। অনুগ্রহ করে কিছুক্ষণ পর আবার দেখুন।
-      </p>
-      <a href="/work" class="inline-flex items-center gap-2 bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-xs">
-        অন্যান্য কাজ দেখুন →
-      </a>
-    </div>
+    <%- include("partials/tasks_done_notice", { isEmptyPage: true }) %>
     <% } %>
   </div>
 </div>

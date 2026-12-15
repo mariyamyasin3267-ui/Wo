@@ -22,15 +22,7 @@
      const remainingJobs = list.filter((j) => !['pending', 'approved'].includes(submitted_ids[j.id])).length;
   %>
   <% if (list.length > 0 && remainingJobs === 0) { %>
-  <div class="soft-card rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-rose-50 via-white to-amber-50/70 border border-rose-200/90 flex items-center gap-3.5">
-    <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-      <i class="fa-solid fa-hourglass-half"></i>
-    </div>
-    <div class="min-w-0">
-      <div class="font-extrabold text-xs sm:text-sm text-rose-950">সব জব পোস্টার কাজ শেষ হয়েছে!</div>
-      <p class="text-xs text-rose-700 font-semibold mt-0.5">কিছুক্ষণের ভিতর নতুন কাজ দেওয়া হচ্ছে।</p>
-    </div>
-  </div>
+  <%- include("partials/tasks_done_notice") %>
   <% } %>
   <div class="space-y-3 w-full min-w-0">
     <% if (list.length > 0) { for (const j of list) { 
@@ -71,11 +63,7 @@
       </div>
     </div>
     <% } } else { %>
-    <div class="soft-card rounded-3xl p-10 text-center space-y-2 bg-white border border-rose-200">
-      <div class="text-3xl text-red-500"><i class="fa-solid fa-bullhorn"></i></div>
-      <h3 class="font-extrabold text-base text-rose-950">এই মুহূর্তে সব জব পোস্টার কাজ শেষ হয়েছে!</h3>
-      <p class="text-xs text-rose-600 font-medium">কিছুক্ষণের ভিতর নতুন কাজ দেওয়া হচ্ছে। অনুগ্রহ করে কিছুক্ষণ পর আবার দেখুন।</p>
-    </div>
+    <%- include("partials/tasks_done_notice", { isEmptyPage: true }) %>
     <% } %>
   </div>
 </div>
