@@ -12,10 +12,14 @@
   </div>
 
   <!-- Summary Bar -->
+  <%
+    const totalTasksNum = (typeof total_tasks_count !== 'undefined') ? total_tasks_count : tasks.length;
+    const pg = (typeof pagination !== 'undefined' && pagination) ? pagination : null;
+  %>
   <div class="grid grid-cols-2 gap-3 text-center text-xs">
     <div class="soft-card rounded-2xl p-3.5">
       <div class="text-rose-600 font-bold">মোট টাস্ক</div>
-      <div class="text-xl font-extrabold text-rose-950 mt-0.5"><%= tasks.length %> টি</div>
+      <div class="text-xl font-extrabold text-rose-950 mt-0.5"><%= totalTasksNum %> টি</div>
     </div>
     <div class="soft-card rounded-2xl p-3.5">
       <div class="text-rose-600 font-bold">বর্তমানে Active</div>
@@ -57,7 +61,7 @@
 
   <!-- All Tasks Management List -->
   <div class="soft-card rounded-3xl p-5 space-y-3">
-    <h2 class="font-extrabold text-sm text-rose-950">সকল মাইক্রো টাস্ক (<%= tasks.length %>)</h2>
+    <h2 class="font-extrabold text-sm text-rose-950">সকল মাইক্রো টাস্ক (<%= totalTasksNum %>)</h2>
 
     <div class="space-y-3 text-xs">
       <% const __list_1 = (tasks) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const t of __list_1) { __loopIdx_1++; %>
@@ -116,6 +120,20 @@
       <p class="text-rose-600 text-center py-4">কোনো মাইক্রো টাস্ক নেই। ওপরের ফর্ম থেকে যোগ করুন।</p>
       <% } %>
     </div>
+
+    <% if (pg && pg.total_pages > 1) { %>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-rose-100 text-xs font-bold">
+      <span class="text-rose-700">পৃষ্ঠা <%= pg.page %> / <%= pg.total_pages %> (মোট <%= pg.total %> টি)</span>
+      <div class="flex items-center gap-2">
+        <% if (pg.page > 1) { %>
+        <a href="/admin/task?page=<%= pg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
+        <% } %>
+        <% if (pg.page < pg.total_pages) { %>
+        <a href="/admin/task?page=<%= pg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
   </div>
 </div>
 

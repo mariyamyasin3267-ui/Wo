@@ -466,35 +466,10 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function initEverWorkAnimations() {
-  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReduced) return;
-
-  const targets = document.querySelectorAll("main section, .ew-reveal, .ew-surface, .soft-card, .flat-card");
-  if (!("IntersectionObserver" in window)) return;
-
-  const vh = window.innerHeight || 800;
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("ew-visible");
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.06, rootMargin: "0px 0px -20px 0px" }
-  );
-
-  targets.forEach((el, idx) => {
-    if (el.closest(".ew-no-motion") || el.closest("#welcome-notice-popup") || el.closest("#iw-opening-screen") || el.classList.contains("hidden")) {
-      return;
-    }
-    const rect = el.getBoundingClientRect();
-    if (rect.top > vh * 0.92) {
-      el.classList.add("ew-reveal-ready");
-      el.style.transitionDelay = `${Math.min((idx % 4) * 55, 180)}ms`;
-      io.observe(el);
-    }
+  // Keep all sections and cards immediately visible so tall lists never remain hidden at opacity: 0.
+  document.querySelectorAll(".ew-reveal-ready").forEach((el) => {
+    el.classList.remove("ew-reveal-ready");
+    el.classList.add("ew-visible");
   });
 }
 

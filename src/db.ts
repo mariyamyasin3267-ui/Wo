@@ -802,6 +802,7 @@ class SupabaseRestDB {
     if (targetLimit === 0) return [];
 
     const maxPageSize = 1000;
+    const needsCountHeader = targetLimit == null || targetLimit > maxPageSize;
     const allRows: Row[] = [];
     for (let page = 0; page < 200; page++) {
       const remaining = targetLimit != null ? targetLimit - allRows.length : maxPageSize;
@@ -809,12 +810,11 @@ class SupabaseRestDB {
       const chunkSize = Math.min(maxPageSize, remaining);
       const from = startOffset + allRows.length;
       const to = from + chunkSize - 1;
+      const reqHeaders: Record<string, string> = { Range: `${from}-${to}` };
+      if (needsCountHeader) reqHeaders.Prefer = "count=exact";
       const res = await fetch(`${this.url}/rest/v1/${table}?${params.toString()}`, {
         method: "GET",
-        headers: this.headers({
-          Range: `${from}-${to}`,
-          Prefer: "count=exact",
-        }),
+        headers: this.headers(reqHeaders),
         cache: "no-store",
       });
       if (!res.ok) await this.throwRestError("select", table, res);

@@ -60,10 +60,14 @@
   </div>
 
   <!-- Keys Pool List -->
+  <%
+    const totalKeysNum = (typeof total_keys_count !== 'undefined') ? total_keys_count : imgbb_keys.length;
+    const pg = (typeof pagination !== 'undefined' && pagination) ? pagination : null;
+  %>
   <div class="soft-card rounded-3xl p-5 space-y-3">
-    <h2 class="font-extrabold text-sm text-rose-950">সকল ImgBB API Keys (<%= imgbb_keys.length %>)</h2>
+    <h2 class="font-extrabold text-sm text-rose-950">সকল ImgBB API Keys (<%= totalKeysNum %>)</h2>
 
-    <% if (imgbb_keys) { %>
+    <% if (imgbb_keys && imgbb_keys.length > 0) { %>
     <div class="space-y-2.5 text-xs">
       <% const __list_1 = (imgbb_keys) || []; if (__list_1.length > 0) { let __loopIdx_1 = 0; for (const k of __list_1) { __loopIdx_1++; %>
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-rose-100 p-3.5 rounded-2xl">
@@ -105,6 +109,20 @@
       <div class="text-2xl text-amber-500"><i class="fa-solid fa-triangle-exclamation"></i></div>
       <p class="font-bold text-rose-950">এখনো কোনো ImgBB API Key যোগ করা হয়নি।</p>
       <p class="text-rose-600">Key না থাকায় ইউজার সাবমিশনগুলোতে অটোমেটিক Dummy Submit চালু আছে।</p>
+    </div>
+    <% } %>
+
+    <% if (pg && pg.total_pages > 1) { %>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-rose-100 text-xs font-bold">
+      <span class="text-rose-700">পৃষ্ঠা <%= pg.page %> / <%= pg.total_pages %> (মোট <%= pg.total %> টি)</span>
+      <div class="flex items-center gap-2">
+        <% if (pg.page > 1) { %>
+        <a href="/admin/imgbb?page=<%= pg.page - 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-100">← আগের পৃষ্ঠা</a>
+        <% } %>
+        <% if (pg.page < pg.total_pages) { %>
+        <a href="/admin/imgbb?page=<%= pg.page + 1 %>" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700">পরের পৃষ্ঠা →</a>
+        <% } %>
+      </div>
     </div>
     <% } %>
   </div>

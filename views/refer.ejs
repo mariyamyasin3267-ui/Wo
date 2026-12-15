@@ -64,6 +64,19 @@
     </div>
   </section>
 
+  <!-- CLEAR WARNING NOTICE: NO FAKE REFERRALS -->
+  <section role="alert" class="rounded-2xl bg-amber-50/90 border-2 border-amber-300/90 p-4 sm:p-5 shadow-xs flex items-start gap-3.5">
+    <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center text-lg shrink-0 mt-0.5">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <div class="min-w-0 space-y-1">
+      <h2 class="text-sm sm:text-base font-extrabold text-rose-950">সতর্কতা: ফেক রেফার সম্পূর্ণ নিষিদ্ধ</h2>
+      <p class="text-xs sm:text-[13px] font-semibold text-amber-950 leading-relaxed">
+        আপনি যাদেরকে রেফার করবেন, তাদের মধ্যে কমপক্ষে <strong class="text-rose-700 font-extrabold">৩০% ইউজারকে</strong> কাজ করতে হবে। তা না হলে আপনার রেফারগুলো <strong class="text-rose-700 font-extrabold">ফেক রেফার</strong> হিসেবে গণ্য হবে।
+      </p>
+    </div>
+  </section>
+
   <!-- 3. TWO-COLUMN INVITE TOOLKIT + REFERRAL MEMBERS DIRECTORY -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
@@ -222,6 +235,7 @@
       <p><b>১. জয়েনিং ও তাৎক্ষণিক বোনাস:</b> আপনার লিংকে নতুন বন্ধু জয়েন করলেই বন্ধু পাবে <b>৳<%= Number((friend_bonus) || 20).toFixed(0) %></b> এবং আপনি পাবেন তাৎক্ষণিক <b>৳<%= Number((owner_bonus) || 5).toFixed(0) %></b>।</p>
       <p><b>২. আজীবন <%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% উইথড্র বোনাস:</b> আপনার রেফার করা বন্ধু যখনই টাকা উইথড্র করে পেমেন্ট পাবে, তার উত্তোলনকৃত টাকার <b><%= typeof withdraw_bonus_pct !== 'undefined' ? withdraw_bonus_pct : 10 %>% বোনাস</b> স্বয়ংক্রিয়ভাবে আপনার ব্যালেন্সে যোগ হবে।</p>
       <p><b>৩. এক ডিভাইসে সীমিত অ্যাকাউন্ট:</b> একই মোবাইল থেকে ভুয়া বা সেলফ-রেফার অ্যাকাউন্ট খোলা হলে বোনাস বাতিল হতে পারে।</p>
+      <p><b>৪. ফেক রেফার সম্পূর্ণ নিষিদ্ধ:</b> আপনি যাদেরকে রেফার করবেন, তাদের মধ্যে কমপক্ষে <b>৩০% ইউজারকে</b> কাজ করতে হবে; অন্যথায় রেফারগুলো ফেক রেফার হিসেবে গণ্য হবে।</p>
     </div>
 
     <button type="button" data-allow-rapid="true" onclick="toggleRulesModal(false)"

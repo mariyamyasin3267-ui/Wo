@@ -67,23 +67,54 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 const DAILY_GAME_LIMIT_RUNS = 7;
 
+let cachedSiteLinks: { value: { support_url: string; channel_url: string }; fetchedAt: number } | null = null;
+let siteLinksInflight: Promise<{ support_url: string; channel_url: string }> | null = null;
+
 async function getDynamicSiteLinks(): Promise<{ support_url: string; channel_url: string }> {
-  let supportUrl = SUPPORT_URL;
-  let channelUrl = OFFICIAL_CHANNEL_URL;
-  try {
-    const rows = await db.select("site_settings");
-    for (const r of rows) {
-      if (r.key === "support_url" && r.value) supportUrl = String(r.value);
-      if (r.key === "channel_url" && r.value) channelUrl = String(r.value);
-    }
-  } catch {}
-  return { support_url: supportUrl, channel_url: channelUrl };
+  const now = Date.now();
+  if (cachedSiteLinks && now - cachedSiteLinks.fetchedAt < 30_000) {
+    return cachedSiteLinks.value;
+  }
+  if (siteLinksInflight) return siteLinksInflight;
+
+  siteLinksInflight = (async () => {
+    let supportUrl = SUPPORT_URL;
+    let channelUrl = OFFICIAL_CHANNEL_URL;
+    try {
+      const rows = await db.select("site_settings", {
+        inFilters: { key: ["support_url", "channel_url"] },
+        columns: "key,value",
+      });
+      for (const r of rows) {
+        if (r.key === "support_url" && r.value) supportUrl = String(r.value);
+        if (r.key === "channel_url" && r.value) channelUrl = String(r.value);
+      }
+    } catch {}
+    const val = { support_url: supportUrl, channel_url: channelUrl };
+    cachedSiteLinks = { value: val, fetchedAt: Date.now() };
+    return val;
+  })().finally(() => {
+    siteLinksInflight = null;
+  });
+
+  return siteLinksInflight;
 }
 
-app.use(async (_req: Request, res: Response, next) => {
-  const links = await getDynamicSiteLinks();
-  res.locals.support_url = links.support_url;
-  res.locals.channel_url = links.channel_url;
+app.use(async (req: Request, res: Response, next) => {
+  const p = req.path || "";
+  if (
+    req.method === "GET" &&
+    !p.startsWith("/static/") &&
+    !p.startsWith("/api/") &&
+    !p.startsWith("/pwa-icon") &&
+    p !== "/favicon.ico" &&
+    p !== "/manifest.json" &&
+    p !== "/sw.js"
+  ) {
+    const links = await getDynamicSiteLinks();
+    res.locals.support_url = links.support_url;
+    res.locals.channel_url = links.channel_url;
+  }
   next();
 });
 
@@ -160,6 +191,9 @@ async function setSettingValue(key: string, value: string): Promise<void> {
   const existing = await db.select("site_settings", { filters: { key }, single: true });
   if (existing) await db.update("site_settings", { key }, { value });
   else await db.insert("site_settings", { key, value });
+  if (key === "support_url" || key === "channel_url") {
+    cachedSiteLinks = null;
+  }
 }
 
 type PaymentGatewayKey = "bkash" | "nagad" | "rocket";
@@ -3120,10 +3154,9 @@ app.get("/admin/t", async (req: Request, res: Response) => {
   const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
   const requestedTaskPage = Math.max(1, Math.floor(Number(req.query.task_page || 1)) || 1);
 
-  const [pendingCount, totalTasksCount, latestTaskRows] = await Promise.all([
+  const [pendingCount, totalTasksCount] = await Promise.all([
     safeCount("typing_submissions", { status: "pending" }),
     safeCount("typing_tasks"),
-    db.select("typing_tasks", { columns: "id", order: "id.desc", limit: 1 }).catch(() => []),
   ]);
 
   const counts = { pending: pendingCount };
@@ -3132,7 +3165,7 @@ app.get("/admin/t", async (req: Request, res: Response) => {
   const totalTaskPages = Math.max(1, Math.ceil(totalTasksCount / taskPerPage));
   const currentTaskPage = Math.min(requestedTaskPage, totalTaskPages);
 
-  const [subsPage, tasksPage] = await Promise.all([
+  const [subsPage, tasksPage, latestTaskRows] = await Promise.all([
     db.select("typing_submissions", {
       filters: { status: "pending" },
       order: "created_at.asc,id.asc",
@@ -3144,6 +3177,9 @@ app.get("/admin/t", async (req: Request, res: Response) => {
       limit: taskPerPage,
       offset: (currentTaskPage - 1) * taskPerPage,
     }),
+    currentTaskPage === 1
+      ? Promise.resolve(null)
+      : db.select("typing_tasks", { columns: "id", order: "id.desc", limit: 1 }).catch(() => []),
   ]);
 
   const taskMap: Record<string, any> = Object.fromEntries(tasksPage.map((t: any) => [t.id, t]));
@@ -3164,7 +3200,8 @@ app.get("/admin/t", async (req: Request, res: Response) => {
     user_name: userMap[s.user_id]?.name || `User #${s.user_id}`,
   }));
 
-  const latestId = latestTaskRows.length ? Number(latestTaskRows[0].id || 0) : 0;
+  const latestSource = latestTaskRows ?? tasksPage;
+  const latestId = latestSource.length ? Number(latestSource[0].id || 0) : 0;
   res.render("admin_typing", {
     ...baseCtx(req, res, user, "admin"),
     tasks: tasksPage,
@@ -3720,11 +3757,33 @@ app.post("/admin/r/:reviewId/delete", async (req: Request, res: Response) => {
 app.get("/admin/task", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
-  const tasks = await db.select("tasks", { order: "id.desc" });
+
+  const perPage = 50;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const [totalCount, activeCount] = await Promise.all([
+    safeCount("tasks"),
+    safeCount("tasks", { is_active: "true" }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(totalCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const tasks = await db.select("tasks", {
+    order: "id.desc",
+    limit: perPage,
+    offset: (currentPage - 1) * perPage,
+  });
+
   res.render("admin_tasks", {
     ...baseCtx(req, res, user, "admin"),
     tasks,
-    active_count: tasks.filter((t: any) => t.is_active).length,
+    total_tasks_count: totalCount,
+    active_count: activeCount,
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: totalCount,
+      total_pages: totalPages,
+    },
   });
 });
 
@@ -3778,13 +3837,38 @@ app.post("/admin/task/:taskId/delete", async (req: Request, res: Response) => {
 app.get("/admin/imgbb", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অ্যাডমিন অ্যাক্সেস অনুমোদিত নয়!", "error");
-  const keys = await db.select("imgbb_keys", { order: "id.asc" });
+
+  const perPage = 50;
+  const requestedPage = Math.max(1, Math.floor(Number(req.query.page || 1)) || 1);
+  const totalCount = await safeCount("imgbb_keys");
+  const totalPages = Math.max(1, Math.ceil(totalCount / perPage));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const [keys, summaryRows] = await Promise.all([
+    db.select("imgbb_keys", {
+      order: "id.asc",
+      limit: perPage,
+      offset: (currentPage - 1) * perPage,
+    }),
+    totalCount <= perPage && currentPage === 1
+      ? Promise.resolve(null)
+      : db.select("imgbb_keys", { columns: "is_active,usage_count,fail_count" }),
+  ]);
+  const statSource = summaryRows ?? keys;
+
   res.render("admin_imgbb", {
     ...baseCtx(req, res, user, "admin"),
     imgbb_keys: keys,
-    active_count: keys.filter((k: any) => k.is_active).length,
-    total_uploads: keys.reduce((s: number, k: any) => s + Number(k.usage_count || 0), 0),
-    total_fails: keys.reduce((s: number, k: any) => s + Number(k.fail_count || 0), 0),
+    total_keys_count: totalCount,
+    active_count: statSource.filter((k: any) => k.is_active).length,
+    total_uploads: statSource.reduce((s: number, k: any) => s + Number(k.usage_count || 0), 0),
+    total_fails: statSource.reduce((s: number, k: any) => s + Number(k.fail_count || 0), 0),
+    pagination: {
+      page: currentPage,
+      per_page: perPage,
+      total: totalCount,
+      total_pages: totalPages,
+    },
   });
 });
 
@@ -4019,8 +4103,8 @@ app.get("/manifest.json", (_req: Request, res: Response) => {
 });
 
 app.get("/sw.js", (_req: Request, res: Response) => {
-  const swCode = `const CACHE_NAME = "everwork-pwa-v4";
-const CORE_ASSETS = ["/manifest.json", "/pwa-icon.svg", "/pwa-icon/192.png", "/pwa-icon/512.png", "/static/js/app.js"];
+  const swCode = `const CACHE_NAME = "everwork-pwa-v5";
+const CORE_ASSETS = ["/manifest.json", "/pwa-icon.svg", "/pwa-icon/192.png", "/pwa-icon/512.png", "/static/js/app.js?v=5"];
 const OFFLINE_HTML = '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EverWork - Offline</title><style>body{font-family:system-ui,sans-serif;background:#fff7f7;color:#4c0519;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center}.card{background:#fff;border:1px solid #fecdd3;border-radius:24px;padding:28px;max-width:340px;box-shadow:0 12px 30px rgba(190,18,60,.12)}h1{font-size:20px;margin:0 0 8px}p{font-size:13px;color:#881337;margin:0 0 18px}button{background:#e11d48;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-weight:700;cursor:pointer}</style></head><body><div class="card"><h1>ইন্টারনেট সংযোগ নেই</h1><p>EverWork ব্যবহার করতে অনুগ্রহ করে ইন্টারনেট চালু করে পুনরায় চেষ্টা করুন।</p><button onclick="location.reload()">পুনরায় চেষ্টা করুন</button></div></body></html>';
 
 self.addEventListener("install", (event) => {
