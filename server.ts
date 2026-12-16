@@ -3296,6 +3296,76 @@ app.post("/admin/t/task/:taskId/delete", async (req: Request, res: Response) => 
   return redirectWithFlash(req, res, "/admin/t", "টাইপিং টাস্ক ডিলিট করা হয়েছে।", "info");
 });
 
+app.post("/admin/t/bulk", async (req: Request, res: Response) => {
+  const user = await getCurrentUser(req);
+  if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
+
+  return withActionLock("admin_typing_bulk", async () => {
+    const batchLimit = Math.max(1, Math.min(Number(req.body.batch_limit || 15) || 15, 200));
+    const pendingSubs = await db.select("typing_submissions", {
+      filters: { status: "pending" },
+      columns: "id,user_id,typed_text,reward,status",
+      order: "created_at.asc,id.asc",
+      limit: batchLimit,
+    });
+
+    if (!pendingSubs.length) {
+      return redirectWithFlash(req, res, "/admin/t", "প্রসেস করার মতো কোনো Pending টাইপিং সাবমিশন নেই।", "info");
+    }
+
+    const approveSubs: any[] = [];
+    const rejectSubs: any[] = [];
+    for (const s of pendingSubs) {
+      const text = String(s.typed_text || "");
+      const trimmedLen = text.trim().length;
+      const hasForbiddenTokens = text.includes("**") || text.includes("##");
+      if (trimmedLen < 300 || hasForbiddenTokens) {
+        rejectSubs.push(s);
+      } else {
+        approveSubs.push(s);
+      }
+    }
+
+    const approveIds = approveSubs.map((s) => s.id);
+    const rejectIds = rejectSubs.map((s) => s.id);
+    if (approveIds.length) await db.updateWhereIn("typing_submissions", "id", approveIds, { status: "approved" });
+    if (rejectIds.length) await db.updateWhereIn("typing_submissions", "id", rejectIds, { status: "rejected" });
+
+    const userRewardTotals = new Map<number, number>();
+    for (const s of approveSubs) {
+      const uid = Number(s.user_id);
+      const rew = Number(s.reward || 0);
+      if (uid > 0 && rew > 0) {
+        userRewardTotals.set(uid, Math.round(((userRewardTotals.get(uid) || 0) + rew) * 100) / 100);
+      }
+    }
+
+    const targetUids = Array.from(userRewardTotals.keys());
+    const userMap = await fetchLookupMapByIds("users", targetUids, "id,balance,total_earned");
+    const entries = Array.from(userRewardTotals.entries());
+    for (let i = 0; i < entries.length; i += 15) {
+      await Promise.all(
+        entries.slice(i, i + 15).map(async ([uid, addReward]) => {
+          const u = userMap[uid];
+          if (u) {
+            const nextBalance = Math.round((Number(u.balance || 0) + addReward) * 100) / 100;
+            const nextTotalEarned = Math.round((Number(u.total_earned || 0) + addReward) * 100) / 100;
+            await db.update("users", { id: uid }, { balance: nextBalance, total_earned: nextTotalEarned });
+          }
+        })
+      );
+    }
+
+    return redirectWithFlash(
+      req,
+      res,
+      "/admin/t",
+      `Typing Bulk সম্পন্ন (${pendingSubs.length}টি)! ${approveIds.length}টি Approved ও ${rejectIds.length}টি Auto-Rejected (<300 অক্ষর বা ** / ##)।`,
+      "success"
+    );
+  });
+});
+
 app.post("/admin/t/submission/:subId/:action", async (req: Request, res: Response) => {
   const user = await getCurrentUser(req);
   if (!user || !user.is_admin) return redirectWithFlash(req, res, "/home", "অনুমোদিত নয়!", "error");
